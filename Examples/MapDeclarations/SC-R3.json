@@ -1,0 +1,1213 @@
+{
+  "status": "SC-R3 illustrative declarations; not a qualified executable schema or rendered fixtures.",
+  "examples": [
+    {
+      "id": "world-outline",
+      "description": "Minimum world outline preset.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S01",
+          "version": 1
+        },
+        "frame": {
+          "width": 800,
+          "height": 500,
+          "unit": "pt",
+          "padding": 24
+        }
+      }
+    },
+    {
+      "id": "political-atlas",
+      "description": "World political reference, explicit projection and German locale; palette version is theme-owned.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S02",
+          "version": 1
+        },
+        "frame": {
+          "width": 1000,
+          "height": 620,
+          "unit": "pt",
+          "padding": 24
+        },
+        "projection": {
+          "kind": "equalEarth",
+          "centralMeridian": 0
+        },
+        "theme": {
+          "id": "politicalAtlas",
+          "version": 1
+        },
+        "labels": {
+          "mode": "on",
+          "locale": "de",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "normal"
+        }
+      }
+    },
+    {
+      "id": "country-outline",
+      "description": "Shortest country silhouette request; exact ISO alias must resolve to a qualified admin0 feature.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S07",
+          "version": 1
+        },
+        "subject": {
+          "kind": "features",
+          "refs": [
+            {
+              "kind": "admin0",
+              "namespace": "iso3166-1:alpha2",
+              "value": "DE"
+            }
+          ]
+        },
+        "frame": {
+          "width": 720,
+          "height": 480,
+          "unit": "pt",
+          "padding": 24
+        }
+      }
+    },
+    {
+      "id": "germany-gazetteer",
+      "description": "Administrative city relation filter, not bbox membership.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S08",
+          "version": 1
+        },
+        "subject": {
+          "kind": "features",
+          "refs": [
+            {
+              "kind": "admin0",
+              "namespace": "iso3166-1:alpha2",
+              "value": "DE"
+            }
+          ]
+        },
+        "extent": {
+          "kind": "fitSubject"
+        },
+        "focus": {
+          "mode": "isolate"
+        },
+        "frame": {
+          "width": 680,
+          "height": 700,
+          "unit": "pt",
+          "padding": 24
+        },
+        "projection": {
+          "kind": "lambertConformalConic",
+          "center": [
+            10,
+            51
+          ],
+          "standardParallels": [
+            47,
+            55
+          ]
+        },
+        "layers": [
+          {
+            "id": "country",
+            "source": {
+              "kind": "catalog",
+              "role": "countries"
+            },
+            "portrayal": "area",
+            "selection": "subjectOnly",
+            "style": {
+              "fill": "#E4E1D8",
+              "stroke": "#49575A",
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "cities",
+            "source": {
+              "kind": "catalog",
+              "role": "populatedPlaces"
+            },
+            "portrayal": "point",
+            "filter": {
+              "op": "and",
+              "terms": [
+                {
+                  "op": "adminWithin",
+                  "ref": {
+                    "kind": "admin0",
+                    "namespace": "iso3166-1:alpha2",
+                    "value": "DE"
+                  },
+                  "relation": "direct"
+                },
+                {
+                  "op": "rank",
+                  "rankKind": "normalizedImportance",
+                  "maxRank": 4
+                }
+              ]
+            },
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name"
+              ]
+            }
+          }
+        ],
+        "labels": {
+          "mode": "on",
+          "locale": "de",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "normal"
+        }
+      }
+    },
+    {
+      "id": "portugal-locator",
+      "description": "Focus is Portugal, context extent Europe; full context remains visible.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S09",
+          "version": 1
+        },
+        "subject": {
+          "kind": "features",
+          "refs": [
+            {
+              "kind": "admin0",
+              "namespace": "iso3166-1:alpha2",
+              "value": "PT"
+            }
+          ]
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": -15,
+            "south": 34,
+            "east": 32,
+            "north": 63,
+            "longitudeMode": "normal"
+          }
+        },
+        "focus": {
+          "mode": "highlight"
+        },
+        "projection": {
+          "kind": "lambertConformalConic",
+          "center": [
+            10,
+            48
+          ],
+          "standardParallels": [
+            35,
+            60
+          ]
+        },
+        "frame": {
+          "width": 650,
+          "height": 420,
+          "unit": "pt",
+          "padding": 24
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "countries",
+            "source": {
+              "kind": "catalog",
+              "role": "countries"
+            },
+            "portrayal": "area",
+            "style": {
+              "fill": "#E1DED5",
+              "stroke": "#9C9C95",
+              "strokeWidth": 0.6,
+              "focus": {
+                "fill": "#B85140",
+                "stroke": "#713228",
+                "strokeWidth": 1.2
+              }
+            }
+          }
+        ],
+        "labels": {
+          "mode": "off",
+          "locale": "en",
+          "fallbackLocales": [],
+          "density": "low"
+        }
+      }
+    },
+    {
+      "id": "arbitrary-western-mediterranean",
+      "description": "No preset: explicit window and ordered layers; optional companion absence is diagnosed.",
+      "request": {
+        "schemaVersion": 1,
+        "subject": {
+          "kind": "bounds",
+          "bounds": {
+            "west": -10,
+            "south": 30,
+            "east": 18,
+            "north": 47,
+            "longitudeMode": "normal"
+          }
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": -10,
+            "south": 30,
+            "east": 18,
+            "north": 47,
+            "longitudeMode": "normal"
+          }
+        },
+        "focus": {
+          "mode": "none"
+        },
+        "projection": {
+          "kind": "lambertConformalConic",
+          "center": [
+            4,
+            39
+          ],
+          "standardParallels": [
+            33,
+            45
+          ]
+        },
+        "frame": {
+          "width": 960,
+          "height": 600,
+          "unit": "pt",
+          "padding": 24
+        },
+        "theme": {
+          "id": "physicalReference",
+          "version": 1
+        },
+        "labels": {
+          "mode": "on",
+          "locale": "de",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "normal"
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "countries",
+            "source": {
+              "kind": "catalog",
+              "role": "countries"
+            },
+            "portrayal": "area",
+            "style": {
+              "fill": "none",
+              "stroke": "#777777",
+              "strokeWidth": 0.4
+            }
+          },
+          {
+            "id": "lakes",
+            "source": {
+              "kind": "catalog",
+              "role": "lakes"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "rivers",
+            "source": {
+              "kind": "catalog",
+              "role": "rivers"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "coastlines",
+            "source": {
+              "kind": "catalog",
+              "role": "coastlines"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "cities",
+            "source": {
+              "kind": "catalog",
+              "role": "populatedPlaces"
+            },
+            "portrayal": "point",
+            "filter": {
+              "op": "rank",
+              "rankKind": "normalizedImportance",
+              "maxRank": 3
+            },
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name"
+              ]
+            }
+          },
+          {
+            "id": "ports",
+            "source": {
+              "kind": "catalog",
+              "role": "ports"
+            },
+            "portrayal": "point",
+            "requirement": "optional",
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name"
+              ]
+            }
+          },
+          {
+            "id": "boundaries",
+            "source": {
+              "kind": "catalog",
+              "role": "boundaries"
+            },
+            "portrayal": "line",
+            "requirement": "optional"
+          }
+        ],
+        "decorations": [
+          {
+            "kind": "graticule",
+            "longitudeStep": 5,
+            "latitudeStep": 5
+          },
+          {
+            "kind": "attribution"
+          }
+        ],
+        "insets": []
+      }
+    },
+    {
+      "id": "world-capitals",
+      "description": "Full stack replacement explicitly filters national capitals; no user population encoding.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S03",
+          "version": 1
+        },
+        "frame": {
+          "width": 800,
+          "height": 500,
+          "unit": "pt",
+          "padding": 24
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "countries",
+            "source": {
+              "kind": "catalog",
+              "role": "countries"
+            },
+            "portrayal": "area",
+            "style": {
+              "fill": "none",
+              "stroke": "#666666",
+              "strokeWidth": 0.5
+            }
+          },
+          {
+            "id": "capitals",
+            "source": {
+              "kind": "catalog",
+              "role": "populatedPlaces"
+            },
+            "portrayal": "point",
+            "filter": {
+              "op": "capitalStatus",
+              "values": [
+                "national"
+              ]
+            },
+            "style": {
+              "marker": {
+                "shape": "circle",
+                "size": 5,
+                "fill": "#AA3F2B"
+              }
+            },
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name"
+              ]
+            }
+          }
+        ],
+        "labels": {
+          "mode": "on",
+          "locale": "en",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "low"
+        }
+      }
+    },
+    {
+      "id": "physical-alps",
+      "description": "Geographic height is text, not color-by-elevation, contour or terrain.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S12",
+          "version": 1
+        },
+        "subject": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 4,
+            "south": 43,
+            "east": 17,
+            "north": 49,
+            "longitudeMode": "normal"
+          }
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 4,
+            "south": 43,
+            "east": 17,
+            "north": 49,
+            "longitudeMode": "normal"
+          }
+        },
+        "frame": {
+          "width": 900,
+          "height": 480,
+          "unit": "pt",
+          "padding": 24
+        },
+        "projection": {
+          "kind": "lambertConformalConic",
+          "center": [
+            10,
+            46
+          ],
+          "standardParallels": [
+            43,
+            49
+          ]
+        },
+        "theme": {
+          "id": "physicalReference",
+          "version": 1
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "lakes",
+            "source": {
+              "kind": "catalog",
+              "role": "lakes"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "rivers",
+            "source": {
+              "kind": "catalog",
+              "role": "rivers"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "coast",
+            "source": {
+              "kind": "catalog",
+              "role": "coastlines"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "peaks",
+            "source": {
+              "kind": "catalog",
+              "role": "elevationPoints"
+            },
+            "portrayal": "point",
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name",
+                "elevation"
+              ]
+            }
+          }
+        ],
+        "labels": {
+          "mode": "on",
+          "locale": "de",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "normal"
+        }
+      }
+    },
+    {
+      "id": "airport-gazetteer",
+      "description": "Airport code label if available; missing IATA not invented.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S16",
+          "version": 1
+        },
+        "subject": {
+          "kind": "bounds",
+          "bounds": {
+            "west": -15,
+            "south": 34,
+            "east": 32,
+            "north": 63,
+            "longitudeMode": "normal"
+          }
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": -15,
+            "south": 34,
+            "east": 32,
+            "north": 63,
+            "longitudeMode": "normal"
+          }
+        },
+        "frame": {
+          "width": 800,
+          "height": 500,
+          "unit": "pt",
+          "padding": 24
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "coast",
+            "source": {
+              "kind": "catalog",
+              "role": "coastlines"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "airports",
+            "source": {
+              "kind": "catalog",
+              "role": "airports"
+            },
+            "portrayal": "point",
+            "style": {
+              "marker": {
+                "shape": "circle",
+                "size": 5,
+                "fill": "#235E76"
+              }
+            },
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name",
+                "iata"
+              ]
+            }
+          }
+        ],
+        "labels": {
+          "mode": "on",
+          "locale": "de",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "low"
+        }
+      }
+    },
+    {
+      "id": "ports-baltic",
+      "description": "Port locations, coastal backdrop, no shipping routes.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S17",
+          "version": 1
+        },
+        "subject": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 8,
+            "south": 53,
+            "east": 30,
+            "north": 66,
+            "longitudeMode": "normal"
+          }
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 8,
+            "south": 53,
+            "east": 30,
+            "north": 66,
+            "longitudeMode": "normal"
+          }
+        },
+        "frame": {
+          "width": 800,
+          "height": 500,
+          "unit": "pt",
+          "padding": 24
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "coast",
+            "source": {
+              "kind": "catalog",
+              "role": "coastlines"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "ports",
+            "source": {
+              "kind": "catalog",
+              "role": "ports"
+            },
+            "portrayal": "point",
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pacific-hemisphere",
+      "description": "Explicit geographic center of hemisphere and projection agree.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S19",
+          "version": 1
+        },
+        "subject": {
+          "kind": "world"
+        },
+        "extent": {
+          "kind": "hemisphere",
+          "center": [
+            180,
+            0
+          ]
+        },
+        "projection": {
+          "kind": "orthographic",
+          "center": [
+            180,
+            0
+          ],
+          "rollDegrees": 0
+        },
+        "frame": {
+          "width": 640,
+          "height": 640,
+          "unit": "pt",
+          "padding": 24
+        },
+        "decorations": [
+          {
+            "kind": "graticule",
+            "longitudeStep": 30,
+            "latitudeStep": 30
+          },
+          {
+            "kind": "attribution"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date-line-window",
+      "description": "Antimeridian-aware subject/window; clipping needs admission.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S20",
+          "version": 1
+        },
+        "subject": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 170,
+            "south": -25,
+            "east": -170,
+            "north": 10,
+            "longitudeMode": "crossesAntimeridian"
+          }
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 170,
+            "south": -25,
+            "east": -170,
+            "north": 10,
+            "longitudeMode": "crossesAntimeridian"
+          }
+        },
+        "projection": {
+          "kind": "equalEarth",
+          "centralMeridian": 180
+        },
+        "frame": {
+          "width": 640,
+          "height": 720,
+          "unit": "pt",
+          "padding": 24
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "coast",
+            "source": {
+              "kind": "catalog",
+              "role": "coastlines"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "countries",
+            "source": {
+              "kind": "catalog",
+              "role": "countries"
+            },
+            "portrayal": "area",
+            "style": {
+              "fill": "none",
+              "stroke": "#555555",
+              "strokeWidth": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "polar-cap",
+      "description": "Polar azimuthal view with angular cap; no complete ice coverage or metric rings claimed.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S21",
+          "version": 1
+        },
+        "subject": {
+          "kind": "world"
+        },
+        "extent": {
+          "kind": "angularCap",
+          "center": [
+            0,
+            90
+          ],
+          "radiusDegrees": 35
+        },
+        "projection": {
+          "kind": "azimuthalEquidistant",
+          "center": [
+            0,
+            90
+          ]
+        },
+        "frame": {
+          "width": 640,
+          "height": 640,
+          "unit": "pt",
+          "padding": 24
+        },
+        "layers": [
+          {
+            "id": "land",
+            "source": {
+              "kind": "catalog",
+              "role": "land"
+            },
+            "portrayal": "area"
+          },
+          {
+            "id": "coast",
+            "source": {
+              "kind": "catalog",
+              "role": "coastlines"
+            },
+            "portrayal": "line"
+          },
+          {
+            "id": "ice",
+            "source": {
+              "kind": "catalog",
+              "role": "ice"
+            },
+            "portrayal": "area",
+            "requirement": "optional"
+          }
+        ],
+        "decorations": [
+          {
+            "kind": "graticule",
+            "longitudeStep": 30,
+            "latitudeStep": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "country-plus-globe",
+      "description": "Independent inset: child frame derives from rect; both transforms use selected catalog.",
+      "request": {
+        "schemaVersion": 1,
+        "preset": {
+          "id": "S07",
+          "version": 1
+        },
+        "subject": {
+          "kind": "features",
+          "refs": [
+            {
+              "kind": "admin0",
+              "namespace": "iso3166-1:alpha2",
+              "value": "IT"
+            }
+          ]
+        },
+        "frame": {
+          "width": 800,
+          "height": 600,
+          "unit": "pt",
+          "padding": 24
+        },
+        "insets": [
+          {
+            "id": "locator",
+            "rect": [
+              0.7,
+              0.02,
+              0.28,
+              0.28
+            ],
+            "map": {
+              "schemaVersion": 1,
+              "preset": {
+                "id": "S19",
+                "version": 1
+              },
+              "subject": {
+                "kind": "features",
+                "refs": [
+                  {
+                    "kind": "admin0",
+                    "namespace": "iso3166-1:alpha2",
+                    "value": "IT"
+                  }
+                ]
+              },
+              "focus": {
+                "mode": "highlight"
+              },
+              "extent": {
+                "kind": "hemisphere",
+                "center": [
+                  12,
+                  43
+                ]
+              },
+              "projection": {
+                "kind": "orthographic",
+                "center": [
+                  12,
+                  43
+                ]
+              },
+              "layers": [
+                {
+                  "id": "land",
+                  "source": {
+                    "kind": "catalog",
+                    "role": "land"
+                  },
+                  "portrayal": "area"
+                },
+                {
+                  "id": "countries",
+                  "source": {
+                    "kind": "catalog",
+                    "role": "countries"
+                  },
+                  "portrayal": "area",
+                  "style": {
+                    "fill": "#D9D8D2",
+                    "stroke": "#868686",
+                    "strokeWidth": 0.3,
+                    "focus": {
+                      "fill": "#BB533D"
+                    }
+                  }
+                }
+              ],
+              "labels": {
+                "mode": "off",
+                "locale": "en",
+                "fallbackLocales": [],
+                "density": "low"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "author-geography-code-only",
+      "description": "Synthetic named author inputs, no catalog role and no route calculation.",
+      "inputs": [
+        {
+          "id": "author-points",
+          "features": [
+            {
+              "id": "author:point-a",
+              "kind": "point",
+              "geometry": {
+                "type": "point",
+                "coordinate": [
+                  11.576,
+                  48.137
+                ]
+              },
+              "names": {
+                "original": "Point A"
+              }
+            },
+            {
+              "id": "author:point-b",
+              "kind": "point",
+              "geometry": {
+                "type": "point",
+                "coordinate": [
+                  13.405,
+                  52.52
+                ]
+              },
+              "names": {
+                "original": "Point B"
+              }
+            }
+          ]
+        },
+        {
+          "id": "author-paths",
+          "features": [
+            {
+              "id": "author:path-a-b",
+              "kind": "path",
+              "geometry": {
+                "type": "path",
+                "edge": "greatCircle",
+                "closed": false,
+                "coordinates": [
+                  [
+                    11.576,
+                    48.137
+                  ],
+                  [
+                    13.405,
+                    52.52
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "request": {
+        "schemaVersion": 1,
+        "subject": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 10,
+            "south": 46,
+            "east": 15,
+            "north": 54,
+            "longitudeMode": "normal"
+          }
+        },
+        "extent": {
+          "kind": "bounds",
+          "bounds": {
+            "west": 10,
+            "south": 46,
+            "east": 15,
+            "north": 54,
+            "longitudeMode": "normal"
+          }
+        },
+        "focus": {
+          "mode": "none"
+        },
+        "projection": {
+          "kind": "azimuthalEquidistant",
+          "center": [
+            12.5,
+            50
+          ]
+        },
+        "frame": {
+          "width": 600,
+          "height": 600,
+          "unit": "pt",
+          "padding": 24
+        },
+        "theme": {
+          "id": "outline",
+          "version": 1
+        },
+        "labels": {
+          "mode": "on",
+          "locale": "de",
+          "fallbackLocales": [
+            "en"
+          ],
+          "density": "normal"
+        },
+        "layers": [
+          {
+            "id": "path",
+            "source": {
+              "kind": "input",
+              "id": "author-paths"
+            },
+            "portrayal": "line",
+            "style": {
+              "stroke": "#475A71",
+              "strokeWidth": 1.5
+            }
+          },
+          {
+            "id": "points",
+            "source": {
+              "kind": "input",
+              "id": "author-points"
+            },
+            "portrayal": "point",
+            "style": {
+              "marker": {
+                "shape": "circle",
+                "size": 6,
+                "fill": "#475A71"
+              }
+            },
+            "labels": {
+              "mode": "on",
+              "fields": [
+                "name"
+              ]
+            }
+          }
+        ],
+        "decorations": [
+          {
+            "kind": "graticule",
+            "longitudeStep": 1,
+            "latitudeStep": 1
+          }
+        ],
+        "insets": []
+      }
+    }
+  ]
+}
