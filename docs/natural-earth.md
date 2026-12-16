@@ -1,4 +1,4 @@
-# SC-NE-R1 — Natural Earth source catalog and admission policy
+# SC-NE-R2 — Natural Earth source catalog and admission policy
 
 Date: 2026-12-16. Status: user-selected initial roster and build-time distribution model; remaining theme catalog is a proposal, not downloaded/parsed source artifacts or a released pack. Scope is the official Natural Earth cultural, physical and raster theme catalog, not a row-by-row inventory of every archived variant. Layer names below are logical families; the importer must inventory exact filenames, DBF fields, types, CRS, row counts, nulls and hashes before locking them.
 
@@ -27,7 +27,7 @@ SC-R1 selects a fixed nine-layer baseline for both build products. See section 4
 | Land | Area, physical base | E | B | B | Essential; keep islands and holes. |
 | Ocean | Area, optional fill/clip | E candidate | S candidate | D candidate | Prefer background where equivalent; keep only if land/ocean semantics or mask requires it. |
 | Coastline | Path, coastal stroke | E | B | B | Shared edge, avoid double stroke; evaluate derivation vs independent source. |
-| Admin0 countries | Area, choropleth/reference | E | B | B | Baseline cartographic country/map entities. |
+| Admin0 countries | Area, political/reference | E | B | B | Baseline cartographic country/map entities. |
 | Admin0 sovereignty | Area + semantic relationship | Catalog | Catalog | O | Not equivalent to countries; import identity crosswalk first, geometry only for sovereignty map need. |
 | Admin0 map units/subunits | Area + label alternatives | Catalog where present | Catalog where present | O | Overseas territories, subdivisions of map identity; explicit alternate geometry only. |
 | Admin0 scale-rank variants | Area | H | H | H | Redundant until rank data cannot be recovered from primary/metadata. |
@@ -110,11 +110,13 @@ Natural Earth publishes vector layers with attributes, not just paths. The follo
 | Hydrography and marine | name/alternate/localized fields as present, featurecla, ranks; river tapering fields where present | River path, lake area, marine region/anchor, hydrologic classification and hints. Do not infer flow, topology, legal jurisdiction or river discharge from draw width. |
 | Other transport/physical | source-specific class, rank, optional name and measurements | Generic typed attribute bag; normalize only audited semantics, preserve unsupported attributes in importer evidence. |
 
-Population and GDP estimates in the country data are not an authoritative current statistics feed. Keep optional attributes with dates/units/definitions and separate from user observations. Exclude bulk historical/forecast and redundant convenience fields from runtime unless a documented chart needs them. Preserve them in source inputs; report projection loss explicitly.
+Population and GDP estimates in the country data are not an authoritative current statistics feed. Keep optional attributes with dates/units/definitions where needed for geographic catalogue semantics and rank/selection. External data joins, statistical scales and encodings belong to consuming diagram engines; no arbitrary observation types in the cartographic core. Exclude bulk historical/forecast and redundant convenience fields from runtime absent a demonstrated geographic or interoperability need. Preserve them in source inputs; report projection loss explicitly.
 
 The release history says name localization was expanded to 26 languages, including separate simplified and traditional Chinese. Example NAME_DE/EN/FR/ES/AR/JA and NAME_ZH/ZHT. Availability varies by layer and feature; audit per-language coverage. Names of geographical features are not UI strings. Preserve original names, explicitly requested locale then compatible language/script then configured fallback, then original. User labels may override. Distinguish aliases from transliteration and localization. Foundation Locale can support optional ISO territory-name fallback and UI formatting, not city/river/peak translation or political viewpoint. Store BCP 47 language tags; never use system locale to choose boundaries. Ensure Unicode NFC for search where appropriate, keep original bytes, do not erase diacritics in displayed names; case/diacritic folded aliases only as secondary search keys.
 
 A feature identity registry stores provider + kind + stable assigned key, with source IDs (NE_ID, Wikidata etc.) as qualified crosswalks. Missing IDs/duplicates/merges/splits must be resolved or reported. No row order or name-only identity. Never automatically join airports by name or translate country name into an identifier. Label selection uses rank, viewport, chosen theme and label class; positional candidates validated separately from geometry. Use smaller-scale points/capital data as a different generalization, not silent substitute for more detailed geometry.
+
+SC-R2 specimen-oriented admission: publish actual available feature classes/ranks, coverage and localized names for each of the nine baseline layers. Audit candidate MAPCOLOR7/8/9/13 as palette class indices, not RGB values: exact fields, sentinel/coverage, ranges, shared-edge neighbor conflicts, consistency of assignment across scale and worldview where supported. See [Natural Earth MAPCOLOR semantics](https://www.naturalearthdata.com/forums/topic/what-does-mapcolor-mean-in-ne_10m_admin_0_countries/) and the [SC-R2 specimen policy](specimens.md). Validate classified boundary and tiny-state anchor companions separately before high-quality political maps; no additional layer is bundled merely because it appears in the specimen catalog.
 
 ## 4. Selected roster and build products (SC-R1)
 
