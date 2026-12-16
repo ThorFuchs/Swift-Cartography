@@ -1,6 +1,6 @@
-# SC-R1 — Implementation waves and qualification plan
+# SC-R2 — Implementation waves and qualification plan
 
-Date: 2026-12-16. Status: engineering plan revised to implement the user-selected two-product distribution model. No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
+Date: 2026-12-16. Status: engineering plan revised to implement the user-selected two-product distribution model and the pure-cartography [SC-R2 specimen policy](specimens.md). No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
 
 ## 1. Release discipline
 
@@ -14,8 +14,8 @@ The architecture, source catalog, source admission, implementation, and release 
 | SC02 — Projection | Native stream pipeline, rotation, seam and horizon clipping, resampling, fitting, first equirectangular/Equal Earth/orthographic profiles | Independent analytic fixtures, pinned D3 differential for equivalent spherical conventions, clipping topology and bounded work; no seam-spanning artifacts. |
 | SC03 — Source admission | Pinned Natural Earth release and selected original layer artifacts; complete exact inventory and field maps; cross-scale identity audit | Source SHA-256, license, per-layer revisions, encoding/CRS/geometry/schema/counts, ID/name/rank coverage, missing values, explicit dispositions. No source silently repaired or dropped. |
 | SC04 — Offline catalog | Provider-neutral feature store, deterministic codec, Standard 50m and Detail 10m candidate packs with shared schema, name and ID indices | Two clean canonical builds; inspectable receipts, import-to-pack fidelity, stable IDs, valid names and aliases; size/load/peak-memory measurements. |
-| SC05 — Map composition | MapSpec, shared planar scene, SVG adapter, base layers, legend, style and deterministic labels | Four vertical slices (world reference, regional thematic, globe inset, point/path); multilingual and collision/coverage evidence; reproducible output and diagnostic receipts. |
-| SC06 — Extended profiles | Additional admitted projections and qualified render profiles; both 50m and 10m baseline layer rosters, including airport and port points | Compare 50m/10m at same frame/projection; quantitative and visual value; no mixed-scale cracks or false precision; size/performance envelope and explicit missing-data diagnostics. |
+| SC05 — Map composition | MapSpec, shared planar scene, SVG adapter, base layers, legend, style, specimen presets and deterministic labels | Four vertical slices (world reference, regional reference/window, country silhouette/locator, point/path); multilingual and collision/coverage evidence; reproducible output and diagnostic receipts. |
+| SC06 — Extended profiles | Additional admitted projections and qualified specimens (physical reference, globe/inset, gazetteers, polar/seam/grid); both 50m and 10m baseline layer rosters, including airport and port points | Compare 50m/10m at same frame/projection; quantitative and visual value; no mixed-scale cracks or false precision; size/performance envelope and explicit missing-data diagnostics. |
 | SC07 — Distribution | Two distinct SwiftPM resource-bearing targets/products, pinned packs and manifests, GitHub release assets and consumer integration | Independent Standard-only, Detail-only, and code-only consumer builds; inspect resource bundle contents and prove no other profile embedded; manifest/schema/integrity checks, reproducible assets, no runtime or build-plugin fetch. |
 | SC08 — Release admission | Public API audit, examples, compatibility, license and data receipts; platform support and version policy | All declared support builds/tests; reproducible exports and offline installation; documented limitations, dependency audit and release candidate gate. |
 
@@ -31,7 +31,7 @@ Waves can overlap source inventory and projection implementation once their cont
 | Projection | Known center/axis/limit/scale values, inverse where defined, rotation, singularities, polar/antimeridian bounds, orthographic hidden hemisphere and horizon, fitting and padding, non-square frame. |
 | Clipping | Pacific-centered geometry, Fiji/Russia/Alaska seam, Antarctica, donut across a clip, multiple visible components, boundary on clip, invisible polygon/point; preserve fill and hole topology. |
 | Numerics | Adaptive tolerance in output units, finite output, deterministic subdivision, maximum work/vertices, known-point tolerances, no NaN or unbounded recursion. Compare only equivalent computation models and edge policies. |
-| Render | Explicit fill/stroke rules, shared boundaries, layer order, symbols independent of physical extents, user overlays, missing observations vs zero, no invalid SVG or off-frame overflow. |
+| Render | Explicit fill/stroke rules, shared boundaries, layer order, symbols independent of physical extents, explicit resolved user overlays, missing geographic feature diagnostics, no invalid SVG or off-frame overflow. |
 
 Independent fixtures must cover analytic spherical cases and numerical limitations rather than relying exclusively on D3. Projection reference version, license and conventions pinned; explain genuine model differences instead of tolerating unexplained mismatches. Choose numerical tolerances per operation before accepting a candidate; benchmark proposed tolerance rather than claiming accuracy from a single image.
 
@@ -48,11 +48,13 @@ Qualification of worldview: default provider profile explicitly disclosed; dispu
 | Specimen | Initial profile | Main proof |
 | --- | --- | --- |
 | V01 World reference | Natural Earth 50m, Equal Earth or Natural Earth 1 after admission | Country/land, coast/boundary, capitals, names, graticule; default view and locale explicit. |
-| V02 Regional thematic | Albers or another qualified regional profile; e.g. Europe | Country/adm1 as admitted, author data keyed by IDs, missing-data style, legend, water coherence. |
-| V03 Locator globe | Orthographic, Standard (or 110m reference fixture for comparison) | Horizon/seam clipping, small output, selected region highlight and inset. |
+| V02 Regional reference/window | Albers or another qualified regional profile; e.g. Europe | Country and city selection, layer toggles, geographic symbol key, localized labels, water coherence; adm1 only if admitted. |
+| V03 Country silhouette/locator | Qualified country/regional projection; optional orthographic inset in SC06 | Focus vs context, disconnected components, fit, highlight; orthographic horizon/seam when admitted. |
 | V04 Point and path | Qualified regional/world projection | User coordinates, capital/airport marker, explicit path/geodesic, style in display units, no navigation claim. |
 | V05 Physical atlas | Standard, regional view | Rivers, lakes and elevation points, labels as supplied; extended marine/physical label layers only if separately admitted. |
 | V06 Detail comparison | Same region/viewport/projection/theme at 50m/10m (110m reference optional) | Quantify retained relevant islands/coast/boundaries, projected deviations, geometry count, output bytes, memory and elapsed time; inspect seam/label quality. |
+
+Extended fixtures, palette/adjacency checks, airport and port gazetteers, geographic grid/projection illustration and consumer overlay witness are specified in [SC-R2 specimens](specimens.md#6-capability-and-execution-plan). Required geographic layers must be available; optional absent companions produce diagnostics, not invented content. Analytical data classification and missing observation values are tested by diagram engines, not Cartography. Validate a resolved style/geometry consumer bridge with the same projection and clipping.
 
 At least small locator (e.g. 240x160), document map (800x500), and large export (2400x1500 or equivalent declared output units) to establish whether more source detail survives visual tolerance. These sizes are test profiles, not API defaults. Compare fixed conditions, sample multiple regions with complex coastline and holes, do not claim geographic accuracy based on higher vertex count. LOD policy may use projected deviation and feature relevance subject to resource limits. The Detail product must demonstrate materially visible benefit for supported archetypes without disproportionate cost; otherwise hold its publication pending evidence. No arbitrary zoom, cross-profile runtime substitution or automatic network fetch.
 
@@ -74,6 +76,7 @@ Suggested paths:
 
 - docs/architecture.md — domain, ownership, pipeline, projection and packaging decisions.
 - docs/natural-earth.md — reviewed source catalog, metadata, data policy and update design.
+- docs/specimens.md — versioned cartographic recipes, projection suitability, layer capability gates and ownership boundary.
 - docs/qualification.md — this plan.
 - Data/SourceLocks/ — machine-readable exact source selection and artifact locks (after SC03).
 - Data/FieldMaps/ — per-layer typed mappings, exclusions, null/repair rules.
