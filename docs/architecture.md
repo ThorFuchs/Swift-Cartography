@@ -1,6 +1,6 @@
-# SC-R0 — Native cartography architecture
+# SC-R1 — Native cartography architecture
 
-Date: 2026-12-16. Status: first architecture proposal, not implementation or production admission. The following decisions are a scoped working baseline for review. Illustrative type/module names do not commit a public Swift API.
+Date: 2026-12-16. Status: architecture proposal with user-selected distribution model (SC-R1), not implementation or production admission. The remaining decisions are a scoped working baseline for review. Illustrative type/module names do not commit a public Swift API.
 
 ## 1. Product and ownership
 
@@ -14,11 +14,11 @@ Swift-Cartography is an offline-first, native, static cartography engine for aut
 | SC-D04 | Native Swift projection/stream kernel, pinned D3-Geo differential reference, no runtime JS. |
 | SC-D05 | Bounded finite geometry profile; no claim of general exact geographic region algebra. |
 | SC-D06 | Versioned provider-independent feature catalog with explicit provenance and worldview. |
-| SC-D07 | Curated Natural Earth baseline and opt-in higher-detail packs. |
+| SC-D07 | User-selected: two application-build-selected products, permanently bundling the curated Natural Earth 50m Standard or 10m Detail dataset. |
 | SC-D08 | Explicit name/locale resolution and deterministic label placement. |
 | SC-D09 | One typed resolved planar scene; SVG/native adapters do not reproject. |
 | SC-D10 | Immutable snapshots and deterministic ingestion/update; no mutable live data during rendering. |
-| SC-D11 | Consumer owns acquisition, storage selection, preferences, consent and dialogs. |
+| SC-D11 | User-selected: the consuming application chooses the geographic resource product at build/integration time. No runtime acquisition, installation dialog or automatic data download in v1. |
 | SC-D12 | Versioned executable qualification before API/data-format stabilization. |
 
 ## 2. Ontology and finite geometry
@@ -108,30 +108,49 @@ Sources/
   CartographyIO/            GeoJSON, later TopoJSON adapter, codecs
   CartographyProjection/    math, stream, clipping, adaptive resampling
   CartographyCatalog/       snapshot/query, aliases, names, LOD, provider contracts
-  CartographyNaturalEarth/  optional curated offline dataset bundle/provider
+  CartographyNaturalEarth/  shared data decoder, provider and pack validation
+  CartographyStandard/      50m resource bundle + thin provider entry point
+  CartographyDetail/        10m resource bundle + thin provider entry point
   CartographyRendering/     MapSpec, resolved scene, labels, theme, composition
   CartographySVG/           typed SVG adapter
-  CartographyAcquisition/   optional pack manifest, verification, installation
 Tools/
   NaturalEarthImport/       offline source ingestion, canonical build and audits
 Tests/
   fixtures/                 pinned analytical and minimal provider examples
 ```
 
-Pure Swift/Foundation where feasible; UI-free core usable on Apple platforms and Linux. Evaluate WASI separately for core/projection/render without filesystem/network assumptions; not promised until tested. No dependency on an application or Apple mapping service. Keep acquisition, bundled data and rendering adapters optional; clients supplying geography need not link offline catalog. Package products/names reviewed after first executable slice. Existing vector/JSON libraries can be integrated behind small typed adapters once compatibility is qualified; no dependency added solely by draft. Immutable Sendable values where valid, read-only snapshot handles, actor-isolated installation/store mutation, cancellation and bounded resource usage. No mutable global projection/catalog state.
+Pure Swift/Foundation where feasible; UI-free core usable on Apple platforms and Linux. Evaluate WASI separately for core/projection/render without filesystem/network assumptions; not promised until tested. No dependency on an application or Apple mapping service. Keep bundled data and rendering adapters separately selectable; clients supplying geography need not link offline catalog. Package products/names reviewed after first executable slice. Existing vector/JSON libraries can be integrated behind small typed adapters once compatibility is qualified; no dependency added solely by draft. Immutable Sendable values where valid, read-only snapshot handles, read-only bundled data loading, cancellation and bounded resource usage. No mutable global projection/catalog state.
+
+### 6.1 Distribution architecture (SC-R1 decision)
+
+Use one Swift package and one shared engine implementation. Expose two library products backed by distinct resource-bearing targets; this is a SwiftPM product/dependency selection, not two forks or compiler defines. A data-free engine product remains available. Illustrative target/product names:
+
+| Product | Resource target | Dataset |
+| --- | --- | --- |
+| CartographyCore | None | Author-supplied geometry only |
+| CartographyStandard (recommended) | CartographyStandard | Selected 1:50,000,000 world vectors |
+| CartographyDetail | CartographyDetail | Corresponding 1:10,000,000 world vectors |
+
+Both resource targets depend on the same CartographyNaturalEarth decoder and engine/catalog/rendering modules as needed. Neither resource target depends on the other. The resource-bearing targets own their respective SwiftPM resources and use Bundle.module internally; consumers use the same provider protocol and MapSpec API regardless of chosen product. Resource lookup/manifest validation is encapsulated in the owning target. Use target-scoped resources (.copy for canonical data/manifests as appropriate); no network fetch in Package.swift, a build plugin, or a render path. Pin exact release files in the tagged source tree (compact approved compiled packs and manifests, not raw GIS archives) so normal SwiftPM source resolution can build offline after checkout. Also publish both immutable compiled datasets as separately named GitHub release assets with checksums.
+
+An integrator selects exactly one data product in normal use. Selecting both is possible but intentional and not the default; no hidden transitive dependency on the other dataset. The source checkout may contain both; the installed application must contain only the selected bundle, verified by real consumer builds. Avoid separate repositories, duplicated code and dynamic data installers in v1. If checkout size later warrants a split, evaluate separate resource packages without changing the domain API. Source-compatibility and bundle isolation are qualification gates, not assumed behavior across all build systems.
+
+The initial fixed feature roster for both profiles is country polygons, populated places (full name/ID metadata), land, coastlines, rivers/lake centerlines, lakes/reservoirs, elevation points, airports and ports. Necessary small companion layers (e.g. classified international borders, tiny-country anchors) are eligible only after source/coherence review. Other catalog themes remain candidates, not an unrestricted bundle. 110m remains a source/reference fixture, not a third shipping data product. Rendering can still thin/simplify its selected geometry for small outputs; it does not switch provider resolution or fetch missing data.
+
+References: [SwiftPM products](https://docs.swift.org/latest/documentation/packagedescription/product/), [SwiftPM targets and resources](https://docs.swift.org/latest/documentation/packagedescription/target/).
 
 ## 7. Data policy and versioning
 
 Natural Earth is first source, not a hardcoded model. Use original releases as pinned importer inputs; runtime reads canonical compact versioned packs rather than parsing complete shapefile/GeoPackage archives. Core accepts user GeoJSON through explicit qualification. Start with a simple deterministic lossless coordinate/property codec and indexed blocks, measure before adopting topology/quantization or SQLite. Quantization/simplification must declare error and topology tests; shared arcs are a promising optimization, not a v1 promise. Never persist Swift object layout or assume endianness. Import tools can use pinned geospatial tooling; runtime must not require GDAL, Python or JS.
 
-Data tiers: Essentials (selected 110m world), Standard (selected 50m world and physical/cultural layers, offline default candidate), Detail (selected 10m optional packs), specialist overlays (airports, transport, bathymetry etc., opt-in according to actual maps). No blanket import of all upstream themes into apps. Support code-only package. Preserve attribution and data license in every pack/receipt.
+Data products: Standard (50m, recommended default) and Detail (10m, alternate build-selected product) carry matching curated layer roles and the same schema; both ship fully offline. Airports and ports are baseline layers in both. 110m is reference/test input only. No blanket import of all upstream themes into apps. Support code-only package. Preserve attribution and data license in every pack/receipt.
 
-A pack is immutable: schema version, provider/release, per-layer revision, detail, coverage, worldview, required dependencies, content hashes, sizes, bounds, counts, source/license/provenance, build tool version, geometry/field profile. Acquisition needs explicit consumer request and returns required bytes, availability and installed state; never starts networking solely because a map needs more detail. Consumer supplies destination, consent and transport policy, can display filtered options and progress. Download into staging with byte/record/expansion limits, approved origin, verify expected SHA-256 from trusted manifest, validate codec/schema/coverage, install atomically or discard, preserve previous snapshot, cancel safely. Hash alone is not origin authentication; trust release manifests via authenticated channel or pinned trust root. Never execute downloaded code. Offline fallback is explicit in result and render receipt; strict requested detail can fail rather than downgrade. User can pin/remove packs. Initial Detail may be installed from local file; network transport is optional and ships only if demonstrably useful.
+A pack is immutable: schema version, provider/release, per-layer revision, detail, coverage, worldview, required dependencies, content hashes, sizes, bounds, counts, source/license/provenance, build tool version, geometry/field profile. Build and release verification checks source-lock provenance, pack bytes, limits, schema and integrity against the trusted pinned manifest. At runtime the owning resource target opens its bundled snapshot read-only and validates the expected format; missing/incompatible data is a typed diagnostic, not silent fallback or download. No installation, downloader, progress dialog, storage management, or remote pack registry in v1. An app needing a different profile releases a new build using the other product. Custom user geography remains a separate provider boundary.
 
-Updates are release engineering: poll upstream announcements manually or by read-only maintenance CI check; propose changes as reviewed source-lock diffs. Per-layer versions differ from umbrella releases. Fetch exact source artifacts, verify and retain receipts; compile deterministically, compare schema/counts/IDs/geometry/name coverage and representative render changes, approve snapshot, publish immutable manifests/assets, permit rollback. Library code, data snapshot and codec schema versions independent. No auto-rewrite of old documents: reproducible render records exact data pack IDs/checksums, projection parameters, theme, viewport, locale, font profile and renderer version.
+Updates are release engineering: poll upstream announcements manually or by read-only maintenance CI check; propose changes as reviewed source-lock diffs. Per-layer versions differ from umbrella releases. Fetch exact source artifacts, verify and retain receipts; compile deterministically, compare schema/counts/IDs/geometry/name coverage and representative render changes, approve both profile snapshots, publish immutable manifests/assets and update pinned tagged resources, permit rollback via version pinning. Library code, data snapshot and codec schema versions independent. No auto-rewrite of old documents: reproducible render records exact data pack IDs/checksums, projection parameters, theme, viewport, locale, font profile and renderer version.
 
 ## 8. Success and non-goals
 
-First acceptance: offline world reference map, regional thematic map, globe inset, point/path overlay, all using one domain/stream pipeline. Demonstrate localized labels, optional high-detail benefit, deterministic SVG and explicit diagnostics. Baseline size and performance budgets are provisional until measured. No production readiness, external numerical guarantee, data redistribution package, compiler build or executed test is claimed by this document.
+First acceptance: offline world reference map, regional thematic map, globe inset, point/path overlay, all using one domain/stream pipeline. Demonstrate localized labels, both resource products, high-detail benefit, deterministic SVG and explicit diagnostics. Baseline size and performance budgets are provisional until measured. No production readiness, external numerical guarantee, data redistribution package, compiler build or executed test is claimed by this document.
 
 Public references: [Natural Earth downloads](https://www.naturalearthdata.com/downloads/), [upstream releases](https://github.com/nvkelso/natural-earth-vector/releases), [GeoJSON RFC 7946](https://www.rfc-editor.org/rfc/rfc7946), [D3-Geo geometry conventions](https://d3js.org/d3-geo).
