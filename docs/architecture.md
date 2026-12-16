@@ -1,6 +1,6 @@
-# SC-R2 — Native cartography architecture
+# SC-R3 — Native cartography architecture
 
-Date: 2026-12-16. Status: architecture proposal with user-selected distribution model (SC-R1) and pure-cartography specimen policy (SC-R2), not implementation or production admission. The remaining decisions are a scoped working baseline for review. Illustrative type/module names do not commit a public Swift API.
+Date: 2026-12-16. Status: architecture proposal with user-selected distribution model (SC-R1) and pure-cartography specimen policy (SC-R2), extended with the SC-R3 [declarative input contract](declarations.md), not implementation or production admission. The remaining decisions are a scoped working baseline for review. Illustrative type/module names do not commit a public Swift API.
 
 ## 1. Product and ownership
 
@@ -22,6 +22,7 @@ Swift-Cartography is an offline-first, native, static cartography engine for aut
 | SC-D12 | Versioned executable qualification before API/data-format stabilization. |
 | SC-D13 | Pure cartography; external observation joins and analytical encodings/legends are owned by consuming diagram engines. Reuse shared transform, IDs, projected geometry and scene. |
 | SC-D14 | Subject, frame/extent, projection, layers, style, labeling and layout are independent axes; versioned specimen presets supply sensible combinations and capability/suitability guidance. |
+| SC-D15 | One typed MapSpec, generated from either a sparse preset-based MapRequest or a full explicit declaration. Geographic datasets are separately bound immutable inputs; normalized role-based layers, tagged projection/extent types and bounded geographic predicates, not observation bindings or arbitrary expressions. Persist effective choices and receipts. |
 
 ## 2. Ontology and finite geometry
 
@@ -91,7 +92,7 @@ Map extent is independent of viewport. Select detail using projected visual erro
 
 ## 5. Composition and labels
 
-MapSpec is an immutable author-facing description: subject selection, focus/context policy, frame, projection, extent, layer selection/filter/order, explicit locale, worldview, style tokens, label policy, cartographic legend, annotations/insets and detail policy. A SpecimenPreset expands to an editable MapSpec; it is not an alternate renderer or rigid subclass. Resolve required capabilities and distinguish invalid projection/extent from merely unsuitable combinations. Persist resolved choices. See the [SC-R2 specimen catalog and projection suitability matrix](specimens.md). MapTheme owns fill/stroke, typography, symbol shapes and palette; no dataset-specific paint in geometry. Layers: land/water/coast, political areas and boundaries, hydrography, optional transport, author overlays, labels, graticules and decorations. Generate graticules from declared intervals; geographic lines such as the International Date Line are distinct geographic content, not merely a meridian.
+[SC-R3 declaration contract](declarations.md) specifies MapRequest, MapSpec, geographic dataset roles and input bindings, tagged subject/extent/projection types, ordered layers, geographic filters, style, label, decoration and inset values. Preset expansion and full declarations use the same typed resolver; native and wire inputs must converge. MapSpec is an immutable expanded author-facing description: subject selection, focus/context policy, frame, projection, extent, layer selection/filter/order, explicit locale, worldview, style tokens, label policy, cartographic legend, annotations/insets and detail policy. A SpecimenPreset expands to an editable MapSpec; it is not an alternate renderer or rigid subclass. Resolve required capabilities and distinguish invalid projection/extent from merely unsuitable combinations. Persist resolved choices. See the [SC-R2 specimen catalog and projection suitability matrix](specimens.md). MapTheme owns fill/stroke, typography, symbol shapes and palette; no dataset-specific paint in geometry. Layers: land/water/coast, political areas and boundaries, hydrography, optional transport, author overlays, labels, graticules and decorations. Generate graticules from declared intervals; geographic lines such as the International Date Line are distinct geographic content, not merely a meridian.
 
 Initial archetypes: locator globe, country outline/context, political/reference world or region, arbitrary map window, physical vector reference, cities/capitals/airports/ports/peaks gazetteers, hydrography, geographic grid and regional inset. Natural Earth geographic classes/ranks support selection and intrinsic symbol hierarchy; political MAPCOLOR classes are indices for qualitative palette assignment, not data measures. A displayed route is supplied geometry or explicit geodesic illustration, not a computed travel route or a flow diagram. Reference legends, titles, scale indicator (local distortion aware; otherwise omit/diagnose), and north indicators belong to map composition. No scale bar or north arrow implying false uniform scale/orientation.
 
@@ -112,7 +113,7 @@ Sources/
   CartographyNaturalEarth/  shared data decoder, provider and pack validation
   CartographyStandard/      50m resource bundle + thin provider entry point
   CartographyDetail/        10m resource bundle + thin provider entry point
-  CartographyRendering/     MapSpec, resolved scene, labels, theme, composition
+  CartographyRendering/     MapRequest/MapSpec, preset expansion, resolved scene, labels, theme, composition
   CartographySVG/           typed SVG adapter
 Tools/
   NaturalEarthImport/       offline source ingestion, canonical build and audits
