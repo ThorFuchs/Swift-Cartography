@@ -2,15 +2,18 @@
 
 Native, offline-first static cartography for authored documents, analytical graphics and presentations.
 
-**Status: SC-R2 architecture proposal (2026-12-16).** This repository currently contains the design and engineering plan, not an implemented Swift package or imported data distribution.
+**Status: SC-R3 architecture proposal (2026-12-16).** This repository currently contains the design and engineering plan, not an implemented Swift package or imported data distribution.
 
 ## Architecture baseline
 
-- [SC-R2 — Architecture](docs/architecture.md): geographic ontology (Place, GeoPath, point, feature and identity), finite geometry, native projection pipeline, layer and label composition, proposed SwiftPM boundaries, data/version contracts.
+- [SC-R3 — Architecture](docs/architecture.md): geographic ontology (Place, GeoPath, point, feature and identity), finite geometry, native projection pipeline, layer and label composition, proposed SwiftPM boundaries, data/version contracts.
 - [SC-NE-R2 — Natural Earth](docs/natural-earth.md): cultural, physical and raster theme catalog, selected scale/pack strategy, metadata and localization, identity crosswalks, source locks and update pipeline.
-- [SC-R2 — Qualification and implementation plan](docs/qualification.md): staged implementation, executable gates, render specimens, LOD comparison, storage/performance measurement and release discipline.
+- [SC-R3 — Qualification and implementation plan](docs/qualification.md): staged implementation, executable gates, render specimens, LOD comparison, storage/performance measurement and release discipline.
 
 - [SC-R2 — Cartographic specimens and projection policy](docs/specimens.md): 27 proposed pure-vector map recipes, capability gates, projective suitability, semantic styling, cartographic palette and diagram-engine boundary.
+
+- [SC-R3 — Declarative cartography surface](docs/declarations.md): typed geographic input, MapRequest/MapSpec, explicit preset and full declaration forms, geographic filters, projection/style/label properties, deterministic resolution.
+- [SC-R3 declaration examples](Examples/MapDeclarations/SC-R3.json): fifteen illustrative preset, explicit, inset and author-input examples (not executable fixtures yet).
 
 ## Core direction
 
