@@ -1,6 +1,6 @@
-# SC-R2 — Implementation waves and qualification plan
+# SC-R3 — Implementation waves and qualification plan
 
-Date: 2026-12-16. Status: engineering plan revised to implement the user-selected two-product distribution model and the pure-cartography [SC-R2 specimen policy](specimens.md). No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
+Date: 2026-12-16. Status: engineering plan revised to implement the user-selected two-product distribution model and the pure-cartography [SC-R2 specimen policy](specimens.md) plus [SC-R3 declarative input contract](declarations.md). No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
 
 ## 1. Release discipline
 
@@ -14,7 +14,7 @@ The architecture, source catalog, source admission, implementation, and release 
 | SC02 — Projection | Native stream pipeline, rotation, seam and horizon clipping, resampling, fitting, first equirectangular/Equal Earth/orthographic profiles | Independent analytic fixtures, pinned D3 differential for equivalent spherical conventions, clipping topology and bounded work; no seam-spanning artifacts. |
 | SC03 — Source admission | Pinned Natural Earth release and selected original layer artifacts; complete exact inventory and field maps; cross-scale identity audit | Source SHA-256, license, per-layer revisions, encoding/CRS/geometry/schema/counts, ID/name/rank coverage, missing values, explicit dispositions. No source silently repaired or dropped. |
 | SC04 — Offline catalog | Provider-neutral feature store, deterministic codec, Standard 50m and Detail 10m candidate packs with shared schema, name and ID indices | Two clean canonical builds; inspectable receipts, import-to-pack fidelity, stable IDs, valid names and aliases; size/load/peak-memory measurements. |
-| SC05 — Map composition | MapSpec, shared planar scene, SVG adapter, base layers, legend, style, specimen presets and deterministic labels | Four vertical slices (world reference, regional reference/window, country silhouette/locator, point/path); multilingual and collision/coverage evidence; reproducible output and diagnostic receipts. |
+| SC05 — Map composition | Typed MapRequest/MapSpec, normalized layer bindings, preset expansion, shared planar scene, SVG adapter, base layers, legend, style, specimen presets and deterministic labels | Four vertical slices (world reference, regional reference/window, country silhouette/locator, point/path); declaration expansion/validation and native/wire semantic parity, multilingual and collision/coverage evidence; reproducible output and diagnostic receipts. |
 | SC06 — Extended profiles | Additional admitted projections and qualified specimens (physical reference, globe/inset, gazetteers, polar/seam/grid); both 50m and 10m baseline layer rosters, including airport and port points | Compare 50m/10m at same frame/projection; quantitative and visual value; no mixed-scale cracks or false precision; size/performance envelope and explicit missing-data diagnostics. |
 | SC07 — Distribution | Two distinct SwiftPM resource-bearing targets/products, pinned packs and manifests, GitHub release assets and consumer integration | Independent Standard-only, Detail-only, and code-only consumer builds; inspect resource bundle contents and prove no other profile embedded; manifest/schema/integrity checks, reproducible assets, no runtime or build-plugin fetch. |
 | SC08 — Release admission | Public API audit, examples, compatibility, license and data receipts; platform support and version policy | All declared support builds/tests; reproducible exports and offline installation; documented limitations, dependency audit and release candidate gate. |
@@ -32,6 +32,8 @@ Waves can overlap source inventory and projection implementation once their cont
 | Clipping | Pacific-centered geometry, Fiji/Russia/Alaska seam, Antarctica, donut across a clip, multiple visible components, boundary on clip, invisible polygon/point; preserve fill and hole topology. |
 | Numerics | Adaptive tolerance in output units, finite output, deterministic subdivision, maximum work/vertices, known-point tolerances, no NaN or unbounded recursion. Compare only equivalent computation models and edge policies. |
 | Render | Explicit fill/stroke rules, shared boundaries, layer order, symbols independent of physical extents, explicit resolved user overlays, missing geographic feature diagnostics, no invalid SVG or off-frame overflow. |
+
+SC-R3 adds declaration-contract fixtures: exact preset expansion/version, explicit vs preset requests yielding equivalent plans, ordered list replacement (including empty lists), unknown fields/enums and duplicate keys, geometry/role and source-capability validation, missing references, locale/label controls, subject vs extent vs filter independence, view/domain mismatch, inset frame/transform independence, and code-only author geometry. See [declaration qualification](declarations.md#9-qualification-and-next-implementation-decisions). The example corpus is JSON documentation, not executable proof.
 
 Independent fixtures must cover analytic spherical cases and numerical limitations rather than relying exclusively on D3. Projection reference version, license and conventions pinned; explain genuine model differences instead of tolerating unexplained mismatches. Choose numerical tolerances per operation before accepting a candidate; benchmark proposed tolerance rather than claiming accuracy from a single image.
 
@@ -77,6 +79,8 @@ Suggested paths:
 - docs/architecture.md — domain, ownership, pipeline, projection and packaging decisions.
 - docs/natural-earth.md — reviewed source catalog, metadata, data policy and update design.
 - docs/specimens.md — versioned cartographic recipes, projection suitability, layer capability gates and ownership boundary.
+- docs/declarations.md — property-level candidate MapRequest/MapSpec, input datasets, validation and resolver contract.
+- Examples/MapDeclarations/SC-R3.json — fifteen illustrative input declarations; promote to executable fixtures only after schema and capability admission.
 - docs/qualification.md — this plan.
 - Data/SourceLocks/ — machine-readable exact source selection and artifact locks (after SC03).
 - Data/FieldMaps/ — per-layer typed mappings, exclusions, null/repair rules.
