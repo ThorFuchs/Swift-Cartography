@@ -1,10 +1,10 @@
-# SC-R1 — Native cartography architecture
+# SC-R2 — Native cartography architecture
 
-Date: 2026-12-16. Status: architecture proposal with user-selected distribution model (SC-R1), not implementation or production admission. The remaining decisions are a scoped working baseline for review. Illustrative type/module names do not commit a public Swift API.
+Date: 2026-12-16. Status: architecture proposal with user-selected distribution model (SC-R1) and pure-cartography specimen policy (SC-R2), not implementation or production admission. The remaining decisions are a scoped working baseline for review. Illustrative type/module names do not commit a public Swift API.
 
 ## 1. Product and ownership
 
-Swift-Cartography is an offline-first, native, static cartography engine for authored documents, analytical graphics and presentations: locator maps, reference/physical maps, thematic and choropleth maps, point and path maps, regional insets and orthographic globes. It is not a street map, navigation, geocoding or routing service, online tile engine, satellite imagery product, full GIS or 3D terrain engine. The same resolved scene serves SVG and native drawing/export adapters. No mandatory JavaScript, network or Apple-specific map service.
+Swift-Cartography is an offline-first, native, static cartography engine for authored documents, analytical graphics and presentations: locator maps, political/reference and physical vector maps, country silhouettes, geographic gazetteers, arbitrary layer-selectable windows, supplied point/path geometry, regional insets and orthographic globes. Analytical data-on-geography encoding (choropleth, proportional symbols, flow, heatmap, cartogram) belongs to consuming diagram engines; see [SC-R2 specimens and the ownership contract](specimens.md). It is not a street map, navigation, geocoding or routing service, online tile engine, satellite imagery product, full GIS or 3D terrain engine. The same resolved scene serves SVG and native drawing/export adapters. No mandatory JavaScript, network or Apple-specific map service.
 
 | Decision | Working baseline |
 | --- | --- |
@@ -20,6 +20,8 @@ Swift-Cartography is an offline-first, native, static cartography engine for aut
 | SC-D10 | Immutable snapshots and deterministic ingestion/update; no mutable live data during rendering. |
 | SC-D11 | User-selected: the consuming application chooses the geographic resource product at build/integration time. No runtime acquisition, installation dialog or automatic data download in v1. |
 | SC-D12 | Versioned executable qualification before API/data-format stabilization. |
+| SC-D13 | Pure cartography; external observation joins and analytical encodings/legends are owned by consuming diagram engines. Reuse shared transform, IDs, projected geometry and scene. |
+| SC-D14 | Subject, frame/extent, projection, layers, style, labeling and layout are independent axes; versioned specimen presets supply sensible combinations and capability/suitability guidance. |
 
 ## 2. Ontology and finite geometry
 
@@ -36,14 +38,13 @@ Preserve the conceptual foundation of Place as extent on the Earth reference sur
 | GeoGeometry | Point, multipoint, path, multipath, place or bounded geometry collection. |
 | GeoBounds | Empty/full-longitude cases, antimeridian-aware longitude span and latitude interval. |
 | GeoFeature | Stable scoped ID, kind, names, external IDs, relations, attributes, geometry variants and provenance. |
-| GeoObservation | Author data keyed by a qualified feature ID or explicit geography; independent of provider properties and presentation. |
 | LabelAnchor | Cartographic point, line or area candidate with provenance, rank and optional constraints. Not a second source of identity or true centroid. |
 
 Missing geometry, Empty Place, clipped-away geometry, empty viewport and unsupported geometry are different states. Use finite Double coordinates initially; reject nonfinite/invalid values and unadmitted combinations. Bound feature/vertex counts, nesting, memory and work. Ring roles are not inferred from screen winding. Normalize source conventions at codec boundaries, preserve explicit interior and complement semantics, never silently select the smaller area.
 
 A point or path can be promoted explicitly to a Place by a physical disk or corridor constructor with stated radius, metric model and numerical error profile. Do not invent a physical radius on import: a point dataset representing a city or airport does not establish a footprint. Drawn marker size belongs to display style, not geographic extent. Buffer constructors require a separately qualified metric capability.
 
-Distinguish geodetic coordinates on an ellipsoid from a declared spherical computation model. Spherical mapping of latitude/longitude is useful for cartographic projection; it is not ellipsoidal metric accuracy. Optional elevations belong to observations/metadata with units/datum as known, not to surface topology. Future ellipsoidal distances/areas need a qualified metric implementation.
+Distinguish geodetic coordinates on an ellipsoid from a declared spherical computation model. Spherical mapping of latitude/longitude is useful for cartographic projection; it is not ellipsoidal metric accuracy. Optional elevations belong to geographic metadata with units/datum as known, not to surface topology. Future ellipsoidal distances/areas need a qualified metric implementation.
 
 Edge policy is part of geometry semantics: imported coordinate-linear segments, spherical great-circle segments, later ellipsoidal geodesics. No silent reinterpretation; antipodal great-circle ambiguity needs explicit route or diagnostic. RFC 7946 uses geographic coordinates and coordinate-linear interpolation, recommended antimeridian cutting and its own winding convention. D3 spherical geometry uses great-circle arcs and different winding. Codecs explicitly handle seam stitching/cutting, winding, holes and edge policy. Source coordinates must not be blindly passed into a D3-shaped API.
 
@@ -57,12 +58,12 @@ Use typed namespaced identifiers: ISO 3166-1 alpha2/alpha3/numeric, ISO 3166-2 w
 
 FeatureID is a persistent catalog identifier scoped by provider and feature kind; audited alias/crosswalk tables link source records and releases. Distinguish logical FeatureID from SourceFeatureRef(dataset, release, layer, record key) and GeometryVariantID(detail, worldview, revision). Stable link across releases/scales only after validated reconciliation; merges/splits/tombstones explicit. Relations are typed and sourced (admin parent, sovereign association, related label); not inferred blindly from overlap.
 
-User values join by typed identifiers. A resolution result includes resolved, ambiguous, missing and out-of-scope cases. Choropleths distinguish missing observations from zero, and retain join coverage diagnostics.
+Catalog identifier resolution exposes resolved, ambiguous, missing and out-of-scope cases. Consumer diagram engines own external observation joins, missing-value handling (including missing vs zero), scales, visual encodings and analytical legends. They can reuse geographic lookup, a read-only resolved transform/clip context, projected geometry/anchors with feature IDs and immutable scene primitives; no GeoObservation model or statistical join in the cartographic core.
 
 ## 4. Cartographic pipeline
 
 ```text
-Provider snapshot / user geography / observations
+Provider snapshot / user geography / explicit resolved presentation overlays
  -> qualify geometry, feature IDs, relations and attributes
  -> select layers, detail, coverage and worldview
  -> resolve extent, projection and explicit frame
@@ -79,9 +80,9 @@ Provider snapshot / user geography / observations
 A projection is a value with kind, parameters, center/orientation, datum/computation profile, fitting rule, clipping and output tolerance. Never mutate input features. All layers share transform and axis convention. Fit consumes a declared region/layer set, finite frame and padding; labels do not silently change fit. Respect aspect ratio, diagnose degenerate/empty fits. Singularities and undefined inverse coordinates are diagnostics. Path projection uses adaptive resampling in output units and bounded recursion/subdivision. Clip across seam/horizon before planar viewport clipping; polygon clipping preserves holes and disconnected components. Apply fill rules and stroke ownership consistently; use shared boundary geometry where needed to prevent cracks or double strokes.
 
 Initial projection profiles:
-- Equirectangular (debug/simple world); Equal Earth (equal-area thematic world); Natural Earth 1 (reference atlas); Mercator (explicit latitude cut; not default for global comparison).
+- Equirectangular (debug/simple world); Equal Earth (equal-area world reference and consumer base); Natural Earth 1 (reference atlas); Mercator (explicit latitude cut; not default for global comparison).
 - Orthographic (hemisphere and globe inset).
-- Albers equal-area conic and Lambert conformal conic (regional thematic/reference); azimuthal equidistant (distance-centered illustration, spherical profile).
+- Albers equal-area conic and Lambert conformal conic (regional reference); azimuthal equidistant (distance-centered illustration, spherical profile).
 - Later: stereographic polar, transverse Mercator and additional projections only against fixtures/consumer need; no arbitrary EPSG registry in v1.
 
 Implement in native Swift. Pinned D3-Geo is a differential reference for overlapping spherical profiles, alongside independent known points/limits and inverse checks. A mismatch outside the same edge/model convention is not a native regression. Reference dependencies are not production dependencies. If source code is reused, review license and notices first.
@@ -90,9 +91,9 @@ Map extent is independent of viewport. Select detail using projected visual erro
 
 ## 5. Composition and labels
 
-MapSpec is an immutable author-facing description: frame, projection, extent, layer selection/order, data binding, explicit locale, worldview, style tokens, label policy, legend and detail policy. MapTheme owns fill/stroke, typography, symbol shapes and palette; no dataset-specific paint in geometry. Layers: land/water/coast, political areas and boundaries, hydrography, optional transport, author overlays, labels, graticules and decorations. Generate graticules from declared intervals; geographic lines such as the International Date Line are distinct geographic content, not merely a meridian.
+MapSpec is an immutable author-facing description: subject selection, focus/context policy, frame, projection, extent, layer selection/filter/order, explicit locale, worldview, style tokens, label policy, cartographic legend, annotations/insets and detail policy. A SpecimenPreset expands to an editable MapSpec; it is not an alternate renderer or rigid subclass. Resolve required capabilities and distinguish invalid projection/extent from merely unsuitable combinations. Persist resolved choices. See the [SC-R2 specimen catalog and projection suitability matrix](specimens.md). MapTheme owns fill/stroke, typography, symbol shapes and palette; no dataset-specific paint in geometry. Layers: land/water/coast, political areas and boundaries, hydrography, optional transport, author overlays, labels, graticules and decorations. Generate graticules from declared intervals; geographic lines such as the International Date Line are distinct geographic content, not merely a meridian.
 
-Initial archetypes: locator globe, political/reference world or region, physical map, choropleth, proportional-symbol/point map, path/flow map, regional inset. A route is supplied geometry or explicit geodesic illustration, not a computed travel route. Legends, titles, scale indicator (local distortion aware; otherwise omit/diagnose), and north indicators belong to map composition. No scale bar or north arrow implying false uniform scale/orientation.
+Initial archetypes: locator globe, country outline/context, political/reference world or region, arbitrary map window, physical vector reference, cities/capitals/airports/ports/peaks gazetteers, hydrography, geographic grid and regional inset. Natural Earth geographic classes/ranks support selection and intrinsic symbol hierarchy; political MAPCOLOR classes are indices for qualitative palette assignment, not data measures. A displayed route is supplied geometry or explicit geodesic illustration, not a computed travel route or a flow diagram. Reference legends, titles, scale indicator (local distortion aware; otherwise omit/diagnose), and north indicators belong to map composition. No scale bar or north arrow implying false uniform scale/orientation.
 
 NameSet retains original, localized, alternate, short/formal variants, source provenance and optional language/script. Canonicalize language identifiers using BCP 47. Map source NAME_ZH and NAME_ZHT intentionally to zh-Hans and zh-Hant where supported, preserve raw tags and avoid script assumptions for absent values. Locale fallback: requested exact language/script/region -> compatible language/script variant -> explicitly configured map fallback (usually English) -> available original name -> no label. Do not machine translate automatically; do not override author names. Country-only fallback may use platform locale region names if explicitly enabled and versioned/attributed; never use that as authoritative join or worldview selector. UI strings, units and number formatting belong to consumer localization (Foundation Locale/FormatStyle where suitable).
 
@@ -151,6 +152,6 @@ Updates are release engineering: poll upstream announcements manually or by read
 
 ## 8. Success and non-goals
 
-First acceptance: offline world reference map, regional thematic map, globe inset, point/path overlay, all using one domain/stream pipeline. Demonstrate localized labels, both resource products, high-detail benefit, deterministic SVG and explicit diagnostics. Baseline size and performance budgets are provisional until measured. No production readiness, external numerical guarantee, data redistribution package, compiler build or executed test is claimed by this document.
+First acceptance: offline world reference map, regional reference/window, country silhouette/locator and point/path overlay, all using one domain/stream pipeline; globe and other specimens extend the same pipeline. Verify an externally styled overlay interoperates using the same projected geometry/anchors without introducing statistical encoding. Demonstrate localized labels, both resource products, high-detail benefit, deterministic SVG and explicit diagnostics. Baseline size and performance budgets are provisional until measured. No production readiness, external numerical guarantee, data redistribution package, compiler build or executed test is claimed by this document.
 
 Public references: [Natural Earth downloads](https://www.naturalearthdata.com/downloads/), [upstream releases](https://github.com/nvkelso/natural-earth-vector/releases), [GeoJSON RFC 7946](https://www.rfc-editor.org/rfc/rfc7946), [D3-Geo geometry conventions](https://d3js.org/d3-geo).
