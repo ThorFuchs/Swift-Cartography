@@ -1,6 +1,6 @@
-# SC-R0 — Implementation waves and qualification plan
+# SC-R1 — Implementation waves and qualification plan
 
-Date: 2026-12-16. Status: proposed engineering plan. No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
+Date: 2026-12-16. Status: engineering plan revised to implement the user-selected two-product distribution model. No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
 
 ## 1. Release discipline
 
@@ -13,13 +13,13 @@ The architecture, source catalog, source admission, implementation, and release 
 | SC01 — Domain | SwiftPM scaffold, typed coordinates, GeoPoint/GeoPath/GeoRing/GeoPolygon/Place, finite geometry profile, diagnostics; lightweight GeoJSON adapter | Compile and test on supported hosts; reject invalid coordinates/edge models; explicit empty/earth, seam, pole, hole and complement cases. No general Place equality promise. |
 | SC02 — Projection | Native stream pipeline, rotation, seam and horizon clipping, resampling, fitting, first equirectangular/Equal Earth/orthographic profiles | Independent analytic fixtures, pinned D3 differential for equivalent spherical conventions, clipping topology and bounded work; no seam-spanning artifacts. |
 | SC03 — Source admission | Pinned Natural Earth release and selected original layer artifacts; complete exact inventory and field maps; cross-scale identity audit | Source SHA-256, license, per-layer revisions, encoding/CRS/geometry/schema/counts, ID/name/rank coverage, missing values, explicit dispositions. No source silently repaired or dropped. |
-| SC04 — Offline catalog | Provider-neutral feature store, deterministic codec, Essentials and Standard candidate packs, name and ID indices | Two clean canonical builds; inspectable receipts, import-to-pack fidelity, stable IDs, valid names and aliases; size/load/peak-memory measurements. |
+| SC04 — Offline catalog | Provider-neutral feature store, deterministic codec, Standard 50m and Detail 10m candidate packs with shared schema, name and ID indices | Two clean canonical builds; inspectable receipts, import-to-pack fidelity, stable IDs, valid names and aliases; size/load/peak-memory measurements. |
 | SC05 — Map composition | MapSpec, shared planar scene, SVG adapter, base layers, legend, style and deterministic labels | Four vertical slices (world reference, regional thematic, globe inset, point/path); multilingual and collision/coverage evidence; reproducible output and diagnostic receipts. |
-| SC06 — Extended profiles | Additional admitted projections and physical/cultural layer groups; optional 10m Detail candidate; transport point pilot | Compare 50m/10m at same frame/projection; quantitative and visual value; no mixed-scale cracks or false precision; size/performance envelope and explicit fallback. |
-| SC07 — Acquisition | Immutable pack manifest, local install first, query/filter APIs; optional network transport only if justified | Tamper/truncation/cancellation/incompatibility/disk-pressure tests; atomic rollback, no network on render; consumer owns all dialogs/preferences. |
+| SC06 — Extended profiles | Additional admitted projections and qualified render profiles; both 50m and 10m baseline layer rosters, including airport and port points | Compare 50m/10m at same frame/projection; quantitative and visual value; no mixed-scale cracks or false precision; size/performance envelope and explicit missing-data diagnostics. |
+| SC07 — Distribution | Two distinct SwiftPM resource-bearing targets/products, pinned packs and manifests, GitHub release assets and consumer integration | Independent Standard-only, Detail-only, and code-only consumer builds; inspect resource bundle contents and prove no other profile embedded; manifest/schema/integrity checks, reproducible assets, no runtime or build-plugin fetch. |
 | SC08 — Release admission | Public API audit, examples, compatibility, license and data receipts; platform support and version policy | All declared support builds/tests; reproducible exports and offline installation; documented limitations, dependency audit and release candidate gate. |
 
-Waves can overlap source inventory and projection implementation once their contracts are isolated. Do not start broad dataset import, projection expansion or networking before the vertical slices establish the real rendering contract. SC06 may reject a proposed Detail or specialist product without blocking the useful offline core.
+Waves can overlap source inventory and projection implementation once their contracts are isolated. Do not start broad dataset import or projection expansion before the vertical slices establish the real rendering contract. Both data products are planned; if Detail qualification fails, hold its release independently rather than replacing it with a runtime installer. No acquisition workstream in v1.
 
 ## 3. Geometry and projection fixtures
 
@@ -49,16 +49,24 @@ Qualification of worldview: default provider profile explicitly disclosed; dispu
 | --- | --- | --- |
 | V01 World reference | Natural Earth 50m, Equal Earth or Natural Earth 1 after admission | Country/land, coast/boundary, capitals, names, graticule; default view and locale explicit. |
 | V02 Regional thematic | Albers or another qualified regional profile; e.g. Europe | Country/adm1 as admitted, author data keyed by IDs, missing-data style, legend, water coherence. |
-| V03 Locator globe | Orthographic, Essentials | Horizon/seam clipping, small output, selected region highlight and inset. |
+| V03 Locator globe | Orthographic, Standard (or 110m reference fixture for comparison) | Horizon/seam clipping, small output, selected region highlight and inset. |
 | V04 Point and path | Qualified regional/world projection | User coordinates, capital/airport marker, explicit path/geodesic, style in display units, no navigation claim. |
-| V05 Physical atlas | Standard, regional view | Rivers, lakes, marine/physical labels and selected elevation points; suppression and label coverage. |
-| V06 Detail comparison | Same region/viewport/projection/theme at 110m/50m/10m | Quantify retained relevant islands/coast/boundaries, projected deviations, geometry count, output bytes, memory and elapsed time; inspect seam/label quality. |
+| V05 Physical atlas | Standard, regional view | Rivers, lakes and elevation points, labels as supplied; extended marine/physical label layers only if separately admitted. |
+| V06 Detail comparison | Same region/viewport/projection/theme at 50m/10m (110m reference optional) | Quantify retained relevant islands/coast/boundaries, projected deviations, geometry count, output bytes, memory and elapsed time; inspect seam/label quality. |
 
-At least small locator (e.g. 240x160), document map (800x500), and large export (2400x1500 or equivalent declared output units) to establish whether more source detail survives visual tolerance. These sizes are test profiles, not API defaults. Compare fixed conditions, sample multiple regions with complex coastline and holes, do not claim geographic accuracy based on higher vertex count. LOD policy may use projected deviation and feature relevance subject to resource limits. A detail pack is admitted only if it yields materially visible benefit for a supported archetype without disproportionate cost; otherwise defer it. No arbitrary zoom or automatic network fetch.
+At least small locator (e.g. 240x160), document map (800x500), and large export (2400x1500 or equivalent declared output units) to establish whether more source detail survives visual tolerance. These sizes are test profiles, not API defaults. Compare fixed conditions, sample multiple regions with complex coastline and holes, do not claim geographic accuracy based on higher vertex count. LOD policy may use projected deviation and feature relevance subject to resource limits. The Detail product must demonstrate materially visible benefit for supported archetypes without disproportionate cost; otherwise hold its publication pending evidence. No arbitrary zoom, cross-profile runtime substitution or automatic network fetch.
 
 ## 6. Measurement and acceptance envelopes
 
-Proposed, not measured: Essentials <=3 MiB compressed; Standard <=10 MiB compressed and <=25 MiB installed; optional Detail <=30 MiB compressed per first pack unless justified otherwise. Record code-only app baseline vs data-enabled app separately. Report artifact sizes, vertex/features, peak RSS/decoded memory, cold/warm query/load, projection, text placement, SVG generation, and end-to-end render timings with platform, architecture, toolchain and fixture. Do not establish device-independent latency promises before baseline. Compare at least native macOS and Linux; evaluate iOS package integration and WASI independently when relevant. Bound pathological inputs before performance optimization.
+Proposed, not measured: Standard <=10 MiB compressed and <=25 MiB installed; Detail <=30 MiB compressed for the fixed nine-layer baseline unless justified otherwise; installed Detail budget to be measured. Record code-only app baseline vs data-enabled app separately. Report artifact sizes, vertex/features, peak RSS/decoded memory, cold/warm query/load, projection, text placement, SVG generation, and end-to-end render timings with platform, architecture, toolchain and fixture. Do not establish device-independent latency promises before baseline. Compare at least native macOS and Linux; evaluate iOS package integration and WASI independently when relevant. Bound pathological inputs before performance optimization.
+
+### 6.1 Product separation witnesses
+
+- Fresh consumer A depends only on CartographyStandard: build, run offline after dependency checkout, validate the 50m pack receipt, render all required baseline layer types, inspect installed resources and assert no 10m bundle/bytes.
+- Fresh consumer B repeats the same source-level workflow with CartographyDetail, verifying only 10m resources and compatible provider/MapSpec surfaces. Compare manifests and measured application footprint to A.
+- Fresh consumer C uses the data-free engine and author geometry; no Natural Earth resource bundles in output. If a consumer intentionally links both, document explicit selection and ensure bundles do not collide; this is not the standard build.
+- Verify package resource lookup through the owning module, both resource manifests and selected snapshots, incompatible schema, absent/corrupt resource diagnostics, no hidden cross-target dependency, no runtime networking and no build plugin downloading data. Test package resource behavior in CLI and an actual supported app integration. Check source checkout size separately from app bundle size.
+- Rebuild the 50m and 10m packs from pinned sources, compare canonical asset hashes to tagged resources and GitHub release assets, include license and attribution. Test selecting each pinned version offline after checkout. No release of unqualified profile or silent fallback.
 
 ## 7. Repository deliverables
 
@@ -73,8 +81,8 @@ Suggested paths:
 - Tests/Fixtures/ — analytical, source, numerical, identity, locale and render fixtures with manifests.
 - Reports/ — per-wave evidence, reference diffs, size/performance results and admission decisions.
 
-Do not commit bulk raw archives or generated packs to Git by default. Keep exact source receipts, small fixtures and manifests in repository; immutable large assets via reviewed release artifacts or consumer-provided storage. Decide actual distribution/licensing details before releasing code or data. No production API, tests, locks, data assets or CI claimed by this plan.
+Do not commit bulk raw source archives to Git. Keep exact source receipts, small fixtures and manifests in repository. Include only approved compact compiled packs in their separate SwiftPM resource targets at tagged package revisions so ordinary builds do not need a data download beyond checkout. Publish identical packs and manifests as immutable GitHub release assets. Decide actual distribution/licensing details before releasing code or data. No production API, tests, locks, data assets or CI claimed by this plan.
 
 ## 8. Immediate next deliverable
 
-SC01 finite model and SC03 read-only source inventory are complementary: establish the type/edge/identity contracts, then inspect pinned originals to test assumptions before choosing the executable codec and data profile. The initial renderer requires only a small, deliberately qualified geometry fixture. The catalog need not wait for full projection support. The first end-to-end release gate is an offline 50m world and regional map with correct geographic semantics and reproducible export, not the number of dataset files imported.
+SC01 finite model and SC03 read-only source inventory are complementary: establish the type/edge/identity contracts, then inspect pinned originals to test assumptions before choosing the executable codec and data profile. The initial renderer requires only a small, deliberately qualified geometry fixture. The catalog need not wait for full projection support. The first end-to-end release gate is an offline 50m world and regional map with correct geographic semantics and reproducible export; qualify the 10m product against the same API and layer roster before releasing it.
