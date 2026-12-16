@@ -20,6 +20,8 @@ Interop contract: consumers resolve catalog IDs and obtain a stable, read-only p
 
 ## 2. A factorized model, not subclasses for map types
 
+The candidate property-level contract and native/wire authoring surface are defined in [SC-R3 declarations](declarations.md); the catalogue below continues to own specimen intent and projection suitability. [Fifteen illustrative requests](../Examples/MapDeclarations/SC-R3.json) demonstrate representative combinations.
+
 A specimen is an inspectable, versioned recipe (a collection of defaults, applicability, required/optional layers and suggested projection). An editable MapSpec represents one requested map; arbitrary compositions are not constrained to the presets. Presets expand into MapSpec, not alternate renderers.
 
 | Axis | Proposed values/contracts |
