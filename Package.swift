@@ -14,7 +14,7 @@ let package = Package(
         .library(name: "Cartography", targets: ["Cartography"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.1.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.2.0"),
     ],
     targets: [
         .target(name: "Cartography", dependencies: [
