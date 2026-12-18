@@ -26,3 +26,15 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 SC01 finite geometry contract and SwiftPM scaffold, alongside SC03 exact read-only Natural Earth source inventory. The implementation and data locks must be qualified before API or asset release. See the [wave plan](docs/qualification.md).
 
 Data source: [Natural Earth](https://www.naturalearthdata.com/), public-domain source data. Source and pack receipts will carry attribution and license. No third-party data or code is redistributed by this initial design.
+
+## Swift package
+
+`Cartography` is the Swift package of this engine. Like every engine it sits above
+[Swift-DiagramKit](https://github.com/ThorFuchs/Swift-DiagramKit):
+
+```
+Swift-Fonts → Swift-Typography ─┐
+              Swift-Color ──────┴→ Swift-DesignTokens → Swift-DiagramKit → engines → Swift-Diagrams
+```
+
+The package is a scaffold so far; the engine code follows.
