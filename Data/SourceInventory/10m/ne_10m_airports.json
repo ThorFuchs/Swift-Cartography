@@ -1,0 +1,457 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "airports",
+  "scale": "10m",
+  "layer": "ne_10m_airports",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.0.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "files": {
+    "shp": {
+      "bytes": 25104,
+      "sha256": "b5de68f0db63f141f4a26683e624948ed12a697dd493d58a2070ef50a781ae7f"
+    },
+    "shx": {
+      "bytes": 7244,
+      "sha256": "d5fac8d0de6dd4b216e458e2dcaf97f2541a68f15b30ac74aafac6872b89fee3"
+    },
+    "dbf": {
+      "bytes": 6694349,
+      "sha256": "7525737e431f0cad72b0d535dcc6da23ad8366c9c5a1b41b25d6d64251ef44c8"
+    },
+    "prj": {
+      "bytes": 145,
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+    },
+    "README.html": {
+      "bytes": 37654,
+      "sha256": "0610b851dfa8bc313fed5c916f99402f3082bfae77864371ce65537c9abff4de"
+    }
+  },
+  "shx": {
+    "records": 893
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 25104,
+    "shapeType": "Point",
+    "bbox": [
+      -175.135635,
+      -53.7814746058316,
+      179.19544202302,
+      78.246717
+    ],
+    "recordTypes": {
+      "Point": 893
+    },
+    "maxVerticesPerPart": 0,
+    "maxPartsPerRecord": 0,
+    "records": 893,
+    "nullShapes": 0,
+    "parts": 0,
+    "vertices": 893,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 893,
+    "deletedRecords": 0,
+    "headerBytes": 1313,
+    "recordBytes": 7495,
+    "fields": [
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 4,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "min": 2,
+        "max": 9
+      },
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "valueCounts": {
+          "Airport": 893
+        }
+      },
+      {
+        "name": "type",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 9,
+        "valueCounts": {
+          "major": 369,
+          "major and military": 14,
+          "mid": 475,
+          "mid and military": 14,
+          "military": 2,
+          "military major": 4,
+          "military mid": 10,
+          "small": 2,
+          "spaceport": 3
+        }
+      },
+      {
+        "name": "name",
+        "type": "C",
+        "length": 200,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 891
+      },
+      {
+        "name": "abbrev",
+        "type": "C",
+        "length": 4,
+        "decimals": 0,
+        "empty": 3,
+        "distinct": 889
+      },
+      {
+        "name": "location",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "valueCounts": {
+          "approximate": 8,
+          "freight": 1,
+          "parking": 7,
+          "ramp": 56,
+          "runway": 37,
+          "terminal": 784
+        }
+      },
+      {
+        "name": "gps_code",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 7,
+        "distinct": 886
+      },
+      {
+        "name": "iata_code",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 13,
+        "distinct": 879
+      },
+      {
+        "name": "wikipedia",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 6,
+        "distinct": 886
+      },
+      {
+        "name": "natlscale",
+        "type": "N",
+        "length": 8,
+        "decimals": 3,
+        "empty": 0,
+        "distinct": 8,
+        "min": 8,
+        "max": 150
+      },
+      {
+        "name": "comments",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 857,
+        "distinct": 12,
+        "valueCounts": {
+          "\"To replace the old Wangjiadun Airport, Chinese government permitted the plan to build a commercial airport in Tianhe County, Huangpi District, Wuhan at July 1st, 1985. The first term construction started in December 1989 and finished in April 1994. It f": 1,
+          "???": 15,
+          "??? changing places": 1,
+          "CHANGED\" The airport opened in June 2016 as the replacement for Nouakchott International Airport.\"  !!!modify the GPS!!!  https://en.wikipedia.org/wiki/Nouakchott%E2%80%93Oumtounsy_International_Airport": 1,
+          "Planemad suggestion:  https://en.wikipedia.org/wiki/Murmansk_Airport  ; https://www.wikidata.org/wiki/Q1529017": 1,
+          "aka Bangkok Airport": 1,
+          "aka Haneda Airport": 1,
+          "fixed name": 4,
+          "maybe , but no \"Vasilyevka\"": 1,
+          "ok": 8,
+          "ok (military)": 1,
+          "redirected here \"  (Redirected from King Abdul-Aziz Air Base (RSAF))\"": 1
+        }
+      },
+      {
+        "name": "wikidataid",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 1,
+        "distinct": 890
+      },
+      {
+        "name": "name_ar",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 418,
+        "distinct": 472
+      },
+      {
+        "name": "name_bn",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 734,
+        "distinct": 158
+      },
+      {
+        "name": "name_de",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 138,
+        "distinct": 753
+      },
+      {
+        "name": "name_en",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 1,
+        "distinct": 890
+      },
+      {
+        "name": "name_es",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 128,
+        "distinct": 764
+      },
+      {
+        "name": "name_fr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 13,
+        "distinct": 878
+      },
+      {
+        "name": "name_el",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 781,
+        "distinct": 111
+      },
+      {
+        "name": "name_hi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 741,
+        "distinct": 152
+      },
+      {
+        "name": "name_hu",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 584,
+        "distinct": 308
+      },
+      {
+        "name": "name_id",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 260,
+        "distinct": 631
+      },
+      {
+        "name": "name_it",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 280,
+        "distinct": 607
+      },
+      {
+        "name": "name_ja",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 17,
+        "distinct": 873
+      },
+      {
+        "name": "name_ko",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 464,
+        "distinct": 426
+      },
+      {
+        "name": "name_nl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 248,
+        "distinct": 643
+      },
+      {
+        "name": "name_pl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 114,
+        "distinct": 777
+      },
+      {
+        "name": "name_pt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 355,
+        "distinct": 536
+      },
+      {
+        "name": "name_ru",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 336,
+        "distinct": 554
+      },
+      {
+        "name": "name_sv",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 261,
+        "distinct": 631
+      },
+      {
+        "name": "name_tr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 616,
+        "distinct": 275
+      },
+      {
+        "name": "name_vi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 225,
+        "distinct": 666
+      },
+      {
+        "name": "name_zh",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 51,
+        "distinct": 840
+      },
+      {
+        "name": "wdid_score",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 5,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 5
+      },
+      {
+        "name": "ne_id",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 893,
+        "min": 1159113785,
+        "max": 1729942775
+      },
+      {
+        "name": "name_fa",
+        "type": "C",
+        "length": 99,
+        "decimals": 0,
+        "empty": 10,
+        "distinct": 881
+      },
+      {
+        "name": "name_he",
+        "type": "C",
+        "length": 99,
+        "decimals": 0,
+        "empty": 555,
+        "distinct": 337
+      },
+      {
+        "name": "name_uk",
+        "type": "C",
+        "length": 112,
+        "decimals": 0,
+        "empty": 564,
+        "distinct": 327
+      },
+      {
+        "name": "name_ur",
+        "type": "C",
+        "length": 93,
+        "decimals": 0,
+        "empty": 656,
+        "distinct": 236
+      },
+      {
+        "name": "name_zht",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 51,
+        "distinct": 840
+      }
+    ],
+    "identity": {
+      "field": "ne_id",
+      "empty": 0,
+      "duplicateValues": []
+    }
+  },
+  "checks": []
+}

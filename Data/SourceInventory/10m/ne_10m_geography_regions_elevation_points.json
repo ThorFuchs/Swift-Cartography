@@ -1,0 +1,512 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "elevation-points",
+  "scale": "10m",
+  "layer": "ne_10m_geography_regions_elevation_points",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.0.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "files": {
+    "shp": {
+      "bytes": 20008,
+      "sha256": "73710a86395fa2a08b4afed21741a06829351e0b5a3bbb78bb3071dba69517c5"
+    },
+    "shx": {
+      "bytes": 5788,
+      "sha256": "33f8a7bbcfb62e443df2f48a760a928c6904e50a56ea6f39ab1c101329f038e7"
+    },
+    "dbf": {
+      "bytes": 5065152,
+      "sha256": "d3bce83744ae74de2bf54d249c289cc0b89cff25b9d801319ddeeea3415a5f88"
+    },
+    "prj": {
+      "bytes": 145,
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+    },
+    "README.html": {
+      "bytes": 40538,
+      "sha256": "8bd5958ede70547d4213e3a66aaffc979e7ab795e1516131e312bbf915b94c21"
+    }
+  },
+  "shx": {
+    "records": 711
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 20008,
+    "shapeType": "Point",
+    "bbox": [
+      -178.1552017894475,
+      -85.71001555781841,
+      179.20362451966955,
+      83.32740297860224
+    ],
+    "recordTypes": {
+      "Point": 711
+    },
+    "maxVerticesPerPart": 0,
+    "maxPartsPerRecord": 0,
+    "records": 711,
+    "nullShapes": 0,
+    "parts": 0,
+    "vertices": 711,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 711,
+    "deletedRecords": 0,
+    "headerBytes": 1409,
+    "recordBytes": 7122,
+    "fields": [
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "min": 1,
+        "max": 9
+      },
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "valueCounts": {
+          "cape": 1,
+          "depression": 9,
+          "mountain": 633,
+          "pass": 2,
+          "plateau": 5,
+          "spot elevation": 61
+        }
+      },
+      {
+        "name": "name",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "elevation",
+        "type": "N",
+        "length": 25,
+        "decimals": 9,
+        "empty": 0,
+        "distinct": 661,
+        "min": -416,
+        "max": 8848
+      },
+      {
+        "name": "comment",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 665,
+        "distinct": 46
+      },
+      {
+        "name": "name_alt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 695,
+        "distinct": 16,
+        "valueCounts": {
+          "Aladağ Tepe": 1,
+          "Bogda Peak": 1,
+          "Carstensz Pyramid": 1,
+          "Changbai Shan": 1,
+          "Geladaindong": 1,
+          "Harney Peak": 1,
+          "Jade Mountain": 1,
+          "Krakatoa": 1,
+          "Mount Asahi": 1,
+          "Mount Egmont": 1,
+          "Mount Elbrus": 1,
+          "Mt. Amnyemaqen": 1,
+          "Mt. McKinley": 1,
+          "Mt. Nimba": 1,
+          "Mt. Pulag": 1,
+          "Ulugh Muztag": 1
+        }
+      },
+      {
+        "name": "lat_y",
+        "type": "N",
+        "length": 25,
+        "decimals": 9,
+        "empty": 0,
+        "distinct": 708,
+        "min": -85.710015558,
+        "max": 83.327398993
+      },
+      {
+        "name": "long_x",
+        "type": "N",
+        "length": 25,
+        "decimals": 9,
+        "empty": 0,
+        "distinct": 709,
+        "min": -178.155201789,
+        "max": 179.203623894
+      },
+      {
+        "name": "nation1",
+        "type": "C",
+        "length": 20,
+        "decimals": 0,
+        "empty": 433,
+        "distinct": 186
+      },
+      {
+        "name": "nation2",
+        "type": "C",
+        "length": 20,
+        "decimals": 0,
+        "empty": 677,
+        "distinct": 26
+      },
+      {
+        "name": "note",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 434,
+        "distinct": 1,
+        "valueCounts": {
+          "From PeakBagger.com, with kind permission.": 277
+        }
+      },
+      {
+        "name": "region",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "valueCounts": {
+          "Africa": 98,
+          "Antarctica": 22,
+          "Asia": 224,
+          "Europe": 87,
+          "North America": 146,
+          "Oceania": 63,
+          "Seven seas (open ocean)": 15,
+          "South America": 56
+        }
+      },
+      {
+        "name": "subregion",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 534,
+        "distinct": 23,
+        "valueCounts": {
+          "Arabian Sea": 1,
+          "Arctic Archipelago": 8,
+          "Arctic Ocean": 3,
+          "Australia": 20,
+          "British Isles": 4,
+          "Central America": 8,
+          "Comores": 2,
+          "Falkland Islands": 1,
+          "Galapagos Islands": 1,
+          "Greenland": 6,
+          "Iceland": 1,
+          "Indian Ocean": 9,
+          "Malay Archipelago": 23,
+          "Mediterranean Sea": 8,
+          "Melanesia": 17,
+          "Micronesia": 7,
+          "New Zealand": 5,
+          "North Atlantic Ocean": 5,
+          "Polynesia": 14,
+          "South Indian Ocean": 2,
+          "South Pacific Ocean": 1,
+          "Southern Atlantic Ocean": 3,
+          "West Indies": 28
+        }
+      },
+      {
+        "name": "min_zoom",
+        "type": "N",
+        "length": 4,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 8,
+        "min": 4,
+        "max": 8
+      },
+      {
+        "name": "label",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 563,
+        "distinct": 145
+      },
+      {
+        "name": "wikidataid",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 172,
+        "distinct": 535
+      },
+      {
+        "name": "name_ar",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 638
+      },
+      {
+        "name": "name_bn",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_de",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_en",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 639
+      },
+      {
+        "name": "name_es",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_fr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 636
+      },
+      {
+        "name": "name_el",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_hi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 641
+      },
+      {
+        "name": "name_hu",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_id",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 638
+      },
+      {
+        "name": "name_it",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_ja",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 68,
+        "distinct": 638
+      },
+      {
+        "name": "name_ko",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_nl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 639
+      },
+      {
+        "name": "name_pl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_pt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 639
+      },
+      {
+        "name": "name_ru",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 83,
+        "distinct": 624
+      },
+      {
+        "name": "name_sv",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_tr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 639
+      },
+      {
+        "name": "name_vi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 638
+      },
+      {
+        "name": "name_zh",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 638
+      },
+      {
+        "name": "ne_id",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 711,
+        "min": 1159105181,
+        "max": 1159109017
+      },
+      {
+        "name": "name_fa",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 638
+      },
+      {
+        "name": "name_he",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 68,
+        "distinct": 635
+      },
+      {
+        "name": "name_uk",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 640
+      },
+      {
+        "name": "name_ur",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 641
+      },
+      {
+        "name": "name_zht",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 67,
+        "distinct": 637
+      }
+    ],
+    "identity": {
+      "field": "ne_id",
+      "empty": 0,
+      "duplicateValues": []
+    }
+  },
+  "checks": []
+}

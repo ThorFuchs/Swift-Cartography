@@ -1,0 +1,149 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "ports",
+  "scale": "10m",
+  "layer": "ne_10m_ports",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.0.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.017453292519943295]]",
+  "files": {
+    "shp": {
+      "bytes": 30368,
+      "sha256": "dd480990277f96967d88b366008e5819124d7b8391c4189fa588bb47670aeda2"
+    },
+    "shx": {
+      "bytes": 8748,
+      "sha256": "74566591c840ae462eaac8ef86407361a3d88110bc3350c641e1c47c38653a8b"
+    },
+    "dbf": {
+      "bytes": 443435,
+      "sha256": "176db7241564930d921bc175db0a91aa474d96525e84a0671e0cf54be2e51707"
+    },
+    "prj": {
+      "bytes": 147,
+      "sha256": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+    },
+    "README.html": {
+      "bytes": 39568,
+      "sha256": "6f2857c336025a6492860af9b94bb7e151f37d43c4fd680813552460be96c4a1"
+    }
+  },
+  "shx": {
+    "records": 1081
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 30368,
+    "shapeType": "Point",
+    "bbox": [
+      -171.7579505,
+      -54.80944444,
+      179.309364,
+      78.22611111
+    ],
+    "recordTypes": {
+      "Point": 1081
+    },
+    "maxVerticesPerPart": 0,
+    "maxPartsPerRecord": 0,
+    "records": 1081,
+    "nullShapes": 0,
+    "parts": 0,
+    "vertices": 1081,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 1081,
+    "deletedRecords": 0,
+    "headerBytes": 225,
+    "recordBytes": 410,
+    "fields": [
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 4,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "valueCounts": {
+          "Port": 1081
+        }
+      },
+      {
+        "name": "name",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1042
+      },
+      {
+        "name": "website",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 577
+      },
+      {
+        "name": "natlscale",
+        "type": "N",
+        "length": 11,
+        "decimals": 3,
+        "empty": 0,
+        "distinct": 6,
+        "min": 5,
+        "max": 75
+      },
+      {
+        "name": "ne_id",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1081,
+        "min": 1730087247,
+        "max": 1730089677
+      }
+    ],
+    "identity": {
+      "field": "ne_id",
+      "empty": 0,
+      "duplicateValues": []
+    }
+  },
+  "checks": []
+}

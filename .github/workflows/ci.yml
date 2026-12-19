@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-inventory:
+    name: SC03 Natural Earth source lock and inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pinned artifacts and generated inventory match
+        run: python3 Tools/NaturalEarthInventory/inventory.py --check --cache "$RUNNER_TEMP/natural-earth"
+      - name: Test fixtures are reproducible from the pinned source
+        run: |
+          python3 Tools/NaturalEarthInventory/extract_fixtures.py --cache "$RUNNER_TEMP/natural-earth" > /dev/null
+          git diff --exit-code Tests/CartographyIOTests/Fixtures
+
+  linux:
+    name: Linux / Swift 6.4
+    runs-on: ubuntu-latest
+    container: swift:6.4.3-bookworm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test --jobs 2
+      - run: swift build -c release --jobs 2
+
+  apple:
+    name: Apple / Xcode 27.2
+    runs-on: xcode-27
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test --jobs 2
+      - name: Build iOS simulator
+        run: >-
+          xcodebuild build -scheme Swift-Cartography-Package
+          -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
