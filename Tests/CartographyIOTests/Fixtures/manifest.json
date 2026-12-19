@@ -1,0 +1,48 @@
+{
+  "source": "50m_cultural/ne_50m_admin_0_countries.shp",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "sha256": {
+    "shp": "94799b91827fb9f32c0c517d60281572abcf5e4647d19b7f52217071cc4fd30d",
+    "dbf": "4ec70fc63842df719ee1f9f7bb0469b528b1eab8099c44aea6c7339a10cacc4b"
+  },
+  "license": "Public domain (https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md)",
+  "note": "Unmodified geometry in shapefile winding.",
+  "fixtures": {
+    "ne_50m_admin_0_zaf.geojson": {
+      "sha256": "5cb40d2f91945238610c716a1cb968a8c2d7279dd82ef3a3b85c0dc1ad832347",
+      "polygons": 2,
+      "rings": 3,
+      "holes": 1,
+      "vertices": 442
+    },
+    "ne_50m_admin_0_rus.geojson": {
+      "sha256": "9489be6529603a656724fa982da872db4f77afb465843b1510aa20283e2d348e",
+      "polygons": 101,
+      "rings": 101,
+      "holes": 0,
+      "vertices": 7450
+    },
+    "ne_50m_admin_0_lso.geojson": {
+      "sha256": "3ae2c38d0177e3a3e5c442e4fb9ba1579397d828a513549c0894b1308a827456",
+      "polygons": 1,
+      "rings": 1,
+      "holes": 0,
+      "vertices": 77
+    },
+    "ne_50m_admin_0_fji.geojson": {
+      "sha256": "99f9358fe757ebe9a6044b56745ffed932e55bd16329b28fbd5a297371ed3cc2",
+      "polygons": 21,
+      "rings": 21,
+      "holes": 0,
+      "vertices": 281
+    },
+    "ne_50m_admin_0_ata.geojson": {
+      "sha256": "0c7c9aea3c96fc6e9c559d753f398118bab999c79b4369f8b46c48a583aa70b2",
+      "polygons": 108,
+      "rings": 108,
+      "holes": 0,
+      "vertices": 4923
+    }
+  }
+}

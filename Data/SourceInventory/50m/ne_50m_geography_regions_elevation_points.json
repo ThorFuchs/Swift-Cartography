@@ -1,0 +1,520 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "elevation-points",
+  "scale": "50m",
+  "layer": "ne_50m_geography_regions_elevation_points",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.0.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "files": {
+    "shp": {
+      "bytes": 2508,
+      "sha256": "b03e5480fb19d6a60b8268cbcb603bd67c7f6404d7d6154a229ee9e46189342b"
+    },
+    "shx": {
+      "bytes": 788,
+      "sha256": "c91a4eb623fe390f4c4def6e7efd580eb308186a1f6123ee976e57abe571ff6f"
+    },
+    "dbf": {
+      "bytes": 613902,
+      "sha256": "981748260af0187fe602c376bd16fa29673902f3f1e18a6b197c0ed074a69810"
+    },
+    "prj": {
+      "bytes": 145,
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+    },
+    "README.html": {
+      "bytes": 253145,
+      "sha256": "734f23822128d8497d18d115e17e9cdb901c984a867e8a7ac6cf283db0b5cd90"
+    }
+  },
+  "shx": {
+    "records": 86
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 2508,
+    "shapeType": "Point",
+    "bbox": [
+      -167.55467464780637,
+      -85.34762232530097,
+      160.64393704949978,
+      69.28107036816243
+    ],
+    "recordTypes": {
+      "Point": 86
+    },
+    "maxVerticesPerPart": 0,
+    "maxPartsPerRecord": 0,
+    "records": 86,
+    "nullShapes": 0,
+    "parts": 0,
+    "vertices": 86,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 86,
+    "deletedRecords": 0,
+    "headerBytes": 1409,
+    "recordBytes": 7122,
+    "fields": [
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 5,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 3,
+        "valueCounts": {
+          "depression": 9,
+          "mountain": 76,
+          "pass": 1
+        }
+      },
+      {
+        "name": "name",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "elevation",
+        "type": "N",
+        "length": 25,
+        "decimals": 9,
+        "empty": 0,
+        "distinct": 86,
+        "min": -416,
+        "max": 8848
+      },
+      {
+        "name": "comment",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 74,
+        "distinct": 12,
+        "valueCounts": {
+          "Highest point in Africa": 1,
+          "Highest point in Australia": 1,
+          "Highest point in Europe": 1,
+          "Highest point in N. America": 1,
+          "Highest point in S. America": 1,
+          "Lowest point in Africa": 1,
+          "Lowest point in Australia": 1,
+          "Lowest point in Europe": 1,
+          "Lowest point in N. America": 1,
+          "Lowest point in S. America": 1,
+          "Worlds highest point": 1,
+          "Worlds lowest point": 1
+        }
+      },
+      {
+        "name": "name_alt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 79,
+        "distinct": 7,
+        "valueCounts": {
+          "Bogda Peak": 1,
+          "Carstensz Pyramid": 1,
+          "Geladaindong": 1,
+          "Mount Elbrus": 1,
+          "Mt. Amnyemaqen": 1,
+          "Mt. McKinley": 1,
+          "Ulugh Muztag": 1
+        }
+      },
+      {
+        "name": "lat_y",
+        "type": "N",
+        "length": 25,
+        "decimals": 9,
+        "empty": 0,
+        "distinct": 86,
+        "min": -85.3475888,
+        "max": 69.281073309
+      },
+      {
+        "name": "long_x",
+        "type": "N",
+        "length": 25,
+        "decimals": 9,
+        "empty": 0,
+        "distinct": 86,
+        "min": -167.554676887,
+        "max": 160.643931511
+      },
+      {
+        "name": "nation1",
+        "type": "C",
+        "length": 20,
+        "decimals": 0,
+        "empty": 85,
+        "distinct": 1,
+        "valueCounts": {
+          "France": 1
+        }
+      },
+      {
+        "name": "nation2",
+        "type": "C",
+        "length": 20,
+        "decimals": 0,
+        "empty": 85,
+        "distinct": 1,
+        "valueCounts": {
+          "Italy": 1
+        }
+      },
+      {
+        "name": "note",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 86,
+        "distinct": 0
+      },
+      {
+        "name": "region",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 7,
+        "valueCounts": {
+          "Africa": 16,
+          "Antarctica": 4,
+          "Asia": 33,
+          "Europe": 3,
+          "North America": 21,
+          "Oceania": 3,
+          "South America": 6
+        }
+      },
+      {
+        "name": "subregion",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 82,
+        "distinct": 3,
+        "valueCounts": {
+          "Australia": 2,
+          "Malay Archipelago": 1,
+          "Melanesia": 1
+        }
+      },
+      {
+        "name": "min_zoom",
+        "type": "N",
+        "length": 4,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 4,
+        "min": 4,
+        "max": 6
+      },
+      {
+        "name": "label",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 64,
+        "distinct": 22,
+        "valueCounts": {
+          "Borah Pk.": 1,
+          "Kings Pk.": 1,
+          "Lesatima": 1,
+          "Mt. Baker": 1,
+          "Mt. Batu": 1,
+          "Mt. Blanc": 1,
+          "Mt. Chamberlin": 1,
+          "Mt. Elbert": 1,
+          "Mt. Elgon": 1,
+          "Mt. Fridtjof Nansen": 1,
+          "Mt. Katahdin": 1,
+          "Mt. Mitchell": 1,
+          "Mt. Rogers": 1,
+          "Mt. Sidley": 1,
+          "Mt. Stanley": 1,
+          "Mt. Takahe": 1,
+          "Mt. Washington": 1,
+          "Sacajawea Pk.": 1,
+          "Skalistyy Golets": 1,
+          "Trapper Pk.": 1,
+          "Uncompahgre Pk.": 1,
+          "Wheeler Pk.": 1
+        }
+      },
+      {
+        "name": "wikidataid",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 17,
+        "distinct": 69
+      },
+      {
+        "name": "name_ar",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_bn",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_de",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_en",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_es",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_fr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_el",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_hi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_hu",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_id",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_it",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_ja",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_ko",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_nl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_pl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_pt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_ru",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 6,
+        "distinct": 80
+      },
+      {
+        "name": "name_sv",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_tr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_vi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_zh",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "ne_id",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 86,
+        "min": 1159105269,
+        "max": 1159108759
+      },
+      {
+        "name": "name_fa",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_he",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_uk",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_ur",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      },
+      {
+        "name": "name_zht",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 5,
+        "distinct": 81
+      }
+    ],
+    "identity": {
+      "field": "ne_id",
+      "empty": 0,
+      "duplicateValues": []
+    }
+  },
+  "checks": []
+}

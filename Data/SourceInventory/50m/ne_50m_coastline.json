@@ -1,0 +1,118 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "coastline",
+  "scale": "50m",
+  "layer": "ne_50m_coastline",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "4.1.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.017453292519943295]]",
+  "files": {
+    "shp": {
+      "bytes": 1046728,
+      "sha256": "797d675af9613f80b51ab6049fa32e589974d7a97c6497ca56772965f179ed26"
+    },
+    "shx": {
+      "bytes": 11524,
+      "sha256": "0ff1792f2d16b58246d074215edd9d12fa280880ecaad61a91b9382fee854065"
+    },
+    "dbf": {
+      "bytes": 70101,
+      "sha256": "f100fa5a99786c63ec9eb2cd430e389bc6235b8e26d2712d33f9bfd6cb6aadfc"
+    },
+    "prj": {
+      "bytes": 143,
+      "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "3b10b6ad566eadbcacadb33c591f1ec629593d6adf47442e56e0f61996829ef7"
+    },
+    "README.html": {
+      "bytes": 22728,
+      "sha256": "86d37f4e329f3750a9d67ed2a7b9254c0c4742126ee5c3a1158a02b15d7759de"
+    }
+  },
+  "shx": {
+    "records": 1428
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 1046728,
+    "shapeType": "PolyLine",
+    "bbox": [
+      -180,
+      -85.19218750000002,
+      180,
+      83.599609375
+    ],
+    "recordTypes": {
+      "PolyLine": 1428
+    },
+    "maxVerticesPerPart": 10297,
+    "maxPartsPerRecord": 2,
+    "records": 1428,
+    "nullShapes": 0,
+    "parts": 1429,
+    "vertices": 60416,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 9,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 1428,
+    "deletedRecords": 0,
+    "headerBytes": 129,
+    "recordBytes": 49,
+    "fields": [
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "min": 0,
+        "max": 0
+      },
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "valueCounts": {
+          "Coastline": 1428
+        }
+      },
+      {
+        "name": "min_zoom",
+        "type": "N",
+        "length": 6,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 7,
+        "min": 0,
+        "max": 4
+      }
+    ]
+  },
+  "checks": []
+}

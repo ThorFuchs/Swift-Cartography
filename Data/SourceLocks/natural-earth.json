@@ -1,0 +1,913 @@
+{
+  "schema": "swift-cartography/source-lock@1",
+  "provider": "Natural Earth",
+  "repository": "https://github.com/nvkelso/natural-earth-vector",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "license": "Public domain (https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md)",
+  "attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "layers": [
+    {
+      "role": "admin0-countries",
+      "scale": "50m",
+      "layer": "ne_50m_admin_0_countries",
+      "layerVersion": "5.1.1",
+      "files": [
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.shp",
+          "bytes": 1613020,
+          "sha256": "94799b91827fb9f32c0c517d60281572abcf5e4647d19b7f52217071cc4fd30d"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.shx",
+          "bytes": 2036,
+          "sha256": "1813a4b55c3e9db05b7f5f77adbfe7b8f8ad5bce870dab0f4e5ec937f0e5a791"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.dbf",
+          "bytes": 786828,
+          "sha256": "4ec70fc63842df719ee1f9f7bb0469b528b1eab8099c44aea6c7339a10cacc4b"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.prj",
+          "bytes": 143,
+          "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.VERSION.txt",
+          "bytes": 6,
+          "sha256": "f9893302cd3158f3b5aea394dcd2a91574869e9e6ff69e9235b10a3bf8c983fb"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_countries.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_countries.README.html",
+          "bytes": 38988,
+          "sha256": "28dbb5a402d8f4f752ae338b819a3fd3cc60b26752fae16e764de19189e9c995"
+        }
+      ]
+    },
+    {
+      "role": "populated-places",
+      "scale": "50m",
+      "layer": "ne_50m_populated_places",
+      "layerVersion": "5.1.2",
+      "files": [
+        {
+          "path": "50m_cultural/ne_50m_populated_places.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.shp",
+          "bytes": 35128,
+          "sha256": "7905159f310ba6e803ea4a44fe1e279cab517b90ee199a265ad3e1a3ba3751b7"
+        },
+        {
+          "path": "50m_cultural/ne_50m_populated_places.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.shx",
+          "bytes": 10108,
+          "sha256": "339fcc9d4637a346ff1ec82880e7507ffd89dad2f86f902f715d997d6e54faed"
+        },
+        {
+          "path": "50m_cultural/ne_50m_populated_places.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.dbf",
+          "bytes": 8229743,
+          "sha256": "676c9452f5573a39649d842f0f20e3672569b26f2b95a7cb2b591575d4d25cdc"
+        },
+        {
+          "path": "50m_cultural/ne_50m_populated_places.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "50m_cultural/ne_50m_populated_places.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_cultural/ne_50m_populated_places.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.VERSION.txt",
+          "bytes": 6,
+          "sha256": "0c9a9d43610d66f4cc3f42da08cae044483de25894a9daf9dc6a76ff75ca9327"
+        },
+        {
+          "path": "50m_cultural/ne_50m_populated_places.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_populated_places.README.html",
+          "bytes": 39371,
+          "sha256": "a6fce92e9054b9b8e91f6a7a5ce53a0a0d596d19d6357db383fbf91f9ee58af7"
+        }
+      ]
+    },
+    {
+      "role": "land",
+      "scale": "50m",
+      "layer": "ne_50m_land",
+      "layerVersion": "4.1.0",
+      "files": [
+        {
+          "path": "50m_physical/ne_50m_land.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.shp",
+          "bytes": 1050332,
+          "sha256": "140d1419f7ace66bf0ea8ceb068cab544d413170f4e8c48e0a11bde6c978b319"
+        },
+        {
+          "path": "50m_physical/ne_50m_land.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.shx",
+          "bytes": 11460,
+          "sha256": "c1b93ee40fe83d6322197251517c141c2c91970915ac61d7bf7a4821fc2a68d7"
+        },
+        {
+          "path": "50m_physical/ne_50m_land.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.dbf",
+          "bytes": 69709,
+          "sha256": "d082add78c82e01b9bf422df3143ad6fbe43ca1bcb798d12a334f9e001b67bc0"
+        },
+        {
+          "path": "50m_physical/ne_50m_land.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.prj",
+          "bytes": 143,
+          "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+        },
+        {
+          "path": "50m_physical/ne_50m_land.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_physical/ne_50m_land.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.VERSION.txt",
+          "bytes": 6,
+          "sha256": "3b10b6ad566eadbcacadb33c591f1ec629593d6adf47442e56e0f61996829ef7"
+        },
+        {
+          "path": "50m_physical/ne_50m_land.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_land.README.html",
+          "bytes": 21891,
+          "sha256": "aaebfa8ad45beef9b8d9b067c8f986905eab8e8c99aba960cacd26d8ff42822e"
+        }
+      ]
+    },
+    {
+      "role": "coastline",
+      "scale": "50m",
+      "layer": "ne_50m_coastline",
+      "layerVersion": "4.1.0",
+      "files": [
+        {
+          "path": "50m_physical/ne_50m_coastline.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.shp",
+          "bytes": 1046728,
+          "sha256": "797d675af9613f80b51ab6049fa32e589974d7a97c6497ca56772965f179ed26"
+        },
+        {
+          "path": "50m_physical/ne_50m_coastline.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.shx",
+          "bytes": 11524,
+          "sha256": "0ff1792f2d16b58246d074215edd9d12fa280880ecaad61a91b9382fee854065"
+        },
+        {
+          "path": "50m_physical/ne_50m_coastline.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.dbf",
+          "bytes": 70101,
+          "sha256": "f100fa5a99786c63ec9eb2cd430e389bc6235b8e26d2712d33f9bfd6cb6aadfc"
+        },
+        {
+          "path": "50m_physical/ne_50m_coastline.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.prj",
+          "bytes": 143,
+          "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+        },
+        {
+          "path": "50m_physical/ne_50m_coastline.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_physical/ne_50m_coastline.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.VERSION.txt",
+          "bytes": 6,
+          "sha256": "3b10b6ad566eadbcacadb33c591f1ec629593d6adf47442e56e0f61996829ef7"
+        },
+        {
+          "path": "50m_physical/ne_50m_coastline.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_coastline.README.html",
+          "bytes": 22728,
+          "sha256": "86d37f4e329f3750a9d67ed2a7b9254c0c4742126ee5c3a1158a02b15d7759de"
+        }
+      ]
+    },
+    {
+      "role": "rivers-lake-centerlines",
+      "scale": "50m",
+      "layer": "ne_50m_rivers_lake_centerlines",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.shp",
+          "bytes": 440568,
+          "sha256": "219c1817db97faef76ef239111556cfc3288e377336fa26eb463f9d78514a801"
+        },
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.shx",
+          "bytes": 3924,
+          "sha256": "d693cdd017d8913604f7ae6a06581fb08f2bf30f58f884cb7e7e267926159136"
+        },
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.dbf",
+          "bytes": 3323764,
+          "sha256": "b47e458f77824ce698e3df7b9d28403ba99f9be680d0ede172a1f65f7dfc9a17"
+        },
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "50m_physical/ne_50m_rivers_lake_centerlines.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_rivers_lake_centerlines.README.html",
+          "bytes": 39528,
+          "sha256": "40d7ad3db8e7eb4464cf7db7b976c0028bfbeedb4d272f9be3e915366ab9daab"
+        }
+      ]
+    },
+    {
+      "role": "lakes",
+      "scale": "50m",
+      "layer": "ne_50m_lakes",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "50m_physical/ne_50m_lakes.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.shp",
+          "bytes": 339832,
+          "sha256": "0b94256e53f0a252dde49b9c57a7a1461454ac6e248c1fd02874d826dc469254"
+        },
+        {
+          "path": "50m_physical/ne_50m_lakes.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.shx",
+          "bytes": 3396,
+          "sha256": "8f90881410c4c26d36a976d9663f24e37965a05d34e26f1bf1cb8d609855e7b0"
+        },
+        {
+          "path": "50m_physical/ne_50m_lakes.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.dbf",
+          "bytes": 2994462,
+          "sha256": "9c70f3ef0f7175f97ab4a8bc4d249449e95936b1eb75efb5db893c66c80dcdb7"
+        },
+        {
+          "path": "50m_physical/ne_50m_lakes.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "50m_physical/ne_50m_lakes.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_physical/ne_50m_lakes.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "50m_physical/ne_50m_lakes.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_lakes.README.html",
+          "bytes": 37261,
+          "sha256": "6f03b30d31f2a701e02279a0ba3cd03bd82c39d5289ed84f4dc26722b925ff9d"
+        }
+      ]
+    },
+    {
+      "role": "elevation-points",
+      "scale": "50m",
+      "layer": "ne_50m_geography_regions_elevation_points",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.shp",
+          "bytes": 2508,
+          "sha256": "b03e5480fb19d6a60b8268cbcb603bd67c7f6404d7d6154a229ee9e46189342b"
+        },
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.shx",
+          "bytes": 788,
+          "sha256": "c91a4eb623fe390f4c4def6e7efd580eb308186a1f6123ee976e57abe571ff6f"
+        },
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.dbf",
+          "bytes": 613902,
+          "sha256": "981748260af0187fe602c376bd16fa29673902f3f1e18a6b197c0ed074a69810"
+        },
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "50m_physical/ne_50m_geography_regions_elevation_points.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_physical/ne_50m_geography_regions_elevation_points.README.html",
+          "bytes": 253145,
+          "sha256": "734f23822128d8497d18d115e17e9cdb901c984a867e8a7ac6cf283db0b5cd90"
+        }
+      ]
+    },
+    {
+      "role": "airports",
+      "scale": "50m",
+      "layer": "ne_50m_airports",
+      "layerVersion": "2.0.0",
+      "files": [
+        {
+          "path": "50m_cultural/ne_50m_airports.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.shp",
+          "bytes": 8052,
+          "sha256": "34f9586391ff1a8953c41ef38730daf981851ef1321157d8a7bc83037b1b9575"
+        },
+        {
+          "path": "50m_cultural/ne_50m_airports.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.shx",
+          "bytes": 2372,
+          "sha256": "00764825df58faa262e7b1d644fdfeffda6ac2dbe849ffd60a56337579b49294"
+        },
+        {
+          "path": "50m_cultural/ne_50m_airports.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.dbf",
+          "bytes": 2129894,
+          "sha256": "0b2752051d0dced30a3342745a20fb3be8f020bc87fe0be44ee0329cc98befb3"
+        },
+        {
+          "path": "50m_cultural/ne_50m_airports.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "50m_cultural/ne_50m_airports.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_cultural/ne_50m_airports.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.VERSION.txt",
+          "bytes": 5,
+          "sha256": "f22abd6773ab232869321ad4b1e47ac0c908febf4f3a2bd10c8066140f741261"
+        },
+        {
+          "path": "50m_cultural/ne_50m_airports.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_airports.README.html",
+          "bytes": 29522,
+          "sha256": "5dea485255bc4e1f1e3ee824d7c381819f57e43de7438ae00d58bad6606aaebe"
+        }
+      ]
+    },
+    {
+      "role": "ports",
+      "scale": "50m",
+      "layer": "ne_50m_ports",
+      "layerVersion": "2.0.0",
+      "files": [
+        {
+          "path": "50m_cultural/ne_50m_ports.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.shp",
+          "bytes": 4104,
+          "sha256": "2fd6ba5aff35e70ac2abb4ab4daa8023990abfd047b3b6e539f658a77ad6a829"
+        },
+        {
+          "path": "50m_cultural/ne_50m_ports.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.shx",
+          "bytes": 1244,
+          "sha256": "e2690b0f65e0b5e72cadab964dc3665be9655aff05413def0eebb8e691cd5634"
+        },
+        {
+          "path": "50m_cultural/ne_50m_ports.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.dbf",
+          "bytes": 58856,
+          "sha256": "8574e26b5d7e7909b8e7c3a78c3a73bb90d632a869f74321daffc5fcf171d1d1"
+        },
+        {
+          "path": "50m_cultural/ne_50m_ports.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.prj",
+          "bytes": 143,
+          "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+        },
+        {
+          "path": "50m_cultural/ne_50m_ports.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_cultural/ne_50m_ports.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.VERSION.txt",
+          "bytes": 5,
+          "sha256": "f22abd6773ab232869321ad4b1e47ac0c908febf4f3a2bd10c8066140f741261"
+        },
+        {
+          "path": "50m_cultural/ne_50m_ports.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_ports.README.html",
+          "bytes": 31737,
+          "sha256": "df09f2b57a47f3006d5cc9b6192ba9909deeb4a70c14cf7b84c196a2270f8f5a"
+        }
+      ]
+    },
+    {
+      "role": "admin0-countries",
+      "scale": "10m",
+      "layer": "ne_10m_admin_0_countries",
+      "layerVersion": "5.1.1",
+      "files": [
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.shp",
+          "bytes": 8806224,
+          "sha256": "7ce119ef6342e43cff7c0c3004e0911ab7ec1988a14734372031d2012180e7bc"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.shx",
+          "bytes": 2164,
+          "sha256": "ca19ec112d054c77bc8f7ac00e3b110d5dff32cc9bcf4cd1b8b66bdd0f611d32"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.dbf",
+          "bytes": 878482,
+          "sha256": "c5dbd3dd5fd7e2ef49051fc88562c03819e8ea63a382642df6eadd1243bf4b49"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.VERSION.txt",
+          "bytes": 6,
+          "sha256": "f9893302cd3158f3b5aea394dcd2a91574869e9e6ff69e9235b10a3bf8c983fb"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_countries.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_countries.README.html",
+          "bytes": 39383,
+          "sha256": "01e711029395bc94936ec82cabf06856f04f7d0e74747351799283c081c6631c"
+        }
+      ]
+    },
+    {
+      "role": "populated-places",
+      "scale": "10m",
+      "layer": "ne_10m_populated_places",
+      "layerVersion": "5.1.2",
+      "files": [
+        {
+          "path": "10m_cultural/ne_10m_populated_places.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.shp",
+          "bytes": 205676,
+          "sha256": "f4073365d248dfe35a44cca6715bf5b4812fa723294ed6a37043d7a3e09cc998"
+        },
+        {
+          "path": "10m_cultural/ne_10m_populated_places.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.shx",
+          "bytes": 58836,
+          "sha256": "cdbad984f9e40948f2b77c87f73319477775d7bc95d47112455abea30ad39757"
+        },
+        {
+          "path": "10m_cultural/ne_10m_populated_places.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.dbf",
+          "bytes": 48278068,
+          "sha256": "eff834a8727e06f28fc52b04393c462d074aecf9a7acd1b870e766240a995b6c"
+        },
+        {
+          "path": "10m_cultural/ne_10m_populated_places.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.prj",
+          "bytes": 143,
+          "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+        },
+        {
+          "path": "10m_cultural/ne_10m_populated_places.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_cultural/ne_10m_populated_places.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.VERSION.txt",
+          "bytes": 6,
+          "sha256": "0c9a9d43610d66f4cc3f42da08cae044483de25894a9daf9dc6a76ff75ca9327"
+        },
+        {
+          "path": "10m_cultural/ne_10m_populated_places.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_populated_places.README.html",
+          "bytes": 41686,
+          "sha256": "e1c9f80bc222905893eef9303c8de8a83f371b51abc5d7351f9033d4abf811ab"
+        }
+      ]
+    },
+    {
+      "role": "land",
+      "scale": "10m",
+      "layer": "ne_10m_land",
+      "layerVersion": "5.1.1",
+      "files": [
+        {
+          "path": "10m_physical/ne_10m_land.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.shp",
+          "bytes": 7166824,
+          "sha256": "4cad3a49bc75c1a4c2f3d7efae04f2f8e63151c96764b2658effabf524331fa6"
+        },
+        {
+          "path": "10m_physical/ne_10m_land.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.shx",
+          "bytes": 188,
+          "sha256": "f3b02a190c3020eeafd0f48de982619826b57ecd853cbc68e4fc049652891a04"
+        },
+        {
+          "path": "10m_physical/ne_10m_land.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.dbf",
+          "bytes": 350,
+          "sha256": "e422520372e65c6fb8220888580e5331d04699bcd71c27e53ad42e241a531cbd"
+        },
+        {
+          "path": "10m_physical/ne_10m_land.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_physical/ne_10m_land.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_physical/ne_10m_land.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.VERSION.txt",
+          "bytes": 6,
+          "sha256": "f9893302cd3158f3b5aea394dcd2a91574869e9e6ff69e9235b10a3bf8c983fb"
+        },
+        {
+          "path": "10m_physical/ne_10m_land.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_land.README.html",
+          "bytes": 37096,
+          "sha256": "f22176c0b44403fd7b7381a404562007a595c477ca72d23d9b7ed3949e948b12"
+        }
+      ]
+    },
+    {
+      "role": "coastline",
+      "scale": "10m",
+      "layer": "ne_10m_coastline",
+      "layerVersion": "5.0.0-pre9",
+      "files": [
+        {
+          "path": "10m_physical/ne_10m_coastline.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.shp",
+          "bytes": 6806860,
+          "sha256": "459a4a97c09db19aadf5244026612de9d43748be27f83a360242b99f7fabb3c1"
+        },
+        {
+          "path": "10m_physical/ne_10m_coastline.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.shx",
+          "bytes": 33164,
+          "sha256": "f873afee7f56779ce52253f740ec251c2f12244aea911dc40f0a85d75de8d5f2"
+        },
+        {
+          "path": "10m_physical/ne_10m_coastline.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.dbf",
+          "bytes": 392765,
+          "sha256": "9ccc214342fe400bf8c7d91d7a5b276b0457b0ada03e8d4be16ac5ba13037f3b"
+        },
+        {
+          "path": "10m_physical/ne_10m_coastline.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_physical/ne_10m_coastline.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_physical/ne_10m_coastline.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.VERSION.txt",
+          "bytes": 11,
+          "sha256": "65172e02b490b9f5076e1a7127e85325542a6ce2b5b06b0725008930309d81ca"
+        },
+        {
+          "path": "10m_physical/ne_10m_coastline.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_coastline.README.html",
+          "bytes": 37038,
+          "sha256": "0cfb26be07cf31250743ba848194796a9f0ca567feb6999b681280afa2c99086"
+        }
+      ]
+    },
+    {
+      "role": "rivers-lake-centerlines",
+      "scale": "10m",
+      "layer": "ne_10m_rivers_lake_centerlines",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.shp",
+          "bytes": 4208092,
+          "sha256": "f9a1cf6d9f58c0a6f182a7f25771a03e0a48026253d4484aab782b2586354d78"
+        },
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.shx",
+          "bytes": 11884,
+          "sha256": "ab7b792de019d3a49ab1dd9960249c367cc94e43b8d5f577732892ec6107a3b2"
+        },
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.dbf",
+          "bytes": 1991273,
+          "sha256": "68079fde5fde6167d0c7c4f03e498164badcc3b687a93c436278ade83882b564"
+        },
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "10m_physical/ne_10m_rivers_lake_centerlines.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_rivers_lake_centerlines.README.html",
+          "bytes": 48596,
+          "sha256": "611c5c993f7fa7495f4c78046df9d97db244533ccfd2f0f80746d27c97db9891"
+        }
+      ]
+    },
+    {
+      "role": "lakes",
+      "scale": "10m",
+      "layer": "ne_10m_lakes",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "10m_physical/ne_10m_lakes.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.shp",
+          "bytes": 2682580,
+          "sha256": "11064fa55ed91b56a0d86733643c1a5bfcc137fdf044e83f471978a5b86617e1"
+        },
+        {
+          "path": "10m_physical/ne_10m_lakes.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.shx",
+          "bytes": 10940,
+          "sha256": "a11ffb02e862b6c4ec8c015e6e0c70502f21bc71dcd79312b8dbc676f7e4c557"
+        },
+        {
+          "path": "10m_physical/ne_10m_lakes.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.dbf",
+          "bytes": 9993116,
+          "sha256": "0edaa87f76c2221c986f0796ce0b54b1c418e9032afba46f8e302edc41193495"
+        },
+        {
+          "path": "10m_physical/ne_10m_lakes.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_physical/ne_10m_lakes.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_physical/ne_10m_lakes.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "10m_physical/ne_10m_lakes.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_lakes.README.html",
+          "bytes": 45753,
+          "sha256": "a5832c49127848fa7ecd16ef3a6b708464249f16d4689596a64fd3988f0731ce"
+        }
+      ]
+    },
+    {
+      "role": "elevation-points",
+      "scale": "10m",
+      "layer": "ne_10m_geography_regions_elevation_points",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.shp",
+          "bytes": 20008,
+          "sha256": "73710a86395fa2a08b4afed21741a06829351e0b5a3bbb78bb3071dba69517c5"
+        },
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.shx",
+          "bytes": 5788,
+          "sha256": "33f8a7bbcfb62e443df2f48a760a928c6904e50a56ea6f39ab1c101329f038e7"
+        },
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.dbf",
+          "bytes": 5065152,
+          "sha256": "d3bce83744ae74de2bf54d249c289cc0b89cff25b9d801319ddeeea3415a5f88"
+        },
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "10m_physical/ne_10m_geography_regions_elevation_points.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_physical/ne_10m_geography_regions_elevation_points.README.html",
+          "bytes": 40538,
+          "sha256": "8bd5958ede70547d4213e3a66aaffc979e7ab795e1516131e312bbf915b94c21"
+        }
+      ]
+    },
+    {
+      "role": "airports",
+      "scale": "10m",
+      "layer": "ne_10m_airports",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "10m_cultural/ne_10m_airports.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.shp",
+          "bytes": 25104,
+          "sha256": "b5de68f0db63f141f4a26683e624948ed12a697dd493d58a2070ef50a781ae7f"
+        },
+        {
+          "path": "10m_cultural/ne_10m_airports.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.shx",
+          "bytes": 7244,
+          "sha256": "d5fac8d0de6dd4b216e458e2dcaf97f2541a68f15b30ac74aafac6872b89fee3"
+        },
+        {
+          "path": "10m_cultural/ne_10m_airports.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.dbf",
+          "bytes": 6694349,
+          "sha256": "7525737e431f0cad72b0d535dcc6da23ad8366c9c5a1b41b25d6d64251ef44c8"
+        },
+        {
+          "path": "10m_cultural/ne_10m_airports.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_cultural/ne_10m_airports.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_cultural/ne_10m_airports.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "10m_cultural/ne_10m_airports.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_airports.README.html",
+          "bytes": 37654,
+          "sha256": "0610b851dfa8bc313fed5c916f99402f3082bfae77864371ce65537c9abff4de"
+        }
+      ]
+    },
+    {
+      "role": "ports",
+      "scale": "10m",
+      "layer": "ne_10m_ports",
+      "layerVersion": "5.0.0",
+      "files": [
+        {
+          "path": "10m_cultural/ne_10m_ports.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.shp",
+          "bytes": 30368,
+          "sha256": "dd480990277f96967d88b366008e5819124d7b8391c4189fa588bb47670aeda2"
+        },
+        {
+          "path": "10m_cultural/ne_10m_ports.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.shx",
+          "bytes": 8748,
+          "sha256": "74566591c840ae462eaac8ef86407361a3d88110bc3350c641e1c47c38653a8b"
+        },
+        {
+          "path": "10m_cultural/ne_10m_ports.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.dbf",
+          "bytes": 443435,
+          "sha256": "176db7241564930d921bc175db0a91aa474d96525e84a0671e0cf54be2e51707"
+        },
+        {
+          "path": "10m_cultural/ne_10m_ports.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.prj",
+          "bytes": 147,
+          "sha256": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8"
+        },
+        {
+          "path": "10m_cultural/ne_10m_ports.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_cultural/ne_10m_ports.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.VERSION.txt",
+          "bytes": 6,
+          "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+        },
+        {
+          "path": "10m_cultural/ne_10m_ports.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_ports.README.html",
+          "bytes": 39568,
+          "sha256": "6f2857c336025a6492860af9b94bb7e151f37d43c4fd680813552460be96c4a1"
+        }
+      ]
+    }
+  ],
+  "retrievedAt": "2026-12-19T21:30:53Z"
+}

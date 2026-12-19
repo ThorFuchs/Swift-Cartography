@@ -1,0 +1,96 @@
+{
+  "schema": "swift-cartography/natural-earth-crosswalk@1",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layers": [
+    {
+      "role": "admin0-countries",
+      "field": "NE_ID",
+      "records50m": 242,
+      "records10m": 258,
+      "shared": 242,
+      "only50m": 0,
+      "only10m": 16,
+      "only50mSample": []
+    },
+    {
+      "role": "populated-places",
+      "field": "NE_ID",
+      "records50m": 1251,
+      "records10m": 7342,
+      "shared": 1251,
+      "only50m": 0,
+      "only10m": 6091,
+      "only50mSample": []
+    },
+    {
+      "role": "land",
+      "status": "no source identifier",
+      "note": "Geometry-only layer; identity is positional and per scale."
+    },
+    {
+      "role": "coastline",
+      "status": "no source identifier",
+      "note": "Geometry-only layer; identity is positional and per scale."
+    },
+    {
+      "role": "rivers-lake-centerlines",
+      "field": "ne_id",
+      "records50m": 478,
+      "records10m": 1473,
+      "shared": 455,
+      "only50m": 8,
+      "only10m": 1007,
+      "only50mSample": [
+        "1159116943",
+        "1159122755",
+        "1159122959",
+        "1159127805",
+        "1159127823",
+        "1159127835",
+        "1159127845",
+        "1729992323"
+      ]
+    },
+    {
+      "role": "lakes",
+      "field": "ne_id",
+      "records50m": 412,
+      "records10m": 1355,
+      "shared": 406,
+      "only50m": 0,
+      "only10m": 949,
+      "only50mSample": []
+    },
+    {
+      "role": "elevation-points",
+      "field": "ne_id",
+      "records50m": 86,
+      "records10m": 711,
+      "shared": 86,
+      "only50m": 0,
+      "only10m": 625,
+      "only50mSample": []
+    },
+    {
+      "role": "airports",
+      "field": "ne_id",
+      "records50m": 284,
+      "records10m": 893,
+      "shared": 284,
+      "only50m": 0,
+      "only10m": 609,
+      "only50mSample": []
+    },
+    {
+      "role": "ports",
+      "field": "ne_id",
+      "records50m": 143,
+      "records10m": 1081,
+      "shared": 143,
+      "only50m": 0,
+      "only10m": 938,
+      "only50mSample": []
+    }
+  ]
+}

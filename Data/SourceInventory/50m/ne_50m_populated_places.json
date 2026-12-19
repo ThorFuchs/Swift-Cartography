@@ -1,0 +1,1536 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "populated-places",
+  "scale": "50m",
+  "layer": "ne_50m_populated_places",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.1.2",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "files": {
+    "shp": {
+      "bytes": 35128,
+      "sha256": "7905159f310ba6e803ea4a44fe1e279cab517b90ee199a265ad3e1a3ba3751b7"
+    },
+    "shx": {
+      "bytes": 10108,
+      "sha256": "339fcc9d4637a346ff1ec82880e7507ffd89dad2f86f902f715d997d6e54faed"
+    },
+    "dbf": {
+      "bytes": 8229743,
+      "sha256": "676c9452f5573a39649d842f0f20e3672569b26f2b95a7cb2b591575d4d25cdc"
+    },
+    "prj": {
+      "bytes": 145,
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "0c9a9d43610d66f4cc3f42da08cae044483de25894a9daf9dc6a76ff75ca9327"
+    },
+    "README.html": {
+      "bytes": 39371,
+      "sha256": "a6fce92e9054b9b8e91f6a7a5ce53a0a0d596d19d6357db383fbf91f9ee58af7"
+    }
+  },
+  "shx": {
+    "records": 1251
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 35128,
+    "shapeType": "Point",
+    "bbox": [
+      -175.2205645,
+      -89.9999998,
+      179.2166471,
+      78.22097104117844
+    ],
+    "recordTypes": {
+      "Point": 1251
+    },
+    "maxVerticesPerPart": 0,
+    "maxPartsPerRecord": 0,
+    "records": 1251,
+    "nullShapes": 0,
+    "parts": 0,
+    "vertices": 1251,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 1251,
+    "deletedRecords": 0,
+    "headerBytes": 4417,
+    "recordBytes": 6575,
+    "fields": [
+      {
+        "name": "SCALERANK",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 9,
+        "min": 0,
+        "max": 10
+      },
+      {
+        "name": "NATSCALE",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 9,
+        "min": 1,
+        "max": 600
+      },
+      {
+        "name": "LABELRANK",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 10,
+        "min": 0,
+        "max": 50
+      },
+      {
+        "name": "FEATURECLA",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "valueCounts": {
+          "Admin-0 capital": 202,
+          "Admin-0 capital alt": 13,
+          "Admin-0 region capital": 28,
+          "Admin-1 capital": 482,
+          "Admin-1 region capital": 71,
+          "Historic place": 1,
+          "Populated place": 414,
+          "Scientific station": 40
+        }
+      },
+      {
+        "name": "NAME",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1230
+      },
+      {
+        "name": "NAMEPAR",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 1174,
+        "distinct": 57
+      },
+      {
+        "name": "NAMEALT",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 1028,
+        "distinct": 223
+      },
+      {
+        "name": "NAMEASCII",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1229
+      },
+      {
+        "name": "ADM0CAP",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "CAPIN",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 1216,
+        "distinct": 22,
+        "valueCounts": {
+          "Administrative": 4,
+          "Capital of both": 1,
+          "Claimed as capi": 1,
+          "Claimed as inte": 1,
+          "De facto capita": 4,
+          "De facto, admin": 3,
+          "Dejure capital": 1,
+          "EU Parliment": 1,
+          "Former capital": 2,
+          "Judicial capita": 1,
+          "Legislative and": 1,
+          "Legislative cap": 3,
+          "Offical capital": 1,
+          "Official (const": 1,
+          "Official and ad": 1,
+          "Official and le": 1,
+          "Official capita": 3,
+          "Official, admin": 1,
+          "Official, de fa": 1,
+          "Official, legis": 1,
+          "UN Headquarters": 1,
+          "While Jerulsale": 1
+        }
+      },
+      {
+        "name": "WORLDCITY",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "MEGACITY",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "SOV0NAME",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 198
+      },
+      {
+        "name": "SOV_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 199
+      },
+      {
+        "name": "ADM0NAME",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 217
+      },
+      {
+        "name": "ADM0_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 217
+      },
+      {
+        "name": "ADM1NAME",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 87,
+        "distinct": 802
+      },
+      {
+        "name": "ISO_A2",
+        "type": "C",
+        "length": 5,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 220,
+        "sentinelCounts": {
+          "-99": 3
+        }
+      },
+      {
+        "name": "NOTE",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 1243,
+        "distinct": 6,
+        "valueCounts": {
+          "1": 2,
+          "Auckland metropolitan area": 2,
+          "From 1996 as a summer only station": 1,
+          "Summer only": 1,
+          "Summer only.": 1,
+          "Wellington metropolitan area": 1
+        }
+      },
+      {
+        "name": "LATITUDE",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1239,
+        "min": -90,
+        "max": 78.216684
+      },
+      {
+        "name": "LONGITUDE",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1245,
+        "min": -175.220565,
+        "max": 179.216647
+      },
+      {
+        "name": "POP_MAX",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1186,
+        "min": 0,
+        "max": 35676000
+      },
+      {
+        "name": "POP_MIN",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1226,
+        "min": 0,
+        "max": 14608512
+      },
+      {
+        "name": "POP_OTHER",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 985,
+        "nonNumeric": 1,
+        "min": 0,
+        "max": 16803572
+      },
+      {
+        "name": "RANK_MAX",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 15,
+        "min": 0,
+        "max": 14
+      },
+      {
+        "name": "RANK_MIN",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 15,
+        "min": 0,
+        "max": 14
+      },
+      {
+        "name": "MEGANAME",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 788,
+        "distinct": 461
+      },
+      {
+        "name": "LS_NAME",
+        "type": "C",
+        "length": 41,
+        "decimals": 0,
+        "empty": 28,
+        "distinct": 1221
+      },
+      {
+        "name": "MAX_POP10",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1136,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 16172884
+      },
+      {
+        "name": "MAX_POP20",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1117,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 24218878
+      },
+      {
+        "name": "MAX_POP50",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1018,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 53845691
+      },
+      {
+        "name": "MAX_POP300",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 513,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 87652060
+      },
+      {
+        "name": "MAX_POP310",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 51,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 224908923
+      },
+      {
+        "name": "MAX_NATSCA",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 7,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 300
+      },
+      {
+        "name": "MIN_AREAKM",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 558,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 10628
+      },
+      {
+        "name": "MAX_AREAKM",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 595,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 186559
+      },
+      {
+        "name": "MIN_AREAMI",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 383,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 4103
+      },
+      {
+        "name": "MAX_AREAMI",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 415,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 72030
+      },
+      {
+        "name": "MIN_PERKM",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 492,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 8741
+      },
+      {
+        "name": "MAX_PERKM",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 551,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 130296
+      },
+      {
+        "name": "MIN_PERMI",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 400,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 5431
+      },
+      {
+        "name": "MAX_PERMI",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 459,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 80962
+      },
+      {
+        "name": "MIN_BBXMIN",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1127,
+        "nonNumeric": 2,
+        "min": -175.233333,
+        "max": 178.425
+      },
+      {
+        "name": "MAX_BBXMIN",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1138,
+        "nonNumeric": 2,
+        "min": -175.233333,
+        "max": 178.425
+      },
+      {
+        "name": "MIN_BBXMAX",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1130,
+        "nonNumeric": 2,
+        "min": -175.166667,
+        "max": 178.533333
+      },
+      {
+        "name": "MAX_BBXMAX",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1116,
+        "nonNumeric": 2,
+        "min": -175.166667,
+        "max": 178.533333
+      },
+      {
+        "name": "MIN_BBYMIN",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1104,
+        "nonNumeric": 2,
+        "min": -53.191667,
+        "max": 77.475
+      },
+      {
+        "name": "MAX_BBYMIN",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1120,
+        "nonNumeric": 2,
+        "min": -53.191667,
+        "max": 77.475
+      },
+      {
+        "name": "MIN_BBYMAX",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1109,
+        "nonNumeric": 2,
+        "min": -53.116667,
+        "max": 77.491667
+      },
+      {
+        "name": "MAX_BBYMAX",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1097,
+        "nonNumeric": 2,
+        "min": -53.116667,
+        "max": 77.491667
+      },
+      {
+        "name": "MEAN_BBXC",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1155,
+        "nonNumeric": 2,
+        "min": -175.206798,
+        "max": 178.472885
+      },
+      {
+        "name": "MEAN_BBYC",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 1155,
+        "nonNumeric": 2,
+        "min": -53.146126,
+        "max": 77.4825
+      },
+      {
+        "name": "TIMEZONE",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 114,
+        "distinct": 294
+      },
+      {
+        "name": "UN_FID",
+        "type": "N",
+        "length": 9,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 464,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 589
+      },
+      {
+        "name": "POP1950",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 373,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 12338
+      },
+      {
+        "name": "POP1955",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 402,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 13713
+      },
+      {
+        "name": "POP1960",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 400,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 16679
+      },
+      {
+        "name": "POP1965",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 399,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 20284
+      },
+      {
+        "name": "POP1970",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 403,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 23298
+      },
+      {
+        "name": "POP1975",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 422,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 26615
+      },
+      {
+        "name": "POP1980",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 426,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 28549
+      },
+      {
+        "name": "POP1985",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 420,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 30304
+      },
+      {
+        "name": "POP1990",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 418,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 32530
+      },
+      {
+        "name": "POP1995",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 425,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 33587
+      },
+      {
+        "name": "POP2000",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 429,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 34450
+      },
+      {
+        "name": "POP2005",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 432,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 35327
+      },
+      {
+        "name": "POP2010",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 425,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 35676
+      },
+      {
+        "name": "POP2015",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 434,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 36094
+      },
+      {
+        "name": "POP2020",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 425,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 36371
+      },
+      {
+        "name": "POP2025",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 429,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 36399
+      },
+      {
+        "name": "POP2050",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 440,
+        "nonNumeric": 2,
+        "min": 0,
+        "max": 36400
+      },
+      {
+        "name": "MIN_ZOOM",
+        "type": "N",
+        "length": 3,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 17,
+        "min": 1.7,
+        "max": 9
+      },
+      {
+        "name": "WIKIDATAID",
+        "type": "C",
+        "length": 30,
+        "decimals": 0,
+        "empty": 7,
+        "distinct": 1244
+      },
+      {
+        "name": "WOF_ID",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1250,
+        "min": 85674971,
+        "max": 1495123997
+      },
+      {
+        "name": "CAPALT",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "NAME_EN",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1233
+      },
+      {
+        "name": "NAME_DE",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1233
+      },
+      {
+        "name": "NAME_ES",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1233
+      },
+      {
+        "name": "NAME_FR",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1236
+      },
+      {
+        "name": "NAME_PT",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1237
+      },
+      {
+        "name": "NAME_RU",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1232
+      },
+      {
+        "name": "NAME_ZH",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1237
+      },
+      {
+        "name": "LABEL",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 1251,
+        "distinct": 0
+      },
+      {
+        "name": "NAME_AR",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1234
+      },
+      {
+        "name": "NAME_BN",
+        "type": "C",
+        "length": 110,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1239
+      },
+      {
+        "name": "NAME_EL",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1234
+      },
+      {
+        "name": "NAME_HI",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1241
+      },
+      {
+        "name": "NAME_HU",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1235
+      },
+      {
+        "name": "NAME_ID",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1234
+      },
+      {
+        "name": "NAME_IT",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1233
+      },
+      {
+        "name": "NAME_JA",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1239
+      },
+      {
+        "name": "NAME_KO",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1232
+      },
+      {
+        "name": "NAME_NL",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1234
+      },
+      {
+        "name": "NAME_PL",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1236
+      },
+      {
+        "name": "NAME_SV",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1233
+      },
+      {
+        "name": "NAME_TR",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1235
+      },
+      {
+        "name": "NAME_VI",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1235
+      },
+      {
+        "name": "NE_ID",
+        "type": "N",
+        "length": 12,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1251,
+        "min": 1159113923,
+        "max": 1730025037
+      },
+      {
+        "name": "NAME_FA",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1240
+      },
+      {
+        "name": "NAME_HE",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1234
+      },
+      {
+        "name": "NAME_UK",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1233
+      },
+      {
+        "name": "NAME_UR",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1235
+      },
+      {
+        "name": "NAME_ZHT",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1238
+      },
+      {
+        "name": "GEONAMESID",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1211,
+        "nonNumeric": 3,
+        "min": -1123,
+        "max": 8563527,
+        "sentinelCounts": {
+          "-1": 39
+        }
+      },
+      {
+        "name": "FCLASS_ISO",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-1 capital": 4
+        }
+      },
+      {
+        "name": "FCLASS_US",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1248,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2
+        }
+      },
+      {
+        "name": "FCLASS_FR",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_RU",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1241,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 6,
+          "Populated place": 3
+        }
+      },
+      {
+        "name": "FCLASS_ES",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-1 capital": 2
+        }
+      },
+      {
+        "name": "FCLASS_CN",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1245,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 4,
+          "Populated place": 2
+        }
+      },
+      {
+        "name": "FCLASS_TW",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 3,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_IN",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1246,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 4,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_NP",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1246,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 3,
+          "Populated place": 2
+        }
+      },
+      {
+        "name": "FCLASS_PK",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1245,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 3
+        }
+      },
+      {
+        "name": "FCLASS_DE",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_GB",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_BR",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-1 capital": 2
+        }
+      },
+      {
+        "name": "FCLASS_IL",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1,
+          "Populated place": 2
+        }
+      },
+      {
+        "name": "FCLASS_PS",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 3,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_SA",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1245,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 4,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_EG",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1246,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 2
+        }
+      },
+      {
+        "name": "FCLASS_MA",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1244,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 4,
+          "Populated place": 3
+        }
+      },
+      {
+        "name": "FCLASS_PT",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_AR",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1248,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-1 capital": 3
+        }
+      },
+      {
+        "name": "FCLASS_JP",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_KO",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_VN",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-1 capital": 2
+        }
+      },
+      {
+        "name": "FCLASS_TR",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_ID",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 3,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_PL",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_GR",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1246,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 capital": 3,
+          "Populated place": 2
+        }
+      },
+      {
+        "name": "FCLASS_IT",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_NL",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 1
+        }
+      },
+      {
+        "name": "FCLASS_SE",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 1
+        }
+      },
+      {
+        "name": "FCLASS_BD",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1246,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 capital": 1,
+          "Admin-1 capital": 2,
+          "Populated place": 2
+        }
+      },
+      {
+        "name": "FCLASS_UA",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 1249,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-1 capital": 2
+        }
+      },
+      {
+        "name": "FCLASS_TLC",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 1247,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 capital": 3,
+          "Admin-1 capital": 1
+        }
+      }
+    ],
+    "identity": {
+      "field": "NE_ID",
+      "empty": 0,
+      "duplicateValues": []
+    }
+  },
+  "checks": []
+}

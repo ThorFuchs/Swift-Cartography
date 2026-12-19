@@ -1,0 +1,443 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "lakes",
+  "scale": "50m",
+  "layer": "ne_50m_lakes",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.0.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "files": {
+    "shp": {
+      "bytes": 339832,
+      "sha256": "0b94256e53f0a252dde49b9c57a7a1461454ac6e248c1fd02874d826dc469254"
+    },
+    "shx": {
+      "bytes": 3396,
+      "sha256": "8f90881410c4c26d36a976d9663f24e37965a05d34e26f1bf1cb8d609855e7b0"
+    },
+    "dbf": {
+      "bytes": 2994462,
+      "sha256": "9c70f3ef0f7175f97ab4a8bc4d249449e95936b1eb75efb5db893c66c80dcdb7"
+    },
+    "prj": {
+      "bytes": 145,
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+    },
+    "README.html": {
+      "bytes": 37261,
+      "sha256": "6f03b30d31f2a701e02279a0ba3cd03bd82c39d5289ed84f4dc26722b925ff9d"
+    }
+  },
+  "shx": {
+    "records": 412
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 339832,
+    "shapeType": "Polygon",
+    "bbox": [
+      -165.898486328125,
+      -50.620019531249994,
+      176.08271484375,
+      81.94033203125
+    ],
+    "recordTypes": {
+      "Polygon": 412
+    },
+    "maxVerticesPerPart": 406,
+    "maxPartsPerRecord": 10,
+    "records": 412,
+    "nullShapes": 0,
+    "parts": 465,
+    "vertices": 19778,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 1164,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 412,
+    "ringsCounterClockwise": 53,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 412,
+    "deletedRecords": 0,
+    "headerBytes": 1281,
+    "recordBytes": 7265,
+    "fields": [
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 7,
+        "min": 0,
+        "max": 6
+      },
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 3,
+        "valueCounts": {
+          "Alkaline Lake": 40,
+          "Lake": 320,
+          "Reservoir": 52
+        }
+      },
+      {
+        "name": "name",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 91,
+        "distinct": 309
+      },
+      {
+        "name": "name_alt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 362,
+        "distinct": 48
+      },
+      {
+        "name": "note",
+        "type": "C",
+        "length": 100,
+        "decimals": 0,
+        "empty": 313,
+        "distinct": 53
+      },
+      {
+        "name": "admin",
+        "type": "C",
+        "length": 50,
+        "decimals": 0,
+        "empty": 386,
+        "distinct": 1,
+        "valueCounts": {
+          "admin-0": 26
+        }
+      },
+      {
+        "name": "namepar",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 404,
+        "distinct": 8,
+        "valueCounts": {
+          "Balqash Köli": 1,
+          "Koko Nor": 1,
+          "Lake Milh": 1,
+          "Lake Mweru": 1,
+          "Lake Rudolf": 1,
+          "Lake Xolotlán": 1,
+          "Shardara Res.": 1,
+          "Ysyk Köl": 1
+        }
+      },
+      {
+        "name": "min_zoom",
+        "type": "N",
+        "length": 6,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 10,
+        "min": 1,
+        "max": 6
+      },
+      {
+        "name": "min_label",
+        "type": "N",
+        "length": 4,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 10,
+        "min": 3,
+        "max": 7
+      },
+      {
+        "name": "name_abb",
+        "type": "C",
+        "length": 25,
+        "decimals": 0,
+        "empty": 97,
+        "distinct": 303
+      },
+      {
+        "name": "label",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 307
+      },
+      {
+        "name": "wikidataid",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 89,
+        "distinct": 303,
+        "sentinelCounts": {
+          "-1": 5
+        }
+      },
+      {
+        "name": "name_ar",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 308
+      },
+      {
+        "name": "name_bn",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 93,
+        "distinct": 308
+      },
+      {
+        "name": "name_de",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 86,
+        "distinct": 309
+      },
+      {
+        "name": "name_en",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 86,
+        "distinct": 310
+      },
+      {
+        "name": "name_es",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 309
+      },
+      {
+        "name": "name_fr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 308
+      },
+      {
+        "name": "name_el",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 307
+      },
+      {
+        "name": "name_hi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 93,
+        "distinct": 308
+      },
+      {
+        "name": "name_hu",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 309
+      },
+      {
+        "name": "name_id",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 91,
+        "distinct": 310
+      },
+      {
+        "name": "name_it",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 310
+      },
+      {
+        "name": "name_ja",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 307
+      },
+      {
+        "name": "name_ko",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 308
+      },
+      {
+        "name": "name_nl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 308
+      },
+      {
+        "name": "name_pl",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 310
+      },
+      {
+        "name": "name_pt",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 308
+      },
+      {
+        "name": "name_ru",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 310
+      },
+      {
+        "name": "name_sv",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 91,
+        "distinct": 308
+      },
+      {
+        "name": "name_tr",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 92,
+        "distinct": 308
+      },
+      {
+        "name": "name_vi",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 93,
+        "distinct": 307
+      },
+      {
+        "name": "name_zh",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 310
+      },
+      {
+        "name": "ne_id",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 406,
+        "min": 1159106703,
+        "max": 1729983019
+      },
+      {
+        "name": "name_fa",
+        "type": "C",
+        "length": 97,
+        "decimals": 0,
+        "empty": 93,
+        "distinct": 307
+      },
+      {
+        "name": "name_he",
+        "type": "C",
+        "length": 85,
+        "decimals": 0,
+        "empty": 93,
+        "distinct": 307
+      },
+      {
+        "name": "name_uk",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 91,
+        "distinct": 309
+      },
+      {
+        "name": "name_ur",
+        "type": "C",
+        "length": 81,
+        "decimals": 0,
+        "empty": 93,
+        "distinct": 308
+      },
+      {
+        "name": "name_zht",
+        "type": "C",
+        "length": 80,
+        "decimals": 0,
+        "empty": 90,
+        "distinct": 310
+      }
+    ],
+    "identity": {
+      "field": "ne_id",
+      "empty": 0,
+      "duplicateValues": [
+        "1159107319",
+        "1159123091",
+        "1159123963",
+        "1159124029",
+        "1159124087",
+        "1159125149"
+      ]
+    }
+  },
+  "checks": [
+    "consecutiveDuplicateVertices: 1164",
+    "identity ne_id: 6 duplicated values"
+  ]
+}

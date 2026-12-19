@@ -1,0 +1,23 @@
+{
+  "schema": "swift-cartography/natural-earth-roster@1",
+  "provider": "Natural Earth",
+  "repository": "https://github.com/nvkelso/natural-earth-vector",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "license": "Public domain (https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md)",
+  "attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+  "note": "SC-R1 baseline roster: nine layers at 1:50m (Standard) and 1:10m (Detail). Retrieved from the GitHub repository of the provider because naturalearthdata.com is not reachable from the build environment; the repository is the provider's own source of the published archives.",
+  "scales": ["50m", "10m"],
+  "extensions": ["shp", "shx", "dbf", "prj", "cpg", "VERSION.txt", "README.html"],
+  "layers": [
+    {"role": "admin0-countries", "theme": "cultural", "name": "admin_0_countries", "id_field": "NE_ID"},
+    {"role": "populated-places", "theme": "cultural", "name": "populated_places", "id_field": "NE_ID"},
+    {"role": "land", "theme": "physical", "name": "land", "id_field": null},
+    {"role": "coastline", "theme": "physical", "name": "coastline", "id_field": null},
+    {"role": "rivers-lake-centerlines", "theme": "physical", "name": "rivers_lake_centerlines", "id_field": "ne_id"},
+    {"role": "lakes", "theme": "physical", "name": "lakes", "id_field": "ne_id"},
+    {"role": "elevation-points", "theme": "physical", "name": "geography_regions_elevation_points", "id_field": "ne_id"},
+    {"role": "airports", "theme": "cultural", "name": "airports", "id_field": "ne_id"},
+    {"role": "ports", "theme": "cultural", "name": "ports", "id_field": "ne_id"}
+  ]
+}

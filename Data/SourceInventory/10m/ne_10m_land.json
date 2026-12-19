@@ -1,0 +1,119 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "land",
+  "scale": "10m",
+  "layer": "ne_10m_land",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.1.1",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "files": {
+    "shp": {
+      "bytes": 7166824,
+      "sha256": "4cad3a49bc75c1a4c2f3d7efae04f2f8e63151c96764b2658effabf524331fa6"
+    },
+    "shx": {
+      "bytes": 188,
+      "sha256": "f3b02a190c3020eeafd0f48de982619826b57ecd853cbc68e4fc049652891a04"
+    },
+    "dbf": {
+      "bytes": 350,
+      "sha256": "e422520372e65c6fb8220888580e5331d04699bcd71c27e53ad42e241a531cbd"
+    },
+    "prj": {
+      "bytes": 145,
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "f9893302cd3158f3b5aea394dcd2a91574869e9e6ff69e9235b10a3bf8c983fb"
+    },
+    "README.html": {
+      "bytes": 37096,
+      "sha256": "f22176c0b44403fd7b7381a404562007a595c477ca72d23d9b7ed3949e948b12"
+    }
+  },
+  "shx": {
+    "records": 11
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 7166824,
+    "shapeType": "Polygon",
+    "bbox": [
+      -179.99999999999991,
+      -89.99999999999994,
+      180,
+      83.63410065300008
+    ],
+    "recordTypes": {
+      "Polygon": 11
+    },
+    "maxVerticesPerPart": 81512,
+    "maxPartsPerRecord": 2773,
+    "records": 11,
+    "nullShapes": 0,
+    "parts": 6838,
+    "vertices": 446175,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 6,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 6837,
+    "ringsCounterClockwise": 1,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 11,
+    "deletedRecords": 0,
+    "headerBytes": 129,
+    "recordBytes": 20,
+    "fields": [
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 11,
+        "decimals": 0,
+        "empty": 1,
+        "distinct": 2,
+        "valueCounts": {
+          "Land": 9,
+          "Null island": 1
+        }
+      },
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 1,
+        "distinct": 6,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "min_zoom",
+        "type": "N",
+        "length": 5,
+        "decimals": 1,
+        "empty": 1,
+        "distinct": 10,
+        "min": 0,
+        "max": 100
+      }
+    ]
+  },
+  "checks": []
+}

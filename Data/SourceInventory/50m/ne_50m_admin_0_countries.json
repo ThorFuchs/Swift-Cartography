@@ -1,0 +1,1846 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "admin0-countries",
+  "scale": "50m",
+  "layer": "ne_50m_admin_0_countries",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.1.1",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.017453292519943295]]",
+  "files": {
+    "shp": {
+      "bytes": 1613020,
+      "sha256": "94799b91827fb9f32c0c517d60281572abcf5e4647d19b7f52217071cc4fd30d"
+    },
+    "shx": {
+      "bytes": 2036,
+      "sha256": "1813a4b55c3e9db05b7f5f77adbfe7b8f8ad5bce870dab0f4e5ec937f0e5a791"
+    },
+    "dbf": {
+      "bytes": 786828,
+      "sha256": "4ec70fc63842df719ee1f9f7bb0469b528b1eab8099c44aea6c7339a10cacc4b"
+    },
+    "prj": {
+      "bytes": 143,
+      "sha256": "98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "f9893302cd3158f3b5aea394dcd2a91574869e9e6ff69e9235b10a3bf8c983fb"
+    },
+    "README.html": {
+      "bytes": 38988,
+      "sha256": "28dbb5a402d8f4f752ae338b819a3fd3cc60b26752fae16e764de19189e9c995"
+    }
+  },
+  "shx": {
+    "records": 242
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 1613020,
+    "shapeType": "Polygon",
+    "bbox": [
+      -180,
+      -89.99892578125002,
+      180,
+      83.599609375
+    ],
+    "recordTypes": {
+      "Polygon": 242
+    },
+    "maxVerticesPerPart": 4574,
+    "maxPartsPerRecord": 141,
+    "records": 242,
+    "nullShapes": 0,
+    "parts": 1632,
+    "vertices": 99613,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 0,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 9,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 1620,
+    "ringsCounterClockwise": 12,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 242,
+    "deletedRecords": 0,
+    "headerBytes": 5409,
+    "recordBytes": 3229,
+    "fields": [
+      {
+        "name": "featurecla",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "valueCounts": {
+          "Admin-0 country": 242
+        }
+      },
+      {
+        "name": "scalerank",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 5,
+        "min": 1,
+        "max": 6
+      },
+      {
+        "name": "LABELRANK",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "min": 2,
+        "max": 7
+      },
+      {
+        "name": "SOVEREIGNT",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 201
+      },
+      {
+        "name": "SOV_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 201
+      },
+      {
+        "name": "ADM0_DIF",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "LEVEL",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "name": "TYPE",
+        "type": "C",
+        "length": 17,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "valueCounts": {
+          "Country": 19,
+          "Dependency": 28,
+          "Disputed": 4,
+          "Indeterminate": 4,
+          "Sovereign country": 185,
+          "Sovereignty": 2
+        }
+      },
+      {
+        "name": "TLC",
+        "type": "C",
+        "length": 1,
+        "decimals": 0,
+        "empty": 2,
+        "distinct": 1,
+        "valueCounts": {
+          "1": 240
+        }
+      },
+      {
+        "name": "ADMIN",
+        "type": "C",
+        "length": 35,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "ADM0_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "GEOU_DIF",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "min": 0,
+        "max": 0
+      },
+      {
+        "name": "GEOUNIT",
+        "type": "C",
+        "length": 35,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "GU_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "SU_DIF",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "SUBUNIT",
+        "type": "C",
+        "length": 35,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "SU_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "BRK_DIFF",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "NAME",
+        "type": "C",
+        "length": 25,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_LONG",
+        "type": "C",
+        "length": 35,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "BRK_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "BRK_NAME",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "BRK_GROUP",
+        "type": "C",
+        "length": 17,
+        "decimals": 0,
+        "empty": 239,
+        "distinct": 2,
+        "valueCounts": {
+          "Channel Islands": 2,
+          "Jammu and Kashmir": 1
+        }
+      },
+      {
+        "name": "ABBREV",
+        "type": "C",
+        "length": 13,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "POSTAL",
+        "type": "C",
+        "length": 4,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 233
+      },
+      {
+        "name": "FORMAL_EN",
+        "type": "C",
+        "length": 52,
+        "decimals": 0,
+        "empty": 12,
+        "distinct": 230
+      },
+      {
+        "name": "FORMAL_FR",
+        "type": "C",
+        "length": 35,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 5,
+        "valueCounts": {
+          "Nouvelle-Calédonie": 1,
+          "Republic of Cote D'Ivoire": 1,
+          "República Bolivariana de Venezuela": 1,
+          "République Togolaise": 1,
+          "la République tchèque": 1
+        }
+      },
+      {
+        "name": "NAME_CIAWF",
+        "type": "C",
+        "length": 45,
+        "decimals": 0,
+        "empty": 12,
+        "distinct": 230
+      },
+      {
+        "name": "NOTE_ADM0",
+        "type": "C",
+        "length": 16,
+        "decimals": 0,
+        "empty": 199,
+        "distinct": 12,
+        "valueCounts": {
+          "Assoc. with N.Z.": 2,
+          "Auz.": 4,
+          "By treaty": 1,
+          "Cn.": 2,
+          "Den.": 2,
+          "Disputed": 1,
+          "Fin.": 1,
+          "Fr.": 7,
+          "Neth.": 3,
+          "Self admin.": 1,
+          "U.K.": 14,
+          "U.S.A.": 5
+        }
+      },
+      {
+        "name": "NOTE_BRK",
+        "type": "C",
+        "length": 51,
+        "decimals": 0,
+        "empty": 226,
+        "distinct": 12,
+        "valueCounts": {
+          "Admin. by U.K.; Claimed by Argentina": 1,
+          "Admin. by U.K.; Claimed by Mauritius and Seychelles": 1,
+          "Assoc. with N.Z.": 2,
+          "China": 2,
+          "Claimed by Pakistan and India": 1,
+          "Multiple claims held in abeyance by treaty": 1,
+          "Partial self-admin.": 1,
+          "Self admin.; Claimed by China": 1,
+          "Self admin.; Claimed by Cyprus": 1,
+          "Self admin.; Claimed by Morocco": 1,
+          "Self admin.; Claimed by Somalia": 1,
+          "U.K. crown dependency": 3
+        }
+      },
+      {
+        "name": "NAME_SORT",
+        "type": "C",
+        "length": 35,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_ALT",
+        "type": "C",
+        "length": 14,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 5,
+        "valueCounts": {
+          "East Timor": 1,
+          "Holy See": 1,
+          "Islas Malvinas": 1,
+          "Swaziland": 1,
+          "Česko": 1
+        }
+      },
+      {
+        "name": "MAPCOLOR7",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 7,
+        "min": 1,
+        "max": 7
+      },
+      {
+        "name": "MAPCOLOR8",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "min": 1,
+        "max": 8
+      },
+      {
+        "name": "MAPCOLOR9",
+        "type": "N",
+        "length": 1,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 9,
+        "min": 1,
+        "max": 9
+      },
+      {
+        "name": "MAPCOLOR13",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 14,
+        "min": -99,
+        "max": 13,
+        "sentinelCounts": {
+          "-99": 2
+        }
+      },
+      {
+        "name": "POP_EST",
+        "type": "N",
+        "length": 12,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 241,
+        "min": 0,
+        "max": 1397715000
+      },
+      {
+        "name": "POP_RANK",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 18,
+        "min": 1,
+        "max": 18
+      },
+      {
+        "name": "POP_YEAR",
+        "type": "N",
+        "length": 4,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "min": 2011,
+        "max": 2020
+      },
+      {
+        "name": "GDP_MD",
+        "type": "N",
+        "length": 8,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238,
+        "min": -99,
+        "max": 21433226,
+        "sentinelCounts": {
+          "-99": 1
+        }
+      },
+      {
+        "name": "GDP_YEAR",
+        "type": "N",
+        "length": 4,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 14,
+        "min": 2003,
+        "max": 2019
+      },
+      {
+        "name": "ECONOMY",
+        "type": "C",
+        "length": 26,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 7,
+        "valueCounts": {
+          "1. Developed region: G7": 7,
+          "2. Developed region: nonG7": 49,
+          "3. Emerging region: BRIC": 4,
+          "4. Emerging region: MIKT": 4,
+          "5. Emerging region: G20": 20,
+          "6. Developing region": 104,
+          "7. Least developed region": 54
+        }
+      },
+      {
+        "name": "INCOME_GRP",
+        "type": "C",
+        "length": 23,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 5,
+        "valueCounts": {
+          "1. High income: OECD": 35,
+          "2. High income: nonOECD": 46,
+          "3. Upper middle income": 59,
+          "4. Lower middle income": 60,
+          "5. Low income": 42
+        }
+      },
+      {
+        "name": "FIPS_10",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 233,
+        "sentinelCounts": {
+          "-99": 9
+        }
+      },
+      {
+        "name": "ISO_A2",
+        "type": "C",
+        "length": 5,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 235,
+        "sentinelCounts": {
+          "-99": 8
+        }
+      },
+      {
+        "name": "ISO_A2_EH",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238,
+        "sentinelCounts": {
+          "-99": 3
+        }
+      },
+      {
+        "name": "ISO_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 235,
+        "sentinelCounts": {
+          "-99": 8
+        }
+      },
+      {
+        "name": "ISO_A3_EH",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237,
+        "sentinelCounts": {
+          "-99": 4
+        }
+      },
+      {
+        "name": "ISO_N3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 235,
+        "sentinelCounts": {
+          "-99": 7
+        }
+      },
+      {
+        "name": "ISO_N3_EH",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237,
+        "sentinelCounts": {
+          "-99": 4
+        }
+      },
+      {
+        "name": "UN_A3",
+        "type": "C",
+        "length": 4,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 233,
+        "sentinelCounts": {
+          "-99": 1
+        }
+      },
+      {
+        "name": "WB_A2",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 214,
+        "sentinelCounts": {
+          "-99": 28
+        }
+      },
+      {
+        "name": "WB_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 214,
+        "sentinelCounts": {
+          "-99": 28
+        }
+      },
+      {
+        "name": "WOE_ID",
+        "type": "N",
+        "length": 8,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 227,
+        "min": -99,
+        "max": 56042305,
+        "sentinelCounts": {
+          "-99": 2
+        }
+      },
+      {
+        "name": "WOE_ID_EH",
+        "type": "N",
+        "length": 8,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 241,
+        "min": -99,
+        "max": 56042305,
+        "sentinelCounts": {
+          "-99": 2
+        }
+      },
+      {
+        "name": "WOE_NOTE",
+        "type": "C",
+        "length": 167,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 17,
+        "valueCounts": {
+          "Almost all FLickr photos are in the north.": 1,
+          "Does not include Svalbard, Jan Mayen, or Bouvet Islands (28289410).": 1,
+          "Doesn't include new former units of Netherlands Antilles (24549811, 24549808, and 24549809)": 1,
+          "Eh ID includes Channel Islands and Isle of Man. UK constituent countries of England (24554868), Wales (12578049), Scotland (12578048), and Northern Ireland (20070563).": 1,
+          "Exact WOE match as country": 224,
+          "Expired WOE also contains Kosovo.": 1,
+          "Expired subunits of Netherlands Antilles (23424914).": 2,
+          "Grouping of Christmas Island (23424869) and Cocos or Keeling Islands (23424784)": 1,
+          "Includes Ashmore and Cartier Islands (23424749) and Coral Sea Islands (23424790).": 1,
+          "Includes Baykonur Cosmodrome as an Admin-1 states provinces": 1,
+          "Includes Somaliland (2347021, 2347020, 2347017 and portion of 2347016)": 1,
+          "Includes old states of 2347021, 2347020, 2347017 and portion of 2347016.": 1,
+          "Includes only Metropolitan France (including Corsica)": 1,
+          "Includes states of 20069899, 20069897, 20069898, 20069901, 20069909, and 20069908 but maybe more?": 1,
+          "Subunit of Serbia in WOE still; should include 29389201, 29389207, 29389218, 29389209 and 29389214.": 1,
+          "WOE Admin-1 states provinces match.": 1,
+          "WOE lists as subunit of united Cyprus": 2
+        }
+      },
+      {
+        "name": "ADM0_ISO",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237,
+        "sentinelCounts": {
+          "-99": 1
+        }
+      },
+      {
+        "name": "ADM0_DIFF",
+        "type": "C",
+        "length": 1,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 1,
+        "valueCounts": {
+          "1": 6
+        }
+      },
+      {
+        "name": "ADM0_TLC",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242,
+        "sentinelCounts": {
+          "-99": 1
+        }
+      },
+      {
+        "name": "ADM0_A3_US",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 240
+      },
+      {
+        "name": "ADM0_A3_FR",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_RU",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_ES",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_CN",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_TW",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_IN",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_NP",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_PK",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_DE",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_GB",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_BR",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_IL",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_PS",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_SA",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_EG",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_MA",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 236
+      },
+      {
+        "name": "ADM0_A3_PT",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_AR",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 236
+      },
+      {
+        "name": "ADM0_A3_JP",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_KO",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_VN",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_TR",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_ID",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 236
+      },
+      {
+        "name": "ADM0_A3_PL",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_GR",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_IT",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_NL",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_SE",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 239
+      },
+      {
+        "name": "ADM0_A3_BD",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 237
+      },
+      {
+        "name": "ADM0_A3_UA",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 238
+      },
+      {
+        "name": "ADM0_A3_UN",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "min": -99,
+        "max": -99,
+        "sentinelCounts": {
+          "-99": 242
+        }
+      },
+      {
+        "name": "ADM0_A3_WB",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 1,
+        "min": -99,
+        "max": -99,
+        "sentinelCounts": {
+          "-99": 242
+        }
+      },
+      {
+        "name": "CONTINENT",
+        "type": "C",
+        "length": 23,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "valueCounts": {
+          "Africa": 54,
+          "Antarctica": 1,
+          "Asia": 53,
+          "Europe": 50,
+          "North America": 38,
+          "Oceania": 25,
+          "Seven seas (open ocean)": 8,
+          "South America": 13
+        }
+      },
+      {
+        "name": "REGION_UN",
+        "type": "C",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "valueCounts": {
+          "Africa": 61,
+          "Americas": 52,
+          "Antarctica": 1,
+          "Asia": 53,
+          "Europe": 50,
+          "Oceania": 25
+        }
+      },
+      {
+        "name": "SUBREGION",
+        "type": "C",
+        "length": 25,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 24,
+        "valueCounts": {
+          "Antarctica": 1,
+          "Australia and New Zealand": 4,
+          "Caribbean": 25,
+          "Central America": 8,
+          "Central Asia": 5,
+          "Eastern Africa": 19,
+          "Eastern Asia": 8,
+          "Eastern Europe": 10,
+          "Melanesia": 5,
+          "Micronesia": 7,
+          "Middle Africa": 9,
+          "Northern Africa": 7,
+          "Northern America": 5,
+          "Northern Europe": 15,
+          "Polynesia": 9,
+          "Seven seas (open ocean)": 5,
+          "South America": 13,
+          "South-Eastern Asia": 11,
+          "Southern Africa": 5,
+          "Southern Asia": 10,
+          "Southern Europe": 16,
+          "Western Africa": 17,
+          "Western Asia": 19,
+          "Western Europe": 9
+        }
+      },
+      {
+        "name": "REGION_WB",
+        "type": "C",
+        "length": 26,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 8,
+        "valueCounts": {
+          "Antarctica": 2,
+          "East Asia & Pacific": 45,
+          "Europe & Central Asia": 61,
+          "Latin America & Caribbean": 46,
+          "Middle East & North Africa": 22,
+          "North America": 4,
+          "South Asia": 9,
+          "Sub-Saharan Africa": 53
+        }
+      },
+      {
+        "name": "NAME_LEN",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 22,
+        "min": 4,
+        "max": 25
+      },
+      {
+        "name": "LONG_LEN",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 27,
+        "min": 4,
+        "max": 35
+      },
+      {
+        "name": "ABBREV_LEN",
+        "type": "N",
+        "length": 2,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 10,
+        "min": 3,
+        "max": 13
+      },
+      {
+        "name": "TINY",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 6,
+        "min": -99,
+        "max": 6,
+        "sentinelCounts": {
+          "-99": 186
+        }
+      },
+      {
+        "name": "HOMEPART",
+        "type": "N",
+        "length": 3,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": -99,
+        "max": 1,
+        "sentinelCounts": {
+          "-99": 41
+        }
+      },
+      {
+        "name": "MIN_ZOOM",
+        "type": "N",
+        "length": 3,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 5,
+        "min": 0,
+        "max": 7
+      },
+      {
+        "name": "MIN_LABEL",
+        "type": "N",
+        "length": 3,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 14,
+        "min": 1.7,
+        "max": 6.5
+      },
+      {
+        "name": "MAX_LABEL",
+        "type": "N",
+        "length": 4,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 12,
+        "min": 5.2,
+        "max": 11
+      },
+      {
+        "name": "LABEL_X",
+        "type": "N",
+        "length": 11,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 242,
+        "min": -178.137436,
+        "max": 179.209587
+      },
+      {
+        "name": "LABEL_Y",
+        "type": "N",
+        "length": 10,
+        "decimals": 6,
+        "empty": 0,
+        "distinct": 242,
+        "min": -79.843222,
+        "max": 74.319387
+      },
+      {
+        "name": "NE_ID",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242,
+        "min": 1159320319,
+        "max": 1159321441
+      },
+      {
+        "name": "WIKIDATAID",
+        "type": "C",
+        "length": 8,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_AR",
+        "type": "C",
+        "length": 72,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_BN",
+        "type": "C",
+        "length": 125,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_DE",
+        "type": "C",
+        "length": 46,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_EN",
+        "type": "C",
+        "length": 44,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_ES",
+        "type": "C",
+        "length": 44,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 241
+      },
+      {
+        "name": "NAME_FA",
+        "type": "C",
+        "length": 65,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_FR",
+        "type": "C",
+        "length": 54,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 241
+      },
+      {
+        "name": "NAME_EL",
+        "type": "C",
+        "length": 75,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 241
+      },
+      {
+        "name": "NAME_HE",
+        "type": "C",
+        "length": 78,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_HI",
+        "type": "C",
+        "length": 123,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_HU",
+        "type": "C",
+        "length": 41,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_ID",
+        "type": "C",
+        "length": 46,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_IT",
+        "type": "C",
+        "length": 44,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_JA",
+        "type": "C",
+        "length": 63,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_KO",
+        "type": "C",
+        "length": 47,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_NL",
+        "type": "C",
+        "length": 46,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_PL",
+        "type": "C",
+        "length": 47,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_PT",
+        "type": "C",
+        "length": 43,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 241
+      },
+      {
+        "name": "NAME_RU",
+        "type": "C",
+        "length": 86,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_SV",
+        "type": "C",
+        "length": 42,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_TR",
+        "type": "C",
+        "length": 42,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_UK",
+        "type": "C",
+        "length": 91,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_UR",
+        "type": "C",
+        "length": 67,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_VI",
+        "type": "C",
+        "length": 56,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_ZH",
+        "type": "C",
+        "length": 33,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "NAME_ZHT",
+        "type": "C",
+        "length": 33,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 242
+      },
+      {
+        "name": "FCLASS_ISO",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-0 country": 195,
+          "Admin-0 dependency": 39,
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 7
+        }
+      },
+      {
+        "name": "TLC_DIFF",
+        "type": "C",
+        "length": 1,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 1,
+        "valueCounts": {
+          "1": 6
+        }
+      },
+      {
+        "name": "FCLASS_TLC",
+        "type": "C",
+        "length": 18,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 country": 199,
+          "Admin-0 dependency": 41,
+          "Unrecognized": 2
+        }
+      },
+      {
+        "name": "FCLASS_US",
+        "type": "C",
+        "length": 30,
+        "decimals": 0,
+        "empty": 239,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 breakaway and disputed": 1,
+          "Admin-0 country": 1,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_FR",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_RU",
+        "type": "C",
+        "length": 14,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 region": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_ES",
+        "type": "C",
+        "length": 12,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 1,
+        "valueCounts": {
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_CN",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 235,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 region": 2,
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_TW",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 3,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_IN",
+        "type": "C",
+        "length": 14,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 region": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_NP",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_PK",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 2,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_DE",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_GB",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_BR",
+        "type": "C",
+        "length": 12,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 1,
+        "valueCounts": {
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_IL",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_PS",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 5
+        }
+      },
+      {
+        "name": "FCLASS_SA",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 235,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 2,
+          "Unrecognized": 5
+        }
+      },
+      {
+        "name": "FCLASS_EG",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_MA",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 5
+        }
+      },
+      {
+        "name": "FCLASS_PT",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_AR",
+        "type": "C",
+        "length": 12,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 1,
+        "valueCounts": {
+          "Unrecognized": 6
+        }
+      },
+      {
+        "name": "FCLASS_JP",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_KO",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_VN",
+        "type": "C",
+        "length": 12,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 1,
+        "valueCounts": {
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_TR",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 2,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_ID",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 236,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 5
+        }
+      },
+      {
+        "name": "FCLASS_PL",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_GR",
+        "type": "C",
+        "length": 12,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 1,
+        "valueCounts": {
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_IT",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_NL",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 237,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_SE",
+        "type": "C",
+        "length": 15,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 2,
+        "valueCounts": {
+          "Admin-0 country": 1,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_BD",
+        "type": "C",
+        "length": 24,
+        "decimals": 0,
+        "empty": 235,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-0 country": 2,
+          "Admin-1 states provinces": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_UA",
+        "type": "C",
+        "length": 12,
+        "decimals": 0,
+        "empty": 238,
+        "distinct": 1,
+        "valueCounts": {
+          "Unrecognized": 4
+        }
+      }
+    ],
+    "identity": {
+      "field": "NE_ID",
+      "empty": 0,
+      "duplicateValues": []
+    }
+  },
+  "checks": []
+}
