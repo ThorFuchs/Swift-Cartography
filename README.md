@@ -34,7 +34,8 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 - **SC07 — done:** `CartographyStandard` and `CartographyDetail` resource products with pinned packs, consumer isolation checks, release workflow that attaches packs and receipts ([report](Reports/SC07-distribution.md)).
 - **Diagram engine:** `MapDiagrams` registers maps with Swift-DiagramKit: language `map`, SVG everywhere, PDF on Apple ([details](docs/diagram-engine.md)).
 - **SC08 — done:** public API listings with a documentation gate, [support and version policy](docs/support.md), dependency and licence receipts, release-candidate gate in CI and before every tag ([report](Reports/SC08-release-admission.md)). Releases 0.1.0 and 0.2.0 are published.
-- **Next:** the HOLD items in the [wave plan](docs/qualification.md) (geometry validation, legend, filters, hemisphere maps).
+- **SC01b — done:** topology checks (self-intersection, crossing rings, hole and polygon nesting) for both edge models; GeoJSON and map author input are rejected when defective, the packs' ten Natural Earth defects are recorded and guarded in CI ([report](Reports/SC01b-topology.md)).
+- **Next:** the remaining HOLD items in the [wave plan](docs/qualification.md) (legend, filters, hemisphere maps, boundary companion layers).
 
 Regenerate or verify the inventory with `python3 Tools/NaturalEarthInventory/inventory.py [--check]` (standard library only; fetches the pinned files from the provider's GitHub repository).
 

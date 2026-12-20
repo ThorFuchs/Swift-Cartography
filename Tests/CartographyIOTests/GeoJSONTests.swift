@@ -200,3 +200,32 @@ struct GeoJSONTests {
         #expect(try GeoJSONEncoder().encode(g) == text)
     }
 }
+
+@Suite("GeoJSON topology policy")
+struct GeoJSONTopologyTests {
+    static let bowtie = #"{"type":"Polygon","coordinates":[[[0,0],[4,0],[0,2],[2,4],[0,0]]]}"#
+    static let twice = #"{"type":"MultiPolygon","coordinates":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]],[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]}"#
+
+    @Test func selfIntersectingPolygonIsRejectedAtItsRing() {
+        do {
+            _ = try decode(Self.bowtie)
+            Issue.record("bowtie accepted")
+        } catch {
+            #expect(error.path == "/coordinates/0")
+            guard case .geometry(.invalidTopology(let issue)) = error.reason else { Issue.record("\(error)"); return }
+            #expect(issue.kind == .selfIntersection(polygon: 0, ring: 0))
+        }
+    }
+
+    @Test func duplicatedPolygonIsReportedWhenAsked() throws {
+        let doc = try decode(Self.twice) { $0.topology = .report }
+        #expect(doc.diagnostics.map(\.path) == ["/coordinates/1"])
+        guard case .invalidTopology(let issue) = doc.diagnostics[0].kind else { Issue.record("wrong kind"); return }
+        #expect(issue.kind == .polygonsOverlap(polygon: 0, otherPolygon: 1))
+    }
+
+    @Test func uncheckedSkipsTheAudit() throws {
+        let doc = try decode(Self.bowtie) { $0.topology = .unchecked }
+        #expect(doc.diagnostics.isEmpty)
+    }
+}

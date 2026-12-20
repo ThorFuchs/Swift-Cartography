@@ -1,0 +1,51 @@
+{
+  "layers" : {
+    "admin0-countries" : {
+      "arealFeatures" : 242,
+      "defectiveFeatures" : {
+
+      },
+      "issues" : {
+
+      }
+    },
+    "lakes" : {
+      "arealFeatures" : 406,
+      "defectiveFeatures" : {
+        "natural-earth/lakes:1159107319" : [
+          "polygons 0 and 1 overlap near (-133.24482421875, 60.44853515625)"
+        ],
+        "natural-earth/lakes:1159123091" : [
+          "polygons 0 and 1 overlap near (83.02675781250002, 48.211865234375)"
+        ],
+        "natural-earth/lakes:1159123963" : [
+          "polygons 0 and 1 overlap near (-114.816162109375, 36.121484374999994)"
+        ],
+        "natural-earth/lakes:1159124029" : [
+          "polygons 0 and 1 overlap near (-108.196337890625, 47.601611328124996)"
+        ],
+        "natural-earth/lakes:1159124087" : [
+          "polygons 0 and 1 overlap near (-118.1556640625, 49.601367187499996)"
+        ],
+        "natural-earth/lakes:1159125149" : [
+          "polygons 0 and 1 overlap near (-1.7149902343749943, 8.630419921874989)"
+        ]
+      },
+      "issues" : {
+        "polygonsOverlap" : 6
+      }
+    },
+    "land" : {
+      "arealFeatures" : 1420,
+      "defectiveFeatures" : {
+
+      },
+      "issues" : {
+
+      }
+    }
+  },
+  "pack" : "natural-earth-v5.1.2-standard-50m",
+  "rules" : "TopologyIssue (CartographyCore): simple rings, rings meet only at points, holes inside shells, polygons disjoint",
+  "schema" : "swift-cartography/topology-findings@1"
+}

@@ -50,6 +50,8 @@ public struct GeoJSONDiagnostic: Sendable, Equatable, CustomStringConvertible {
         /// A coordinate-linear edge spans more than 180° of longitude: it runs
         /// the long way round, which usually means an uncut antimeridian crossing.
         case edgeSpansOver180Longitude
+        /// An areal geometry has a topology defect, accepted under ``GeoJSONDecoder/TopologyPolicy/report``.
+        case invalidTopology(TopologyIssue)
     }
 
     public let kind: Kind
@@ -113,11 +115,24 @@ public struct GeoJSONDecoder: Sendable {
         case interiorRight
     }
 
+    /// What to do with self-intersecting rings, crossing rings and misplaced
+    /// holes or polygons (``TopologyIssue``).
+    public enum TopologyPolicy: Sendable, Equatable {
+        /// Reject the document at the first defect (default; RFC 7946 geometry is simple).
+        case reject
+        /// Accept, and list every defect as a diagnostic.
+        case report
+        /// Do not check (trusted input; saves the sweep over every edge).
+        case unchecked
+    }
+
     /// Edge model given to every decoded path and ring (GeoJSON is coordinate-linear).
     public var edges: EdgeInterpolation = .coordinateLinear
     public var altitude: AltitudePolicy = .drop
     public var winding: WindingPolicy = .orientByRole
     public var limits: GeometryLimits = .standard
+    /// Topology policy; ``TopologyPolicy/reject`` by default.
+    public var topology: TopologyPolicy = .reject
 
     /// A decoder with the default policies.
     public init() {}
@@ -251,7 +266,7 @@ public struct GeoJSONDecoder: Sendable {
             case "Polygon":
                 let rings = try array(coordinates, p)
                 if rings.isEmpty { return .place(.empty) }
-                return .place(Place(try polygon(rings, p)))
+                return .place(try checked(Place(try polygon(rings, p)), p, multi: false))
             case "MultiPolygon":
                 let items = try array(coordinates, p)
                 if items.isEmpty { return .place(.empty) }
@@ -261,14 +276,35 @@ public struct GeoJSONDecoder: Sendable {
                     guard !rings.isEmpty else { throw fail(.geometry(.tooFewVertices(required: 4, found: 0)), p + "/\(i)") }
                     polygons.append(try polygon(rings, p + "/\(i)"))
                 }
+                let place: Place
                 do {
-                    return .place(try Place(polygons: polygons, limits: limits))
+                    place = try Place(polygons: polygons, limits: limits)
                 } catch {
                     throw fail(.geometry(error), p)
                 }
+                return .place(try checked(place, p, multi: true))
             default:
                 throw fail(.unknownType(type), path + "/type")
             }
+        }
+
+        /// Applies the topology policy; issue paths point at the ring or polygon concerned.
+        mutating func checked(_ place: Place, _ path: String, multi: Bool) throws(GeoJSONError) -> Place {
+            guard decoder.topology != .unchecked else { return place }
+            let issues = place.topologyIssues(limit: decoder.topology == .reject ? 1 : 0)
+            for issue in issues {
+                let at: String
+                switch issue.kind {
+                case .selfIntersection(let polygon, let ring), .holeOutsideShell(let polygon, let ring),
+                     .ringsCross(let polygon, _, let ring), .holesNested(let polygon, let ring, _):
+                    at = path + (multi ? "/\(polygon)" : "") + "/\(ring)"
+                case .polygonsOverlap(_, let polygon):
+                    at = path + "/\(polygon)"
+                }
+                if decoder.topology == .reject { throw fail(.geometry(.invalidTopology(issue)), at) }
+                diagnostics.append(GeoJSONDiagnostic(kind: .invalidTopology(issue), path: at))
+            }
+            return place
         }
 
         func array(_ value: JSONValue, _ path: String) throws(GeoJSONError) -> [JSONValue] {

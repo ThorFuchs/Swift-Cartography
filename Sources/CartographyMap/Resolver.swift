@@ -39,6 +39,14 @@ public struct MapResolver: Sendable {
         self.init(catalog: pack, catalogID: pack.manifest.id, inputs: inputs)
     }
 
+    /// Author geometry must be simple: a self-intersecting or misnested area
+    /// would fill unpredictably, so it is rejected rather than drawn. Catalog
+    /// geometry is admitted data and is audited by `cartography-pack verify`.
+    static func checkedTopology(_ geometry: GeoGeometry, _ what: String) throws(MapError) -> GeoGeometry {
+        if let issue = geometry.topologyIssues(limit: 1).first { throw .invalid("\(what): \(issue)") }
+        return geometry
+    }
+
     /// Store roles behind the declaration's catalog roles (Natural Earth packs).
     static let storeRoles: [CatalogRole: String] = [
         .countries: "admin0-countries", .populatedPlaces: "populated-places", .land: "land",
@@ -58,7 +66,7 @@ public struct MapResolver: Sendable {
         case .world: nil
         case .features: .collection(subjectFeatures.map(\.geometry.geoGeometry))
         case .bounds(let b): try Self.boundsPlace(b)
-        case .geometry(let g): g
+        case .geometry(let g): try Self.checkedTopology(g, "subject geometry")
         }
 
         // 2. Projection: choose, rotate, fit.
@@ -500,6 +508,7 @@ public struct MapResolver: Sendable {
                 throw .invalid("layer \(layer.id): input \(id) is not bound")
             }
             let base = (theme.input[layer.portrayal] ?? theme.subject).overridden(by: layer.style)
+            for feature in features { _ = try Self.checkedTopology(feature.geometry, "input \(id) feature \(feature.id)") }
             return (features.map { (FeatureID("input/\(id):\($0.id)"), $0.geometry, nil) }, "input:\(id)", base)
         case .catalog(let role):
             let base = theme.roles[role]!.overridden(by: layer.style)

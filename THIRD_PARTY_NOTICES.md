@@ -6,7 +6,9 @@
 algorithms of [d3-geo](https://github.com/d3/d3-geo) 3.1.2: rotation,
 antimeridian cutting, small-circle and rectangle clipping, polygon rejoining
 and containment, adaptive resampling, fitting, and the equirectangular, Equal
-Earth and orthographic formulas. No JavaScript is shipped or executed at run
+Earth and orthographic formulas. `Sources/CartographyCore/Topology.swift` uses d3-geo's spherical
+point-in-polygon test (polygonContains) for great-circle hole containment.
+No JavaScript is shipped or executed at run
 time; `Tools/D3Reference` uses the npm package only to generate test
 fixtures.
 

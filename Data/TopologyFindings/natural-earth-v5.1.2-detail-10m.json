@@ -1,0 +1,45 @@
+{
+  "layers" : {
+    "admin0-countries" : {
+      "arealFeatures" : 258,
+      "defectiveFeatures" : {
+        "natural-earth/admin0:1159320575" : [
+          "polygon 0 ring 0 intersects itself near (35.62108710600006, 23.139292914000066)"
+        ]
+      },
+      "issues" : {
+        "selfIntersection" : 1
+      }
+    },
+    "lakes" : {
+      "arealFeatures" : 1355,
+      "defectiveFeatures" : {
+        "natural-earth/lakes:1159112221" : [
+          "polygon 0 ring 0 intersects itself near (-101.77565703357999, 58.60801148998746)"
+        ],
+        "natural-earth/lakes:1159113095" : [
+          "polygons 0 and 1 overlap near (30.796820538582722, 61.70413337915841)"
+        ],
+        "natural-earth/lakes:1159125163" : [
+          "polygon 0 ring 0 intersects itself near (101.81010566020808, 55.63316762119479)"
+        ]
+      },
+      "issues" : {
+        "polygonsOverlap" : 1,
+        "selfIntersection" : 2
+      }
+    },
+    "land" : {
+      "arealFeatures" : 11,
+      "defectiveFeatures" : {
+
+      },
+      "issues" : {
+
+      }
+    }
+  },
+  "pack" : "natural-earth-v5.1.2-detail-10m",
+  "rules" : "TopologyIssue (CartographyCore): simple rings, rings meet only at points, holes inside shells, polygons disjoint",
+  "schema" : "swift-cartography/topology-findings@1"
+}

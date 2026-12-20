@@ -9,6 +9,7 @@
 // name-index entry and every identity, and compares counts, vertices, bytes and the
 // file SHA-256 with the receipt written by Tools/NaturalEarthPack/build_pack.py.
 // It prints one JSON object with the measurements and exits non-zero on any mismatch.
+import CartographyCore
 import CartographyIO
 import CartographyNaturalEarth
 import Foundation
@@ -57,7 +58,17 @@ func holeInside(_ hole: [(Double, Double)], _ shell: [(Double, Double)]) -> Bool
     return false
 }
 
-func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
+func topologyKindName(_ kind: TopologyIssue.Kind) -> String {
+    switch kind {
+    case .selfIntersection: "selfIntersection"
+    case .ringsCross: "ringsCross"
+    case .holeOutsideShell: "holeOutsideShell"
+    case .holesNested: "holesNested"
+    case .polygonsOverlap: "polygonsOverlap"
+    }
+}
+
+func verify(packPath: String, receiptPath: String?, topologyPath: String?, writeTopology: String?) throws -> [String: Any] {
     var problems: [String] = []
     let rssBefore = peakResidentBytes()
     var bytes: [UInt8] = []
@@ -72,6 +83,8 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
 
     var featureTotal = 0, vertexTotal = 0, holesChecked = 0
     var perLayer: [[String: Any]] = []
+    var topology: [String: Any] = [:]
+    var topologyTime = 0.0
     var decodeTime = 0.0
     var ids: [FeatureID] = []
     for info in pack.manifest.layers {
@@ -93,6 +106,21 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
                     }
                 }
             }
+        }
+        // Topology audit (simple rings, nesting): reported, not repaired.
+        var byKind: [String: Int] = [:], defective: [String: [String]] = [:], areal = 0
+        topologyTime += seconds {
+            for f in features {
+                guard case .place(let place) = f.geometry else { continue }
+                areal += 1
+                let issues = place.topologyIssues()
+                if issues.isEmpty { continue }
+                defective[f.id.rawValue] = issues.map(\.description)
+                for issue in issues { byKind[topologyKindName(issue.kind), default: 0] += 1 }
+            }
+        }
+        if areal > 0 {
+            topology[info.role] = ["arealFeatures": areal, "defectiveFeatures": defective, "issues": byKind]
         }
         featureTotal += features.count
         vertexTotal += vertices
@@ -118,6 +146,16 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
             break
         }
     }
+    // Known source defects are recorded per pack; a new or vanished one fails verification.
+    let findings: [String: Any] = ["schema": "swift-cartography/topology-findings@1", "pack": pack.manifest.id,
+                                   "rules": "TopologyIssue (CartographyCore): simple rings, rings meet only at points, holes inside shells, polygons disjoint",
+                                   "layers": topology]
+    let findingsData = try JSONSerialization.data(withJSONObject: findings, options: [.sortedKeys, .prettyPrinted, .withoutEscapingSlashes]) + Data("\n".utf8)
+    if let writeTopology { try findingsData.write(to: URL(fileURLWithPath: writeTopology)) }
+    if let topologyPath {
+        let expected = try Data(contentsOf: URL(fileURLWithPath: topologyPath))
+        if expected != findingsData { problems.append("topology findings differ from \(topologyPath); rerun with --write-topology and review the diff") }
+    }
     let digest = pack.sha256
     if let receiptPath {
         let receipt = try JSONValue(parsing: [UInt8](try Data(contentsOf: URL(fileURLWithPath: receiptPath))))
@@ -135,9 +173,9 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
     }
     let result: [String: Any] = [
         "pack": pack.manifest.id, "bytes": bytes.count, "sha256": digest,
-        "features": featureTotal, "vertices": vertexTotal, "holesChecked": holesChecked, "nameEntries": names.count, "layers": perLayer,
+        "features": featureTotal, "vertices": vertexTotal, "holesChecked": holesChecked, "topology": topology, "nameEntries": names.count, "layers": perLayer,
         "seconds": ["read": readTime, "openVerified": openTime, "openUnverified": openUncheckedTime,
-                    "decodeAll": decodeTime, "identityLookups": lookupTime, "nameIndex": nameTime],
+                    "decodeAll": decodeTime, "topology": topologyTime, "identityLookups": lookupTime, "nameIndex": nameTime],
         "peakResidentBytes": peakResidentBytes(), "peakResidentBytesBeforeRead": rssBefore,
         "problems": problems,
     ]
@@ -147,13 +185,16 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
 
 let arguments = Array(CommandLine.arguments.dropFirst())
 guard arguments.first == "verify", arguments.count >= 2 else {
-    FileHandle.standardError.write(Data("usage: cartography-pack verify <pack.scpack> [--receipt <receipt.json>]\n".utf8))
+    FileHandle.standardError.write(Data("usage: cartography-pack verify <pack.scpack> [--receipt <receipt.json>] [--topology <findings.json>] [--write-topology <findings.json>]\n".utf8))
     exit(64)
 }
-var receipt: String?
-if let i = arguments.firstIndex(of: "--receipt"), i + 1 < arguments.count { receipt = arguments[i + 1] }
+func option(_ name: String) -> String? {
+    guard let i = arguments.firstIndex(of: name), i + 1 < arguments.count else { return nil }
+    return arguments[i + 1]
+}
 do {
-    let result = try verify(packPath: arguments[1], receiptPath: receipt)
+    let result = try verify(packPath: arguments[1], receiptPath: option("--receipt"),
+                            topologyPath: option("--topology"), writeTopology: option("--write-topology"))
     let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys, .prettyPrinted])
     print(String(data: data, encoding: .utf8)!)
 } catch {
