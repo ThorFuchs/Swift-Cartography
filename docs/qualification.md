@@ -1,6 +1,6 @@
 # SC-R3 — Implementation waves and qualification plan
 
-Progress 2026-12-19: SC01 implemented ([report](../Reports/SC01-domain.md)); SC03 inventory and source lock generated ([report](../Reports/SC03-natural-earth-inventory.md)), admission (field maps, dispositions) open.
+Progress 2026-12-20: SC01 implemented ([report](../Reports/SC01-domain.md)); SC02 implemented for Equirectangular, Equal Earth and Orthographic ([report](../Reports/SC02-projection.md)); SC03 inventory, source lock and field-map admission done ([inventory](../Reports/SC03-natural-earth-inventory.md), [admission](../Reports/SC03-admission.md)). Next: SC04.
 
 Date: 2026-12-16. Status: engineering plan revised to implement the user-selected two-product distribution model and the pure-cartography [SC-R2 specimen policy](specimens.md) plus [SC-R3 declarative input contract](declarations.md). No executable package, source artifacts, builds, tests or performance measurements are claimed yet.
 

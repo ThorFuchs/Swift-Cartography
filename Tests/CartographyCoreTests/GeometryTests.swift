@@ -73,6 +73,13 @@ struct GeometryTests {
         #expect(ring.vertices.first == ring.vertices.last)
     }
 
+    @Test func greatCircleRingClosesOnTheSamePointOfTheSphere() throws {
+        // A cap traversed from +180 back to -180: closed on the sphere, not in the plane.
+        let vs = [c(180, 70), c(90, 70), c(0, 70), c(-90, 70), c(-180, 70)]
+        _ = try GeoRing(vs, edges: .greatCircle)
+        #expect(throws: GeoError.ringNotClosed) { try GeoRing(vs, edges: .coordinateLinear) }
+    }
+
     @Test func ringNeedsFourPositions() {
         #expect(throws: GeoError.tooFewVertices(required: 4, found: 3)) {
             try GeoRing([c(0, 0), c(1, 0), c(0, 0)], edges: .coordinateLinear)

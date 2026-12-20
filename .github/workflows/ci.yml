@@ -33,6 +33,23 @@ jobs:
           python3 Tools/NaturalEarthInventory/extract_fixtures.py --cache "$RUNNER_TEMP/natural-earth" > /dev/null
           git diff --exit-code Tests/CartographyIOTests/Fixtures
 
+  d3-reference:
+    name: SC02 D3-Geo differential reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reference regenerates byte for byte from the pinned d3-geo
+        working-directory: Tools/D3Reference
+        run: |
+          npm ci --no-audit --no-fund
+          node generate.mjs --check
+
   linux:
     name: Linux / Swift 6.4
     runs-on: ubuntu-latest

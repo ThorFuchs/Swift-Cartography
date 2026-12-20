@@ -2,7 +2,7 @@
 
 Native, offline-first static cartography for authored documents, analytical graphics and presentations.
 
-**Status (2026-12-19): SC01 domain and SC03 source inventory implemented.** The Swift package has the geographic domain (`CartographyCore`) and a strict GeoJSON adapter (`CartographyIO`); the nine-layer Natural Earth roster is pinned and audited at 50m and 10m. No projection, data pack or rendering yet. Evidence: [SC01 report](Reports/SC01-domain.md), [SC03 inventory](Reports/SC03-natural-earth-inventory.md).
+**Status (2026-12-20): SC01 domain, SC02 projection kernel and SC03 source admission implemented.** The Swift package has the geographic domain (`CartographyCore`), a strict GeoJSON adapter (`CartographyIO`) and a native projection kernel (`CartographyProjection`); the nine-layer Natural Earth roster is pinned, audited and mapped field by field at 50m and 10m. No data pack or map rendering yet. Evidence: [SC01](Reports/SC01-domain.md), [SC02](Reports/SC02-projection.md), [SC03 inventory](Reports/SC03-natural-earth-inventory.md), [SC03 admission](Reports/SC03-admission.md).
 
 ## Architecture baseline
 
@@ -24,12 +24,13 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 ## Engineering waves
 
 - **SC01 — done:** typed coordinates, finite geometry with explicit edge models, seam/pole-aware bounds, diagnostics, GeoJSON adapter ([report](Reports/SC01-domain.md)).
-- **SC03 — inventory done, admission open:** [source lock](Data/SourceLocks/natural-earth.json) (Natural Earth v5.1.2, 18 layers, SHA-256), [per-layer schemas and geometry audit](Data/SourceInventory/), [50m/10m identity audit](Data/SourceInventory/crosswalk.json). Field maps and dispositions of the findings come next.
-- **Next:** SC02 projection kernel, then SC04 offline packs. See the [wave plan](docs/qualification.md).
+- **SC02 — done:** rotation, antimeridian and horizon clipping, adaptive resampling, viewport clipping, fitting; Equirectangular, Equal Earth, Orthographic. Matches pinned d3-geo 3.1.2 within 10⁻⁹ output units on 40 cases ([report](Reports/SC02-projection.md)).
+- **SC03 — done:** [source lock](Data/SourceLocks/natural-earth.json) (Natural Earth v5.1.2, 18 layers, SHA-256), [per-layer audit](Data/SourceInventory/), [50m/10m identity audit](Data/SourceInventory/crosswalk.json), [field maps](Data/FieldMaps/) with a disposition for every source field and finding ([admission](Reports/SC03-admission.md)).
+- **Next:** SC04 offline packs (Standard 50m, Detail 10m), then SC05 map composition. See the [wave plan](docs/qualification.md).
 
 Regenerate or verify the inventory with `python3 Tools/NaturalEarthInventory/inventory.py [--check]` (standard library only; fetches the pinned files from the provider's GitHub repository).
 
-Data source: [Natural Earth](https://www.naturalearthdata.com/), public-domain source data. Source and pack receipts will carry attribution and license. No third-party data or code is redistributed by this initial design.
+Data source: [Natural Earth](https://www.naturalearthdata.com/), public-domain source data. Source and pack receipts will carry attribution and license. Third-party notices (d3-geo algorithms, Natural Earth fixtures) are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Swift package
 
@@ -44,4 +45,5 @@ Swift-Fonts → Swift-Typography ─┐
 | Product | Modules | Depends on |
 | --- | --- | --- |
 | `CartographyCore` | `CartographyCore`, `CartographyIO` | nothing |
-| `Cartography` | umbrella, re-exports both | Swift-DiagramKit |
+| `CartographyProjection` | `CartographyProjection` | `CartographyCore` |
+| `Cartography` | umbrella, re-exports all three | Swift-DiagramKit |
