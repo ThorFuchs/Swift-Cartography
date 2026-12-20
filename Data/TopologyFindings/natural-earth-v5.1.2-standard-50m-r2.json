@@ -45,7 +45,7 @@
       }
     }
   },
-  "pack" : "natural-earth-v5.1.2-standard-50m",
+  "pack" : "natural-earth-v5.1.2-standard-50m-r2",
   "rules" : "TopologyIssue (CartographyCore): simple rings, rings meet only at points, holes inside shells, polygons disjoint",
   "schema" : "swift-cartography/topology-findings@1"
 }

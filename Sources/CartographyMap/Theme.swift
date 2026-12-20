@@ -7,6 +7,8 @@ public struct ResolvedStyle: Sendable, Equatable {
     public var strokeWidth: Double
     public var opacity: Double
     public var markerSize: Double
+    /// Stroke dash pattern in frame units (dash, gap, ...); empty draws a solid line.
+    public var dash: [Double] = []
 }
 
 /// A theme definition: semantic role styles, decoration paints and an optional
@@ -36,8 +38,9 @@ struct ThemeDefinition: Sendable {
 
     private static func rgb(_ hex: UInt32) -> Paint { .rgb(UInt8(hex >> 16), UInt8((hex >> 8) & 0xFF), UInt8(hex & 0xFF)) }
 
-    private static func style(fill: Paint = .none, stroke: Paint = .none, width: Double = 0, opacity: Double = 1, marker: Double = 0) -> ResolvedStyle {
-        ResolvedStyle(fill: fill, stroke: stroke, strokeWidth: width, opacity: opacity, markerSize: marker)
+    private static func style(fill: Paint = .none, stroke: Paint = .none, width: Double = 0, opacity: Double = 1, marker: Double = 0,
+                              dash: [Double] = []) -> ResolvedStyle {
+        ResolvedStyle(fill: fill, stroke: stroke, strokeWidth: width, opacity: opacity, markerSize: marker, dash: dash)
     }
 
     static let reference: ThemeDefinition = {
@@ -53,6 +56,8 @@ struct ThemeDefinition: Sendable {
                 .elevationPoints: style(fill: rgb(0x7A5230), stroke: rgb(0xFFFFFF), width: 0.5, marker: 2.2),
                 .airports: style(fill: rgb(0x4B4F8C), stroke: rgb(0xFFFFFF), width: 0.5, marker: 2.2),
                 .ports: style(fill: rgb(0x1F6F78), stroke: rgb(0xFFFFFF), width: 0.5, marker: 2.2),
+                .boundaries: style(stroke: rgb(0x6B6459), width: 0.7),
+                .disputedBoundaries: style(stroke: rgb(0x6B6459), width: 0.7, dash: [2.5, 2]),
             ],
             subject: style(fill: land, stroke: border, width: 0.8),
             input: [.area: style(fill: rgb(0xE8D9B0), stroke: rgb(0x7D6A3A), width: 0.8),

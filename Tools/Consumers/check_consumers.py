@@ -26,8 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = {
-    "CartographyStandard": "natural-earth-v5.1.2-standard-50m",
-    "CartographyDetail": "natural-earth-v5.1.2-detail-10m",
+    "CartographyStandard": "natural-earth-v5.1.2-standard-50m-r2",
+    "CartographyDetail": "natural-earth-v5.1.2-detail-10m-r2",
 }
 EXPECTED = {"StandardOnly": ["CartographyStandard"], "DetailOnly": ["CartographyDetail"], "CodeOnly": []}
 

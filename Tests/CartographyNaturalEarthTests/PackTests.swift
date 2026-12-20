@@ -7,13 +7,13 @@ import Testing
 
 /// The committed fixture pack: Tools/NaturalEarthPack/build_pack.py --profile fixture.
 let fixtureBytes: [UInt8] = {
-    let url = Bundle.module.url(forResource: "Fixtures/natural-earth-v5.1.2-fixture-50m", withExtension: "scpack")!
+    let url = Bundle.module.url(forResource: "Fixtures/natural-earth-v5.1.2-fixture-50m-r2", withExtension: "scpack")!
     return [UInt8](try! Data(contentsOf: url))
 }()
 
 let fixtureReceipt: JSONValue = {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().appendingPathComponent("Data/PackManifests/natural-earth-v5.1.2-fixture-50m.json")
+        .deletingLastPathComponent().appendingPathComponent("Data/PackManifests/natural-earth-v5.1.2-fixture-50m-r2.json")
     return try! JSONValue(parsing: [UInt8](try! Data(contentsOf: url)))
 }()
 
@@ -23,13 +23,14 @@ struct PackFormatTests {
         let pack = try NaturalEarthPack(bytes: fixtureBytes)
         #expect(pack.sha256 == fixtureReceipt["sha256"]?.stringValue)
         #expect(pack.byteCount == fixtureReceipt["bytes"]?.integerValue)
-        #expect(pack.manifest.id == "natural-earth-v5.1.2-fixture-50m")
+        #expect(pack.manifest.id == "natural-earth-v5.1.2-fixture-50m-r2")
         #expect(pack.manifest.detail == "50m")
         #expect(pack.manifest.release == "v5.1.2")
         #expect(pack.manifest.sourceCommit == "f1890d9f152c896d250a77557a5751a93d494776")
         #expect(pack.manifest.attribution.hasPrefix("Made with Natural Earth"))
         #expect(pack.layerRoles == ["admin0-countries", "populated-places", "land", "coastline",
-                                    "rivers-lake-centerlines", "lakes", "elevation-points", "airports", "ports"])
+                                    "rivers-lake-centerlines", "lakes", "elevation-points", "airports", "ports",
+                                    "admin0-boundary-lines", "admin0-disputed-boundary-lines"])
         for layer in fixtureReceipt["layers"]?.arrayValue ?? [] {
             let role = try #require(layer["role"]?.stringValue)
             let features = try pack.features(in: role)

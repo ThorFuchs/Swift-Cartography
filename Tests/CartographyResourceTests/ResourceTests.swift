@@ -17,7 +17,7 @@ struct ResourceTests {
     @Test func standardMatchesItsPinAndReceipt() throws {
         let pack = try CartographyStandard.pack()
         let receipt = try Self.receipt(CartographyStandard.packID)
-        #expect(pack.manifest.id == "natural-earth-v5.1.2-standard-50m")
+        #expect(pack.manifest.id == "natural-earth-v5.1.2-standard-50m-r2")
         #expect(pack.manifest.profile == "standard" && pack.manifest.detail == "50m")
         #expect(receipt["sha256"] as? String == CartographyStandard.packSHA256)
         #expect(receipt["bytes"] as? Int == CartographyStandard.packByteCount)
@@ -29,7 +29,7 @@ struct ResourceTests {
     @Test func detailMatchesItsPinAndReceipt() throws {
         let pack = try CartographyDetail.pack()
         let receipt = try Self.receipt(CartographyDetail.packID)
-        #expect(pack.manifest.id == "natural-earth-v5.1.2-detail-10m")
+        #expect(pack.manifest.id == "natural-earth-v5.1.2-detail-10m-r2")
         #expect(pack.manifest.profile == "detail" && pack.manifest.detail == "10m")
         #expect(receipt["sha256"] as? String == CartographyDetail.packSHA256)
         #expect(receipt["bytes"] as? Int == CartographyDetail.packByteCount)
@@ -38,7 +38,7 @@ struct ResourceTests {
     @Test func bothProfilesShareRolesAndSchema() throws {
         let s = try CartographyStandard.pack(), d = try CartographyDetail.pack()
         #expect(s.manifest.layers.map(\.role) == d.manifest.layers.map(\.role))
-        #expect(s.layerRoles.count == 9)
+        #expect(s.layerRoles.count == 11)
         // Same roles, namespaces and geometry; the property sets differ only where the
         // Natural Earth scales themselves differ (one alias field each way).
         var onlyStandard: [String] = [], onlyDetail: [String] = []
@@ -48,8 +48,12 @@ struct ResourceTests {
             onlyStandard += ka.subtracting(kb).map { "\(a.role) \($0)" }
             onlyDetail += kb.subtracting(ka).map { "\(a.role) \($0)" }
         }
-        #expect(onlyStandard == ["lakes names.variants.alias"])
-        #expect(onlyDetail == ["populated-places names.variants.LABEL"])
+        // Boundary lines carry far fewer attributes at 1:50m (no left/right relations).
+        let boundary = { (k: String) in k.hasPrefix("admin0-boundary-lines ") || k.hasPrefix("admin0-disputed-boundary-lines ") }
+        #expect(onlyStandard.filter { !boundary($0) } == ["lakes names.variants.alias"])
+        #expect(onlyStandard.filter(boundary) == ["admin0-disputed-boundary-lines relations.names.BRK_NAME"])
+        #expect(onlyDetail.filter { !boundary($0) } == ["populated-places names.variants.LABEL"])
+        #expect(onlyDetail.contains("admin0-boundary-lines relations.ADM0_A3_L"))
     }
 
     @Test func aTamperedPackIsRejected() throws {

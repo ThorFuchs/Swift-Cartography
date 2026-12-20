@@ -50,7 +50,7 @@ public struct SVGRenderer: Sendable {
                 out += "<path\(feature)\(focus) d=\"\(area.svgPathData(digits: digits))\" fill=\"\(item.style.fill)\" stroke=\"none\"\(opacity)/>\n"
             }
             if !outline.isEmpty, item.style.stroke != .none, item.style.strokeWidth > 0 {
-                out += "<path\(feature)\(focus) d=\"\(outline.svgPathData(digits: digits))\" fill=\"none\" stroke=\"\(item.style.stroke)\" stroke-width=\"\(number(item.style.strokeWidth))\" stroke-linejoin=\"round\" stroke-linecap=\"round\"\(opacity)/>\n"
+                out += "<path\(feature)\(focus) d=\"\(outline.svgPathData(digits: digits))\" fill=\"none\" stroke=\"\(item.style.stroke)\" stroke-width=\"\(number(item.style.strokeWidth))\" stroke-linejoin=\"round\" stroke-linecap=\"round\"\(dash(item.style))\(opacity)/>\n"
             }
             for p in item.points {
                 let stroke = item.style.stroke == .none || item.style.strokeWidth <= 0 ? "" :
@@ -72,6 +72,10 @@ public struct SVGRenderer: Sendable {
             out += "</g>\n"
         }
         return out + "</svg>\n"
+    }
+
+    func dash(_ style: ResolvedStyle) -> String {
+        style.dash.isEmpty ? "" : " stroke-dasharray=\"\(style.dash.map(number).joined(separator: " "))\""
     }
 
     /// Fixed decimals with trailing zeros removed, the same rule as path data.

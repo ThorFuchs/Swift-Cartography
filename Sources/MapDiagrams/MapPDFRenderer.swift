@@ -40,7 +40,9 @@ enum MapPDFRenderer {
                 for polygon in item.outline.polygons { for ring in polygon { addRing(ring, to: context) } }
                 context.setStrokeColor(stroke)
                 context.setLineWidth(item.style.strokeWidth)
+                context.setLineDash(phase: 0, lengths: item.style.dash.map { CGFloat($0) })
                 context.strokePath()
+                context.setLineDash(phase: 0, lengths: [])
             }
             for p in item.points {
                 let r = item.style.markerSize

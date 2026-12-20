@@ -130,6 +130,7 @@ extension MapWire {
         case .rank(let r): obj([("op", .string("rank")), ("rankKind", .string("normalizedImportance")), ("maxRank", num(Double(r)))])
         case .adminWithin(let ref): obj([("op", .string("adminWithin")), ("ref", featureRefValue(ref)), ("relation", .string("direct"))])
         case .intersectsBounds(let b): obj([("op", .string("intersectsBounds")), ("bounds", boundsValue(b))])
+        case .region(let scheme, let v): obj([("op", .string("region")), ("scheme", .string(scheme.rawValue)), ("values", .array(v.map { .string($0) }))])
         case .and(let t): obj([("op", .string("and")), ("terms", .array(t.map(filterValue)))])
         case .or(let t): obj([("op", .string("or")), ("terms", .array(t.map(filterValue)))])
         case .not(let t): obj([("op", .string("not")), ("term", filterValue(t))])

@@ -10,7 +10,7 @@ import Testing
 let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
 let fixturePack: NaturalEarthPack = {
-    let url = repository.appendingPathComponent("Tests/CartographyNaturalEarthTests/Fixtures/natural-earth-v5.1.2-fixture-50m.scpack")
+    let url = repository.appendingPathComponent("Tests/CartographyNaturalEarthTests/Fixtures/natural-earth-v5.1.2-fixture-50m-r2.scpack")
     return try! NaturalEarthPack(bytes: [UInt8](try! Data(contentsOf: url)))
 }()
 
@@ -239,7 +239,7 @@ struct SVGTests {
         #expect(a.hasPrefix("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"520pt\" height=\"520pt\" viewBox=\"0 0 520 520\">"))
         #expect(!a.contains("nan") && !a.contains("inf"))
         #expect(a.contains("data-focus=\"true\""))
-        #expect(a.contains("<desc>natural-earth-v5.1.2-fixture-50m. Made with Natural Earth.</desc>"))
+        #expect(a.contains("<desc>natural-earth-v5.1.2-fixture-50m-r2. Made with Natural Earth.</desc>"))
         // Balanced groups, and every path has data.
         #expect(a.components(separatedBy: "<g ").count == a.components(separatedBy: "</g>").count)
         #expect(!a.contains("d=\"\""))

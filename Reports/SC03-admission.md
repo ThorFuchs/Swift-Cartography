@@ -6,7 +6,7 @@ Every source field of the nine-layer roster, at 50m and 10m, has exactly one dis
 
 | Layer | Source fields | Runtime | Evidence | Drop | Findings decided | Open |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| admin0-countries | 168 | 133 | 25 | 10 | 0 | 0 |
+| admin0-countries | 168 | 137 | 21 | 10 | 0 | 0 |
 | populated-places | 137 | 90 | 7 | 40 | 3 | 0 |
 | land | 3 | 3 | 0 | 0 | 0 | 0 |
 | coastline | 3 | 3 | 0 | 0 | 1 | 0 |
@@ -15,6 +15,8 @@ Every source field of the nine-layer roster, at 50m and 10m, has exactly one dis
 | elevation-points | 43 | 35 | 8 | 0 | 0 | 0 |
 | airports | 40 | 37 | 3 | 0 | 0 | 0 |
 | ports | 6 | 5 | 1 | 0 | 0 | 0 |
+| admin0-boundary-lines | 55 | 52 | 3 | 0 | 7 | 0 |
+| admin0-disputed-boundary-lines | 57 | 52 | 5 | 0 | 3 | 0 |
 
 ## Decisions on findings
 
@@ -28,6 +30,16 @@ Every source field of the nine-layer roster, at 50m and 10m, has exactly one dis
 - **lakes 50m** — consecutiveDuplicateVertices: 1164: Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.
 - **lakes 50m** — identity ne_id: 6 duplicated values: Records sharing ne_id are pieces of one lake with different scalerank. Import groups them into one multipolygon feature; runtime scalerank is the smallest (most important) value. Lake 1159124029 has two spellings (Ft. Peck Lake / Fort Peck Lake): the record with the smallest scalerank gives names.label, the other becomes an alias. Other differing values of later pieces go to evidence in the pack receipt.
 - **lakes 10m** — consecutiveDuplicateVertices: 36: Removed on import, counted in the receipt.
+- **admin0-boundary-lines 50m** — consecutiveDuplicateVertices: 89: Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.
+- **admin0-boundary-lines 50m** — identity NE_ID: 8 duplicated values: Records sharing the identifier are pieces of one boundary with identical attributes. Import groups them into one feature with several path parts in record order.
+- **admin0-boundary-lines 10m** — identity ne_id: 1 duplicated values: Records sharing the identifier are pieces of one boundary with identical attributes. Import groups them into one feature with several path parts in record order.
+- **admin0-boundary-lines 10m** — numericOverflow LABELRANK: 2: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **admin0-boundary-lines 10m** — numericOverflow MIN_LABEL: 3: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **admin0-boundary-lines 10m** — numericOverflow MIN_ZOOM: 1: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **admin0-boundary-lines 10m** — numericOverflow SCALERANK: 1: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **admin0-disputed-boundary-lines 50m** — consecutiveDuplicateVertices: 2: Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.
+- **admin0-disputed-boundary-lines 10m** — numericOverflow MIN_ZOOM: 1: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **admin0-disputed-boundary-lines 10m** — numericOverflow SCALERANK: 1: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
 
 ## Geometry and identity policy
 
@@ -40,5 +52,7 @@ Every source field of the nine-layer roster, at 50m and 10m, has exactly one dis
 - **elevation-points**: Point → GeoPoint; identity `ne_id` (natural-earth/elevation-points), duplicates: none observed; an import with duplicates fails.
 - **airports**: Point → GeoPoint; identity `ne_id` (natural-earth/airports), duplicates: none observed; an import with duplicates fails.
 - **ports**: Point → GeoPoint; identity `ne_id` (natural-earth/ports), duplicates: none observed; an import with duplicates fails.
+- **admin0-boundary-lines**: PolyLine → GeoPath parts; identity `ne_id` (natural-earth/admin0-boundary-lines), duplicates: grouped: one feature per ne_id.
+- **admin0-disputed-boundary-lines**: PolyLine → GeoPath parts; identity `ne_id` (natural-earth/admin0-disputed-boundary-lines), duplicates: grouped: one feature per ne_id.
 
 Ring orientation, duplicate-vertex removal and null-shape exclusion are counted in each pack receipt (SC04); no other repair is admitted.

@@ -17,6 +17,8 @@ Status: **inventory only**. Every artifact is pinned by SHA-256 in [`Data/Source
 | 50m | `ne_50m_geography_regions_elevation_points` | 5.0.0 | UTF-8 | 86 | Point | 0 | 86 | 43 | 0 |
 | 50m | `ne_50m_airports` | 2.0.0 | UTF-8 | 284 | Point | 0 | 284 | 40 | 0 |
 | 50m | `ne_50m_ports` | 2.0.0 | UTF-8 | 143 | Point | 0 | 143 | 6 | 0 |
+| 50m | `ne_50m_admin_0_boundary_lines_land` | 5.1.0 | UTF-8 | 390 | PolyLine | 393 | 19859 | 39 | 2 |
+| 50m | `ne_50m_admin_0_boundary_lines_disputed_areas` | 5.1.2 | UTF-8 | 34 | PolyLine | 34 | 651 | 41 | 1 |
 | 10m | `ne_10m_admin_0_countries` | 5.1.1 | UTF-8 | 258 | Polygon | 4293 | 548471 | 168 | 0 |
 | 10m | `ne_10m_populated_places` | 5.1.2 | UTF-8 | 7342 | Point | 0 | 7342 | 137 | 0 |
 | 10m | `ne_10m_land` | 5.1.1 | UTF-8 | 11 | Polygon | 6838 | 446175 | 3 | 0 |
@@ -26,14 +28,19 @@ Status: **inventory only**. Every artifact is pinned by SHA-256 in [`Data/Source
 | 10m | `ne_10m_geography_regions_elevation_points` | 5.0.0 | UTF-8 | 711 | Point | 0 | 711 | 43 | 0 |
 | 10m | `ne_10m_airports` | 5.0.0 | UTF-8 | 893 | Point | 0 | 893 | 40 | 0 |
 | 10m | `ne_10m_ports` | 5.0.0 | UTF-8 | 1081 | Point | 0 | 1081 | 6 | 0 |
+| 10m | `ne_10m_admin_0_boundary_lines_land` | 5.1.0 | UTF-8 | 515 | PolyLine | 7980 | 77295 | 54 | 1 |
+| 10m | `ne_10m_admin_0_boundary_lines_disputed_areas` | 5.1.0 | UTF-8 | 75 | PolyLine | 290 | 3770 | 55 | 0 |
 
 ## Findings needing a disposition
 
 - **50m rivers-lake-centerlines**: nullShapes: 1; identity ne_id: 10 duplicated values
 - **50m lakes**: consecutiveDuplicateVertices: 1164; identity ne_id: 6 duplicated values
+- **50m admin0-boundary-lines**: consecutiveDuplicateVertices: 89; identity NE_ID: 8 duplicated values
+- **50m admin0-disputed-boundary-lines**: consecutiveDuplicateVertices: 2
 - **10m coastline**: consecutiveDuplicateVertices: 243
 - **10m rivers-lake-centerlines**: identity ne_id: 10 duplicated values
 - **10m lakes**: consecutiveDuplicateVertices: 36
+- **10m admin0-boundary-lines**: identity ne_id: 1 duplicated values
 
 ## Seams, poles and ring orientation
 
@@ -50,6 +57,8 @@ Shapefile outer rings are clockwise and holes counter-clockwise in the longitude
 | 50m | elevation-points | 0 | 0 | 0 | 0 | 0 | -167.55467464780637, -85.34762232530097, 160.64393704949978, 69.28107036816243 |
 | 50m | airports | 0 | 0 | 0 | 0 | 0 | -175.135635, -53.005069825517666, 178.5600483699593, 71.289299 |
 | 50m | ports | 0 | 0 | 0 | 0 | 0 | -157.8737338, -53.16833333, 178.4210836, 61.23555556 |
+| 50m | admin0-boundary-lines | 0 | 0 | 0 | 0 | 0 | -141.00213640665194, -55.11400074012312, 145.9401672711012, 70.06481924099897 |
+| 50m | admin0-disputed-boundary-lines | 0 | 0 | 0 | 0 | 0 | -58.427410040914296, 1.4668616805032144, 149.3584082379117, 48.70561341257376 |
 | 10m | admin0-countries | 4274 | 19 | 6 | 0 | 0 | -179.99999999999991, -89.99999999999994, 180, 83.63410065300008 |
 | 10m | populated-places | 0 | 0 | 0 | 0 | 0 | -179.5899789, -89.9999998, 179.3833036, 82.4833232 |
 | 10m | land | 6837 | 1 | 6 | 0 | 0 | -179.99999999999991, -89.99999999999994, 180, 83.63410065300008 |
@@ -59,6 +68,8 @@ Shapefile outer rings are clockwise and holes counter-clockwise in the longitude
 | 10m | elevation-points | 0 | 0 | 0 | 0 | 0 | -178.1552017894475, -85.71001555781841, 179.20362451966955, 83.32740297860224 |
 | 10m | airports | 0 | 0 | 0 | 0 | 0 | -175.135635, -53.7814746058316, 179.19544202302, 78.246717 |
 | 10m | ports | 0 | 0 | 0 | 0 | 0 | -171.7579505, -54.80944444, 179.309364, 78.22611111 |
+| 10m | admin0-boundary-lines | 0 | 0 | 0 | 0 | 0 | -141.00554863899987, -55.120923766999944, 145.94101759835863, 70.07531036400012 |
+| 10m | admin0-disputed-boundary-lines | 0 | 0 | 0 | 0 | 0 | -89.19313967135845, -31.04266936198474, 149.3593353700001, 48.70561341257376 |
 
 ## Cross-scale identity (50m vs 10m)
 
@@ -73,6 +84,8 @@ Shapefile outer rings are clockwise and holes counter-clockwise in the longitude
 | elevation-points | `ne_id` | 86 | 711 | 86 | 0 | 625 |
 | airports | `ne_id` | 284 | 893 | 284 | 0 | 609 |
 | ports | `ne_id` | 143 | 1081 | 143 | 0 | 938 |
+| admin0-boundary-lines | `ne_id` | 390 | 515 | 382 | 0 | 132 |
+| admin0-disputed-boundary-lines | `ne_id` | 34 | 75 | 34 | 0 | 41 |
 
 A shared identifier is a lead for the crosswalk, not proof of the same feature: the audited crosswalk (SC03 admission) must still confirm kind and geometry.
 
@@ -158,6 +171,14 @@ A shared identifier is a lead for the crosswalk, not proof of the same feature: 
 | 50m | ports | `featurecla` | 143/143 | 1 |
 | 50m | ports | `name` | 143/143 | 142 |
 | 50m | ports | `ne_id` | 143/143 | 143 |
+| 50m | admin0-boundary-lines | `SCALERANK` | 390/390 | 2 |
+| 50m | admin0-boundary-lines | `FEATURECLA` | 390/390 | 5 |
+| 50m | admin0-boundary-lines | `NAME` | 0/390 | 0 |
+| 50m | admin0-boundary-lines | `NE_ID` | 390/390 | 382 |
+| 50m | admin0-disputed-boundary-lines | `SCALERANK` | 34/34 | 2 |
+| 50m | admin0-disputed-boundary-lines | `FEATURECLA` | 34/34 | 3 |
+| 50m | admin0-disputed-boundary-lines | `NAME` | 6/34 | 2 |
+| 50m | admin0-disputed-boundary-lines | `NE_ID` | 34/34 | 34 |
 | 10m | admin0-countries | `featurecla` | 258/258 | 1 |
 | 10m | admin0-countries | `scalerank` | 258/258 | 5 |
 | 10m | admin0-countries | `LABELRANK` | 258/258 | 9 |
@@ -236,6 +257,15 @@ A shared identifier is a lead for the crosswalk, not proof of the same feature: 
 | 10m | ports | `featurecla` | 1081/1081 | 1 |
 | 10m | ports | `name` | 1081/1081 | 1042 |
 | 10m | ports | `ne_id` | 1081/1081 | 1081 |
+| 10m | admin0-boundary-lines | `FEATURECLA` | 515/515 | 8 |
+| 10m | admin0-boundary-lines | `NAME` | 16/515 | 7 |
+| 10m | admin0-boundary-lines | `LABELRANK` | 515/515 | 8 |
+| 10m | admin0-boundary-lines | `SCALERANK` | 515/515 | 7 |
+| 10m | admin0-boundary-lines | `ne_id` | 515/515 | 514 |
+| 10m | admin0-disputed-boundary-lines | `FEATURECLA` | 75/75 | 4 |
+| 10m | admin0-disputed-boundary-lines | `NAME` | 70/75 | 27 |
+| 10m | admin0-disputed-boundary-lines | `SCALERANK` | 75/75 | 6 |
+| 10m | admin0-disputed-boundary-lines | `ne_id` | 75/75 | 75 |
 
 ## Not done in this inventory
 

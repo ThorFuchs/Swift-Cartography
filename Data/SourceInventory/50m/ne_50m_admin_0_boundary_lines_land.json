@@ -1,0 +1,600 @@
+{
+  "schema": "swift-cartography/natural-earth-inventory@1",
+  "tool": "Tools/NaturalEarthInventory/inventory.py@1",
+  "role": "admin0-boundary-lines",
+  "scale": "50m",
+  "layer": "ne_50m_admin_0_boundary_lines_land",
+  "release": "v5.1.2",
+  "commit": "f1890d9f152c896d250a77557a5751a93d494776",
+  "layerVersion": "5.1.0",
+  "encoding": "UTF-8",
+  "crs": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.017453292519943295]]",
+  "files": {
+    "shp": {
+      "bytes": 339696,
+      "sha256": "16950c1695e39b2721f0c19ecd3b4be6a13565c6c8cbe61b2b834694984a9c40"
+    },
+    "shx": {
+      "bytes": 3220,
+      "sha256": "8d1bf4bd9bf7f1bb3c9d0167d56f1b748f04c4ceab5663688990aecd61955cd0"
+    },
+    "dbf": {
+      "bytes": 622162,
+      "sha256": "3b817d0866bc0e90032831ad0630125bf1fa3dcc7040bedc379605b9e7d59543"
+    },
+    "prj": {
+      "bytes": 147,
+      "sha256": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8"
+    },
+    "cpg": {
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    "VERSION.txt": {
+      "bytes": 6,
+      "sha256": "c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd"
+    },
+    "README.html": {
+      "bytes": 39495,
+      "sha256": "60eed52b0260e157f7fb896d0019d61327b6c5338d324141f7d704f30a443528"
+    }
+  },
+  "shx": {
+    "records": 390
+  },
+  "shp": {
+    "fileCode": 9994,
+    "version": 1000,
+    "declaredBytes": 339696,
+    "shapeType": "PolyLine",
+    "bbox": [
+      -141.00213640665194,
+      -55.11400074012312,
+      145.9401672711012,
+      70.06481924099897
+    ],
+    "recordTypes": {
+      "PolyLine": 390
+    },
+    "maxVerticesPerPart": 563,
+    "maxPartsPerRecord": 3,
+    "records": 390,
+    "nullShapes": 0,
+    "parts": 393,
+    "vertices": 19859,
+    "nonFiniteCoordinates": 0,
+    "longitudeOutOfRange": 0,
+    "latitudeOutOfRange": 0,
+    "consecutiveDuplicateVertices": 89,
+    "edgesSpanningOver180Longitude": 0,
+    "partsTouchingAntimeridian": 0,
+    "partsTouchingPole": 0,
+    "ringsClockwise": 0,
+    "ringsCounterClockwise": 0,
+    "ringsZeroArea": 0,
+    "unclosedRings": 0,
+    "ringsWithFewerThan4Positions": 0
+  },
+  "dbf": {
+    "records": 390,
+    "deletedRecords": 0,
+    "headerBytes": 1281,
+    "recordBytes": 1592,
+    "fields": [
+      {
+        "name": "SCALERANK",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 2,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "FEATURECLA",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 5,
+        "valueCounts": {
+          "Disputed (please verify)": 21,
+          "Indefinite (please verify)": 5,
+          "Indeterminant frontier": 2,
+          "International boundary (verify)": 355,
+          "Line of control (please verify)": 7
+        }
+      },
+      {
+        "name": "NAME",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 390,
+        "distinct": 0
+      },
+      {
+        "name": "MIN_ZOOM",
+        "type": "N",
+        "length": 4,
+        "decimals": 1,
+        "empty": 0,
+        "distinct": 3,
+        "min": 0,
+        "max": 3.6
+      },
+      {
+        "name": "FCLASS_ISO",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 383,
+        "distinct": 2,
+        "valueCounts": {
+          "International boundary (verify)": 1,
+          "Unrecognized": 6
+        }
+      },
+      {
+        "name": "FCLASS_US",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 384,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 4,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_FR",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 385,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_RU",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 368,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 9,
+          "Map unit boundary": 1,
+          "Unrecognized": 11
+        }
+      },
+      {
+        "name": "FCLASS_ES",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 384,
+        "distinct": 4,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "Disputed (please verify)": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_CN",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 366,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 7,
+          "Map unit boundary": 2,
+          "Unrecognized": 14
+        }
+      },
+      {
+        "name": "FCLASS_TW",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 381,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "Indefinite (please verify)": 1,
+          "International boundary (verify)": 4,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_IN",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 374,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 5,
+          "Map unit boundary": 1,
+          "Unrecognized": 9
+        }
+      },
+      {
+        "name": "FCLASS_NP",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 379,
+        "distinct": 5,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "Claim boundary": 2,
+          "Disputed (please verify)": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_PK",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 374,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 2,
+          "International boundary (verify)": 6,
+          "Unrecognized": 8
+        }
+      },
+      {
+        "name": "FCLASS_DE",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 385,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_GB",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 385,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_BR",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 4,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_IL",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 5,
+          "Unrecognized": 2
+        }
+      },
+      {
+        "name": "FCLASS_PS",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "Disputed (please verify)": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_SA",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 381,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 5
+        }
+      },
+      {
+        "name": "FCLASS_EG",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_MA",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 383,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_PT",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 384,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 2
+        }
+      },
+      {
+        "name": "FCLASS_AR",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 4,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_JP",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 384,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 2
+        }
+      },
+      {
+        "name": "FCLASS_KO",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 385,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_VN",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 383,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_TR",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 380,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 6,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "FCLASS_ID",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 381,
+        "distinct": 4,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Line of control (please verify)": 1,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_PL",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 384,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 2
+        }
+      },
+      {
+        "name": "FCLASS_GR",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_IT",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 385,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_NL",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 385,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_SE",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 386,
+        "distinct": 3,
+        "valueCounts": {
+          "Claim boundary": 1,
+          "International boundary (verify)": 2,
+          "Unrecognized": 1
+        }
+      },
+      {
+        "name": "FCLASS_BD",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 382,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 4
+        }
+      },
+      {
+        "name": "FCLASS_UA",
+        "type": "C",
+        "length": 32,
+        "decimals": 0,
+        "empty": 383,
+        "distinct": 3,
+        "valueCounts": {
+          "Admin-1 boundary": 1,
+          "International boundary (verify)": 3,
+          "Unrecognized": 3
+        }
+      },
+      {
+        "name": "NE_ID",
+        "type": "N",
+        "length": 10,
+        "decimals": 0,
+        "empty": 0,
+        "distinct": 382,
+        "min": 1746705265,
+        "max": 1746709141
+      },
+      {
+        "name": "BRK_A3",
+        "type": "C",
+        "length": 3,
+        "decimals": 0,
+        "empty": 356,
+        "distinct": 30
+      },
+      {
+        "name": "FCLASS_TLC",
+        "type": "C",
+        "length": 254,
+        "decimals": 0,
+        "empty": 386,
+        "distinct": 1,
+        "valueCounts": {
+          "International boundary (verify)": 4
+        }
+      }
+    ],
+    "identity": {
+      "field": "NE_ID",
+      "empty": 0,
+      "duplicateValues": [
+        "1746705821",
+        "1746705877",
+        "1746706631",
+        "1746707089",
+        "1746707131",
+        "1746707335",
+        "1746708205",
+        "1746708375"
+      ]
+    }
+  },
+  "checks": [
+    "consecutiveDuplicateVertices: 89",
+    "identity NE_ID: 8 duplicated values"
+  ]
+}

@@ -47,7 +47,7 @@ jobs:
             exit 0
           fi
           assets=()
-          for target in Standard:standard-50m Detail:detail-10m; do
+          for target in Standard:standard-50m-r2 Detail:detail-10m-r2; do
             id="natural-earth-v5.1.2-${target#*:}"
             dir="Sources/Cartography${target%%:*}/Resources"
             expected="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha256'])" "Data/PackManifests/$id.json")"
