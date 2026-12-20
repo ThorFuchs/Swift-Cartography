@@ -4,14 +4,15 @@
 @_exported import CartographyProjection
 @_exported import CartographyNaturalEarth
 @_exported import CartographyMap
-import DiagramKit
 
 /// Swift-Cartography: the map engine (map declarations drawn natively).
 ///
 /// `Cartography` re-exports the geographic domain (`CartographyCore`), its
 /// GeoJSON adapter (`CartographyIO`), the projection kernel
-/// (`CartographyProjection`) and the offline catalog decoder
-/// (`CartographyNaturalEarth`). Rendering follows in SC05 (docs/qualification.md).
+/// (`CartographyProjection`), the offline catalog decoder
+/// (`CartographyNaturalEarth`) and map composition with SVG output
+/// (`CartographyMap`). It embeds no data: link `CartographyStandard` or
+/// `CartographyDetail` for a pack, and `MapDiagrams` for Swift-DiagramKit.
 public enum Cartography {
     /// The name of this package.
     public static let packageName = "Swift-Cartography"

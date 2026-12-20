@@ -10,6 +10,7 @@ public struct AuthorFeature: Sendable {
     public let geometry: GeoGeometry
     /// Label text for author points; author features are never named from the catalog.
     public let label: String?
+    /// An author feature.
     public init(id: String, geometry: GeoGeometry, label: String? = nil) {
         self.id = id
         self.geometry = geometry
@@ -26,12 +27,14 @@ public struct MapResolver: Sendable {
     public let catalogID: String?
     public let inputs: [String: [AuthorFeature]]
 
+    /// A resolver over any feature store; `catalogID` is recorded in receipts and the SVG description.
     public init(catalog: (any FeatureStore)? = nil, catalogID: String? = nil, inputs: [String: [AuthorFeature]] = [:]) {
         self.catalog = catalog
         self.catalogID = catalogID
         self.inputs = inputs
     }
 
+    /// A resolver over a Natural Earth pack.
     public init(pack: NaturalEarthPack, inputs: [String: [AuthorFeature]] = [:]) {
         self.init(catalog: pack, catalogID: pack.manifest.id, inputs: inputs)
     }
@@ -43,6 +46,7 @@ public struct MapResolver: Sendable {
         .elevationPoints: "elevation-points", .airports: "airports", .ports: "ports",
     ]
 
+    /// Resolves `spec` into a planar scene with receipts; throws when a required layer or subject cannot be bound.
     public func resolve(_ spec: MapSpec) throws(MapError) -> ResolvedMap {
         let theme = try ThemeDefinition.resolve(spec.theme)
         var diagnostics: [String] = []

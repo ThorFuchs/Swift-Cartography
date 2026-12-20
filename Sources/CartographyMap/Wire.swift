@@ -18,6 +18,7 @@ public enum MapWire {
         try inputs(json, path)
     }
 
+    /// Decodes a request from UTF-8 JSON (strict reader: duplicate keys and unknown members are errors).
     public static func decodeRequest(_ bytes: some Sequence<UInt8>) throws(MapError) -> MapRequest {
         let json: JSONValue
         do {

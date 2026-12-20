@@ -26,6 +26,7 @@ public struct ProjectableGeometry: Sendable {
     let content: Content
     public var linearEdges: LinearEdgeHandling
 
+    /// Geometry to project; coordinate-linear edges are handled as `linearEdges` says.
     public init(_ geometry: GeoGeometry, linearEdges: LinearEdgeHandling = .densify(maximumStep: 1)) {
         content = .geometry(geometry)
         self.linearEdges = linearEdges
@@ -125,6 +126,7 @@ public struct PlanarGeometry: Sendable {
 
     public var isEmpty: Bool { points.isEmpty && lines.isEmpty && polygons.isEmpty }
 
+    /// Planar geometry from points, lines and polygons.
     public init(points: [PlanarPoint] = [], lines: [[PlanarPoint]] = [], polygons: [[[PlanarPoint]]] = []) {
         self.points = points
         self.lines = lines
@@ -179,6 +181,7 @@ final class PlanarCollector: GeoStreamSink {
 public final class PlanarBoundsSink: GeoStreamSink {
     private var x0 = Double.infinity, y0 = Double.infinity, x1 = -Double.infinity, y1 = -Double.infinity
 
+    /// An empty bounds collector.
     public init() {}
 
     public func point(_ x: Double, _ y: Double, _ mark: Int) {

@@ -8,6 +8,7 @@ import CartographyCore
 /// one pack but not across details or releases (see the field maps).
 public struct FeatureID: Sendable, Hashable, Comparable, CustomStringConvertible {
     public let rawValue: String
+    /// An identity from its string form.
     public init(_ rawValue: String) { self.rawValue = rawValue }
     public var description: String { rawValue }
     public static func < (a: FeatureID, b: FeatureID) -> Bool { a.rawValue < b.rawValue }

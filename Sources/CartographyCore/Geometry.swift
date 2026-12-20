@@ -15,6 +15,7 @@ public enum EdgeInterpolation: String, Sendable, Hashable, CaseIterable {
 /// A zero-dimensional position. Not a city, symbol or footprint.
 public struct GeoPoint: Sendable, Hashable {
     public let coordinate: GeoCoordinate
+    /// A point at `coordinate`.
     public init(_ coordinate: GeoCoordinate) { self.coordinate = coordinate }
 }
 
@@ -26,6 +27,7 @@ public struct GeoPath: Sendable, Equatable {
     public let vertices: [GeoCoordinate]
     public let edges: EdgeInterpolation
 
+    /// A path through `vertices` (at least two), validated against `limits`.
     public init(_ vertices: [GeoCoordinate], edges: EdgeInterpolation,
                 limits: GeometryLimits = .standard) throws(GeoError) {
         try validateChain(vertices, edges: edges, minimum: 2, limits: limits)
@@ -164,6 +166,7 @@ public struct GeoPolygon: Sendable, Equatable {
 /// It deliberately does not conform to `Equatable`: structural equality of
 /// representations is not equality of regions (SC01, no general Place equality).
 public struct Place: Sendable {
+    /// Whether the place is empty, the whole Earth, or made of polygons.
     public enum Kind: Sendable, Equatable {
         case empty, earth, polygons
     }
@@ -191,6 +194,7 @@ public struct Place: Sendable {
         self.polygons = polygons
     }
 
+    /// A place made of one polygon.
     public init(_ polygon: GeoPolygon) {
         self.kind = .polygons
         self.polygons = [polygon]

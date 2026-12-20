@@ -10,16 +10,22 @@ import Foundation
 /// Rings are streamed without their closing position. `mark` carries clip
 /// bookkeeping between internal stages and is 0 everywhere else.
 public protocol GeoStreamSink: AnyObject {
+    /// A position: (λ, φ) radians or (x, y) output units.
     func point(_ x: Double, _ y: Double, _ mark: Int)
+    /// A line or ring begins.
     func lineStart()
+    /// A line or ring ends.
     func lineEnd()
+    /// A polygon begins; its rings follow.
     func polygonStart()
+    /// A polygon ends.
     func polygonEnd()
     /// The whole sphere (for outlines); planar stages never receive it.
     func sphere()
 }
 
 extension GeoStreamSink {
+    /// A position with mark 0.
     public func point(_ x: Double, _ y: Double) { point(x, y, 0) }
 }
 
@@ -27,6 +33,7 @@ extension GeoStreamSink {
 public struct PlanarPoint: Sendable, Hashable, CustomStringConvertible {
     public var x: Double
     public var y: Double
+    /// A point.
     public init(x: Double, y: Double) { self.x = x; self.y = y }
     public var description: String { "(\(x), \(y))" }
 }

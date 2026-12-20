@@ -8,6 +8,7 @@ import Foundation
 
 /// A raw projection: radians on the unit sphere to unscaled planar units (y up).
 public protocol RawProjection: Sendable {
+    /// Projects (λ, φ) in radians to unscaled planar units.
     func forward(_ lambda: Double, _ phi: Double) -> (Double, Double)
     /// The inverse, where defined; `nil` outside the projection's domain.
     func inverse(_ x: Double, _ y: Double) -> (Double, Double)?
@@ -15,6 +16,7 @@ public protocol RawProjection: Sendable {
 
 /// Plate carrée: x = λ, y = φ. Debug and simple world maps.
 public struct EquirectangularRaw: RawProjection {
+    /// The projection.
     public init() {}
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) { (lambda, phi) }
     public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? { (x, y) }
@@ -24,6 +26,7 @@ public struct EquirectangularRaw: RawProjection {
 public struct EqualEarthRaw: RawProjection {
     static let a1 = 1.340264, a2 = -0.081106, a3 = 0.000893, a4 = 0.003796
     static let m = 3.0.squareRoot() / 2
+    /// The projection.
     public init() {}
 
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
@@ -50,6 +53,7 @@ public struct EqualEarthRaw: RawProjection {
 
 /// Orthographic azimuthal projection (a globe seen from infinity).
 public struct OrthographicRaw: RawProjection {
+    /// The projection.
     public init() {}
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) { (cos(phi) * sin(lambda), sin(phi)) }
     public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
@@ -63,6 +67,7 @@ public struct OrthographicRaw: RawProjection {
 /// Natural Earth I (Šavrič, Jenny, Patterson, Petrovič, Hurni 2011): compromise
 /// pseudocylindrical world projection.
 public struct NaturalEarth1Raw: RawProjection {
+    /// The projection.
     public init() {}
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
         let phi2 = phi * phi, phi4 = phi2 * phi2
@@ -90,6 +95,7 @@ public struct NaturalEarth1Raw: RawProjection {
 /// parallels symmetric around the Equator).
 public struct CylindricalEqualAreaRaw: RawProjection {
     let cosPhi0: Double
+    /// The projection with standard parallel `phi0` in radians.
     public init(standardParallel phi0: Double) { cosPhi0 = cos(phi0) }
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) { (lambda * cosPhi0, sin(phi) / cosPhi0) }
     public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
@@ -130,6 +136,7 @@ public struct ConicEqualAreaRaw: RawProjection {
 
 /// Lambert azimuthal equal-area (polar and regional maps; whole sphere in a disc).
 public struct AzimuthalEqualAreaRaw: RawProjection {
+    /// The projection.
     public init() {}
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
         let cx = cos(lambda), cy = cos(phi)
@@ -160,6 +167,7 @@ public enum SphericalClipping: Sendable, Equatable {
 /// Conventions match d3-geo: degrees in the API, output y grows downwards,
 /// `scale` and `translate` in output units.
 public struct Projection: Sendable {
+    /// The admitted projection profiles.
     public enum Profile: String, Sendable, CaseIterable {
         case equirectangular, equalEarth, orthographic
         case naturalEarth1, conicEqualArea, azimuthalEqualArea
@@ -178,6 +186,7 @@ public struct Projection: Sendable {
     /// units (0 disables resampling). Default √0.5 ≈ 0.71, as in d3-geo.
     public private(set) var precision: Double = 0.5.squareRoot()
 
+    /// A projection of `raw` at `scale` with d3-geo's defaults for everything else.
     public init(raw: any RawProjection, scale: Double) {
         self.raw = raw
         self.scale = scale
@@ -208,14 +217,21 @@ public struct Projection: Sendable {
         return Projection(raw: raw, scale: 155.424).centered(longitude: 0, latitude: 33.6442)
     }
 
+    /// The projection with scale `k` (output units per radian).
     public func scaled(_ k: Double) -> Projection { var p = self; p.scale = k; return p }
+    /// The projection with the centre placed at (`x`, `y`).
     public func translated(x: Double, y: Double) -> Projection { var p = self; p.translate = PlanarPoint(x: x, y: y); return p }
+    /// The projection centred on a geographic position in degrees.
     public func centered(longitude: Double, latitude: Double) -> Projection { var p = self; p.center = (longitude, latitude); return p }
+    /// The projection with the sphere rotated by (λ, φ, γ) degrees.
     public func rotated(_ lambda: Double, _ phi: Double, _ gamma: Double = 0) -> Projection {
         var p = self; p.rotation = (lambda, phi, gamma); return p
     }
+    /// The projection with a different spherical clip.
     public func clipped(_ clipping: SphericalClipping) -> Projection { var p = self; p.clipping = clipping; return p }
+    /// The projection clipped to a planar rectangle (`nil` removes it).
     public func clipped(to extent: PlanarRect?) -> Projection { var p = self; p.clipExtent = extent; return p }
+    /// The projection with a resampling tolerance in output units (0 disables resampling).
     public func withPrecision(_ precision: Double) -> Projection { var p = self; p.precision = precision; return p }
 
     // MARK: Transforms

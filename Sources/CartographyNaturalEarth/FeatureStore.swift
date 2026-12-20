@@ -9,7 +9,9 @@ import Foundation
 public protocol FeatureStore: Sendable {
     /// Layer roles in store order.
     var layerRoles: [String] { get }
+    /// The number of features in a layer.
     func featureCount(in layer: String) throws(CatalogError) -> Int
+    /// The feature at `index` (store order) of a layer.
     func feature(in layer: String, at index: Int) throws(CatalogError) -> CatalogFeature
     /// Every feature of a layer in store order.
     func features(in layer: String) throws(CatalogError) -> [CatalogFeature]
@@ -20,6 +22,7 @@ public protocol FeatureStore: Sendable {
 }
 
 extension FeatureStore {
+    /// Every feature of a layer, read one by one through ``feature(in:at:)``.
     public func features(in layer: String) throws(CatalogError) -> [CatalogFeature] {
         var out: [CatalogFeature] = []
         for i in 0..<(try featureCount(in: layer)) { out.append(try feature(in: layer, at: i)) }

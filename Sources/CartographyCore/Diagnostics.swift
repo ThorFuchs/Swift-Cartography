@@ -58,6 +58,7 @@ public enum GeoAxis: String, Sendable, Equatable {
 /// The defaults admit every Natural Earth 1:10m baseline layer with room to
 /// spare; callers handling untrusted input can tighten them.
 public struct GeometryLimits: Sendable, Equatable {
+    /// Names the limit a geometry exceeded (see ``GeoError/limitExceeded(_:limit:)``).
     public enum Bound: String, Sendable, Equatable {
         case verticesPerPart = "vertices per part"
         case partsPerGeometry = "parts per geometry"
@@ -70,6 +71,7 @@ public struct GeometryLimits: Sendable, Equatable {
     public var totalVertices: Int
     public var nestingDepth: Int
 
+    /// Limits with the given bounds; the defaults are ``standard``.
     public init(verticesPerPart: Int = 2_000_000, partsPerGeometry: Int = 200_000,
                 totalVertices: Int = 20_000_000, nestingDepth: Int = 8) {
         self.verticesPerPart = verticesPerPart

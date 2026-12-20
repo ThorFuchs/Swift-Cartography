@@ -81,6 +81,7 @@ public final class MapDiagramEngine: DiagramEngine {
         do { return .success(try CartographyStandard.pack()) } catch { return .failure(.engine("opening the Standard pack: \(error)")) }
     }()
 
+    /// Draws a `map` request as SVG (all platforms) or PDF (Apple); results are cached by request.
     public func render(_ request: DiagramRequest) async throws -> DiagramArtwork {
         guard request.language == .map else { throw DiagramError.unsupportedLanguage(request.language) }
         if let cached = cache[request] { return try cached.get() }
@@ -94,6 +95,7 @@ public final class MapDiagramEngine: DiagramEngine {
         return try result.get()
     }
 
+    /// The cached result of an earlier render, if any.
     public func cached(_ request: DiagramRequest) -> Result<DiagramArtwork, DiagramError>? { cache[request] }
 
     /// Opens the pack so the first map draws quickly.
@@ -101,6 +103,7 @@ public final class MapDiagramEngine: DiagramEngine {
         if explicitPack == nil { _ = await Task.detached { Self.standardPack }.value }
     }
 
+    /// Empties the result cache.
     public func reset() {
         cache.removeAll()
         cacheOrder.removeAll()

@@ -45,6 +45,7 @@ public enum LabelSuppression: String, Sendable, Equatable, CaseIterable {
     case collision
 }
 
+/// A label candidate that was not placed, and why.
 public struct SuppressedLabel: Sendable, Equatable {
     public let layer: String
     public let feature: FeatureID?

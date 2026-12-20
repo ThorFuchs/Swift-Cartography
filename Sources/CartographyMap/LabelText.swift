@@ -58,6 +58,7 @@ public struct TextMeasure: Sendable, Equatable {
     /// The first strong character is Hebrew or Arabic (the renderer applies bidi and shaping).
     public let rightToLeft: Bool
 
+    /// Measures `text` in `face` at `size` points from the pinned advance table.
     public static func of(_ text: String, face: LabelFontFace, size: Double) -> TextMeasure {
         var em = 0.0, measured = 0, estimated = 0
         var rtl: Bool?

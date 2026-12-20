@@ -30,7 +30,8 @@ let package = Package(
         .executable(name: "cartography-map", targets: ["cartography-map"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.2.0"),
+        // Pre-1.0 minor releases may break API, so the engine accepts patch releases only (docs/support.md).
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", .upToNextMinor(from: "0.3.1")),
     ],
     targets: [
         // SC01: coordinates, finite geometry, bounds, diagnostics. Pure Swift.
@@ -59,9 +60,9 @@ let package = Package(
             "CartographyIO", "CartographyMap", "CartographyNaturalEarth", "CartographyStandard",
             .product(name: "DiagramKit", package: "Swift-DiagramKit"),
         ]),
+        // Umbrella over the code modules. No data and, since SC08, no DiagramKit (that is MapDiagrams).
         .target(name: "Cartography", dependencies: [
             "CartographyCore", "CartographyIO", "CartographyProjection", "CartographyNaturalEarth", "CartographyMap",
-            .product(name: "DiagramKit", package: "Swift-DiagramKit"),
         ]),
         .testTarget(name: "CartographyCoreTests", dependencies: ["CartographyCore"]),
         .testTarget(name: "CartographyIOTests", dependencies: ["CartographyIO", "CartographyCore"],
