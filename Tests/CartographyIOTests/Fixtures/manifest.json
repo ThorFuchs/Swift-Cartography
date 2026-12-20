@@ -10,35 +10,35 @@
   "note": "Unmodified geometry in shapefile winding.",
   "fixtures": {
     "ne_50m_admin_0_zaf.geojson": {
-      "sha256": "5cb40d2f91945238610c716a1cb968a8c2d7279dd82ef3a3b85c0dc1ad832347",
+      "sha256": "710e649d018a23458ec2ac889f6d4c4b416bac8af79b8268aaa83bf67353e84b",
       "polygons": 2,
       "rings": 3,
       "holes": 1,
       "vertices": 442
     },
     "ne_50m_admin_0_rus.geojson": {
-      "sha256": "9489be6529603a656724fa982da872db4f77afb465843b1510aa20283e2d348e",
+      "sha256": "633e048ed646a7a14421aab5e72883e44263b68fc2ed1299fedaff658c4a3f83",
       "polygons": 101,
       "rings": 101,
       "holes": 0,
       "vertices": 7450
     },
     "ne_50m_admin_0_lso.geojson": {
-      "sha256": "3ae2c38d0177e3a3e5c442e4fb9ba1579397d828a513549c0894b1308a827456",
+      "sha256": "5a874001f859eb0aef58043d3165f1feeed7250e2e1989008b9b4a3fe7546fdb",
       "polygons": 1,
       "rings": 1,
       "holes": 0,
       "vertices": 77
     },
     "ne_50m_admin_0_fji.geojson": {
-      "sha256": "99f9358fe757ebe9a6044b56745ffed932e55bd16329b28fbd5a297371ed3cc2",
+      "sha256": "9670692508d5bbe224a451adc75f8f7338f17c25a7cf7b4772f4563bd546e033",
       "polygons": 21,
       "rings": 21,
       "holes": 0,
       "vertices": 281
     },
     "ne_50m_admin_0_ata.geojson": {
-      "sha256": "0c7c9aea3c96fc6e9c559d753f398118bab999c79b4369f8b46c48a583aa70b2",
+      "sha256": "c0efe2ae7a9039dde02dc8c0e5d180f62985c61ac6934e4933b479b68ac943be",
       "polygons": 108,
       "rings": 108,
       "holes": 0,

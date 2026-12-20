@@ -155,7 +155,7 @@
     {
       "scale": "50m",
       "finding": "identity ne_id: 6 duplicated values",
-      "disposition": "Records sharing ne_id are pieces of one lake with different scalerank. Import groups them into one multipolygon feature; runtime scalerank is the smallest (most important) value. Lake 1159124029 has two spellings (Ft. Peck Lake / Fort Peck Lake): the record with the smallest scalerank gives names.label, the other becomes an alias.",
+      "disposition": "Records sharing ne_id are pieces of one lake with different scalerank. Import groups them into one multipolygon feature; runtime scalerank is the smallest (most important) value. Lake 1159124029 has two spellings (Ft. Peck Lake / Fort Peck Lake): the record with the smallest scalerank gives names.label, the other becomes an alias. Other differing values of later pieces go to evidence in the pack receipt.",
       "status": "resolved"
     },
     {

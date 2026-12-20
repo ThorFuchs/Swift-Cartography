@@ -8,6 +8,8 @@ Reads Data/FieldMaps/<role>.json and the generated Data/SourceInventory/ and fai
   - a rule names a field that exists at no scale, or a pattern matches nothing,
   - a runtime rule maps a field whose observed sentinel values are not declared
     in its `missing` list, or maps a number type onto a text column (or back),
+  - a runtime numeric field holds dBASE overflow values (asterisks) and its rule
+    does not declare `"overflow": "absent"`; each such field is also a finding,
   - an inventory finding has no disposition, or a disposition names no finding.
 
 Writes Reports/SC03-admission.md. `--check` fails when the report is stale.
@@ -49,6 +51,7 @@ def check() -> tuple[list[str], str]:
                 fields.setdefault(f["name"], {})[scale] = f
         names = sorted(fields)
         matched: dict[str, list[int]] = {n: [] for n in names}
+        derived: dict[str, list[str]] = {scale: [] for scale in inventories}
         counts = {d: 0 for d in DISPOSITIONS}
         for i, rule in enumerate(fmap["rules"]):
             label = f"{role} rule {i} ({rule.get('fields') or rule.get('pattern')})"
@@ -81,6 +84,10 @@ def check() -> tuple[list[str], str]:
                             errors.append(f"{label}: {scale} {name} is numeric, mapped as string")
                         if f["empty"] and "" not in declared:
                             errors.append(f"{label}: {scale} {name} has {f['empty']} empty values; declare \"\" as missing")
+                        if f.get("nonNumeric"):
+                            derived[scale].append(f"numericOverflow {name}: {f['nonNumeric']}")
+                            if rule.get("overflow") != "absent":
+                                errors.append(f"{label}: {scale} {name} has {f['nonNumeric']} overflow values; declare \"overflow\": \"absent\"")
         for name, hits in matched.items():
             if not hits:
                 errors.append(f"{role}: field {name} has no disposition")
@@ -89,7 +96,7 @@ def check() -> tuple[list[str], str]:
         dispositions = {(d["scale"], d["finding"]): d for d in fmap.get("findings", [])}
         open_items = 0
         for scale, inv in inventories.items():
-            for finding in inv["checks"]:
+            for finding in inv["checks"] + sorted(derived[scale]):
                 d = dispositions.pop((scale, finding), None)
                 if d is None:
                     errors.append(f"{role}: {scale} finding without disposition: {finding}")

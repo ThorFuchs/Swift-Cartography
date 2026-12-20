@@ -43,7 +43,8 @@
       "type": "integer",
       "missing": [
         "-1"
-      ]
+      ],
+      "overflow": "absent"
     },
     {
       "fields": [
@@ -165,7 +166,8 @@
       ],
       "disposition": "runtime",
       "target": "cartography.{field}",
-      "type": "number"
+      "type": "number",
+      "overflow": "absent"
     },
     {
       "fields": [
@@ -225,5 +227,24 @@
       "reason": "Historical series and forecasts (UN WUP); statistics belong to consumers."
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "scale": "50m",
+      "finding": "numericOverflow GEONAMESID: 3",
+      "disposition": "Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.",
+      "status": "resolved"
+    },
+    {
+      "scale": "10m",
+      "finding": "numericOverflow GEONAMESID: 29",
+      "disposition": "Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.",
+      "status": "resolved"
+    },
+    {
+      "scale": "10m",
+      "finding": "numericOverflow LABELRANK: 1",
+      "disposition": "Guntur's LABELRANK is stored as asterisks; absent at runtime, listed in the pack receipt.",
+      "status": "resolved"
+    }
+  ]
 }
