@@ -1,0 +1,168 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "lakes",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "Polygon",
+    "target": "Place (polygons)",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": "ne_id",
+    "namespace": "natural-earth/lakes",
+    "duplicates": "grouped: one feature per ne_id"
+  },
+  "rules": [
+    {
+      "fields": [
+        "ne_id"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "wikidataid"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.wikidata",
+      "type": "string",
+      "missing": [
+        "",
+        "-1"
+      ]
+    },
+    {
+      "fields": [
+        "name"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "name_alt"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.name_alt",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "pattern": "(?i)name_(ar|bn|de|el|en|es|fa|fr|he|hi|hu|id|it|ja|ko|nl|pl|pt|ru|sv|tr|uk|ur|vi|zh|zht)",
+      "disposition": "runtime",
+      "target": "names.localized[{1}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "BCP 47 tag from the suffix (zh → zh-Hans, zht → zh-Hant, others lowercase); empty = no localized name, never filled from another language."
+    },
+    {
+      "fields": [
+        "featurecla"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "scalerank",
+        "min_zoom",
+        "min_label"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "label"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "admin",
+        "namepar",
+        "name_abb",
+        "note"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        ""
+      ],
+      "reason": "Editorial or administrative notes without a typed contract."
+    },
+    {
+      "fields": [
+        "year"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        "-99"
+      ],
+      "reason": "Reservoir year; no current consumer."
+    },
+    {
+      "fields": [
+        "dam_name"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        ""
+      ],
+      "reason": "Reservoir dam name; candidate for a later reservoir layer."
+    },
+    {
+      "fields": [
+        "delta"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        ""
+      ],
+      "reason": "Change notes of earlier Natural Earth versions (10m only)."
+    }
+  ],
+  "findings": [
+    {
+      "scale": "50m",
+      "finding": "consecutiveDuplicateVertices: 1164",
+      "disposition": "Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.",
+      "status": "resolved"
+    },
+    {
+      "scale": "50m",
+      "finding": "identity ne_id: 6 duplicated values",
+      "disposition": "Records sharing ne_id are pieces of one lake with different scalerank. Import groups them into one multipolygon feature; runtime scalerank is the smallest (most important) value. Lake 1159124029 has two spellings (Ft. Peck Lake / Fort Peck Lake): the record with the smallest scalerank gives names.label, the other becomes an alias.",
+      "status": "resolved"
+    },
+    {
+      "scale": "10m",
+      "finding": "consecutiveDuplicateVertices: 36",
+      "disposition": "Removed on import, counted in the receipt.",
+      "status": "resolved"
+    }
+  ]
+}

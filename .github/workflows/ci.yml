@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Pinned artifacts and generated inventory match
         run: python3 Tools/NaturalEarthInventory/inventory.py --check --cache "$RUNNER_TEMP/natural-earth"
+      - name: Every source field and finding has a disposition (SC03 admission)
+        run: python3 Tools/NaturalEarthInventory/check_field_maps.py --check
       - name: Test fixtures are reproducible from the pinned source
         run: |
           python3 Tools/NaturalEarthInventory/extract_fixtures.py --cache "$RUNNER_TEMP/natural-earth" > /dev/null

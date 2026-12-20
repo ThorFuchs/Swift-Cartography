@@ -1,0 +1,321 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "admin0-countries",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "Polygon",
+    "target": "Place (polygons)",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": "NE_ID",
+    "namespace": "natural-earth/admin0",
+    "duplicates": "none observed; an import with duplicates fails"
+  },
+  "rules": [
+    {
+      "fields": [
+        "NE_ID"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "ADM0_A3"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.naturalEarthAdm0A3",
+      "type": "string",
+      "note": "Natural Earth's own map-unit code; not ISO."
+    },
+    {
+      "fields": [
+        "SOV_A3",
+        "GU_A3",
+        "SU_A3",
+        "BRK_A3"
+      ],
+      "disposition": "runtime",
+      "target": "relations.{field}",
+      "type": "string",
+      "note": "Sovereignty, geounit, subunit and breakaway codes as typed relations, never merged into one country code."
+    },
+    {
+      "fields": [
+        "ISO_A2",
+        "ISO_A3",
+        "ISO_N3"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.iso3166.{field}",
+      "type": "string",
+      "missing": [
+        "-99"
+      ],
+      "note": "Absent when -99 (e.g. France and Norway in ISO_A2/A3; see *_EH)."
+    },
+    {
+      "fields": [
+        "ISO_A2_EH",
+        "ISO_A3_EH",
+        "ISO_N3_EH"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.iso3166Lenient.{field}",
+      "type": "string",
+      "missing": [
+        "-99"
+      ],
+      "note": "Natural Earth's 'eh' variants fill codes for units that ISO_* leaves at -99; kept separate so callers choose."
+    },
+    {
+      "fields": [
+        "WIKIDATAID"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.wikidata",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "TYPE"
+      ],
+      "disposition": "runtime",
+      "target": "classification.{field}",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "LEVEL"
+      ],
+      "disposition": "runtime",
+      "target": "classification.LEVEL",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "ADMIN",
+        "SOVEREIGNT",
+        "GEOUNIT",
+        "SUBUNIT",
+        "BRK_NAME"
+      ],
+      "disposition": "runtime",
+      "target": "names.entity.{field}",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "NAME"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "NAME_LONG",
+        "FORMAL_EN",
+        "FORMAL_FR",
+        "ABBREV",
+        "NAME_ALT",
+        "NAME_SORT",
+        "NAME_CIAWF",
+        "POSTAL"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.{field}",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "pattern": "(?i)name_(ar|bn|de|el|en|es|fa|fr|he|hi|hu|id|it|ja|ko|nl|pl|pt|ru|sv|tr|uk|ur|vi|zh|zht)",
+      "disposition": "runtime",
+      "target": "names.localized[{1}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "BCP 47 tag from the suffix (zh → zh-Hans, zht → zh-Hant, others lowercase); empty = no localized name, never filled from another language."
+    },
+    {
+      "fields": [
+        "LABEL_X",
+        "LABEL_Y"
+      ],
+      "disposition": "runtime",
+      "target": "labelAnchor",
+      "type": "number",
+      "note": "Validated as a coordinate; a candidate, not a centroid."
+    },
+    {
+      "fields": [
+        "scalerank",
+        "LABELRANK",
+        "MIN_ZOOM",
+        "MIN_LABEL",
+        "MAX_LABEL"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number",
+      "note": "Source hints; not screen thresholds."
+    },
+    {
+      "fields": [
+        "TINY",
+        "HOMEPART"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "integer",
+      "missing": [
+        "-99"
+      ]
+    },
+    {
+      "fields": [
+        "MAPCOLOR7",
+        "MAPCOLOR8",
+        "MAPCOLOR9",
+        "MAPCOLOR13"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.paletteClass.{field}",
+      "type": "integer",
+      "missing": [
+        "-99"
+      ],
+      "note": "Palette class indices for adjacency-safe colouring, not colours."
+    },
+    {
+      "fields": [
+        "featurecla"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "pattern": "FCLASS_.*",
+      "disposition": "runtime",
+      "target": "worldview.featureClass[{field}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Per-viewpoint classification; preserved, never flattened to a recognised/unrecognised flag."
+    },
+    {
+      "pattern": "ADM0_A3_(?!(US|FR|RU|ES|CN|TW|IN|NP|PK|DE|GB|BR|IL|PS|SA|EG|MA|PT|AR|JP|KO|VN|TR|ID|PL|GR|IT|NL|SE|BD|UA|UN|WB)$).*",
+      "disposition": "drop",
+      "guard": true,
+      "reason": "Guard rule: an unknown viewpoint suffix must be reviewed before it is admitted."
+    },
+    {
+      "pattern": "ADM0_A3_(US|FR|RU|ES|CN|TW|IN|NP|PK|DE|GB|BR|IL|PS|SA|EG|MA|PT|AR|JP|KO|VN|TR|ID|PL|GR|IT|NL|SE|BD|UA)",
+      "disposition": "runtime",
+      "target": "worldview.adm0A3[{1}]",
+      "type": "string",
+      "missing": [
+        "-99"
+      ],
+      "note": "Code under that viewpoint; selecting a viewpoint is explicit (SC-D06)."
+    },
+    {
+      "fields": [
+        "ADM0_A3_UN",
+        "ADM0_A3_WB"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        "-99"
+      ],
+      "reason": "Numeric UN/World Bank codes, not viewpoint map-unit codes; crosswalk candidates."
+    },
+    {
+      "fields": [
+        "CONTINENT",
+        "REGION_UN",
+        "SUBREGION",
+        "REGION_WB"
+      ],
+      "disposition": "evidence",
+      "reason": "Grouping labels; useful for filters later, not admitted until a filter contract exists."
+    },
+    {
+      "fields": [
+        "ADM0_DIF",
+        "GEOU_DIF",
+        "SU_DIF",
+        "BRK_DIFF",
+        "ADM0_DIFF",
+        "TLC_DIFF",
+        "TLC",
+        "ADM0_TLC",
+        "ADM0_ISO",
+        "BRK_GROUP",
+        "NOTE_ADM0",
+        "NOTE_BRK",
+        "WOE_NOTE"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        "-99"
+      ],
+      "reason": "Source bookkeeping flags and notes; kept in the importer audit."
+    },
+    {
+      "fields": [
+        "FIPS_10",
+        "UN_A3",
+        "WB_A2",
+        "WB_A3",
+        "WOE_ID",
+        "WOE_ID_EH"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        "-99"
+      ],
+      "reason": "Third-party codes without a current consumer; crosswalk candidates."
+    },
+    {
+      "fields": [
+        "POP_EST",
+        "POP_RANK",
+        "POP_YEAR",
+        "GDP_MD",
+        "GDP_YEAR",
+        "ECONOMY",
+        "INCOME_GRP"
+      ],
+      "disposition": "drop",
+      "missing": [
+        "-99"
+      ],
+      "reason": "Statistics belong to consuming diagram engines (SC-D13); not a current statistics feed."
+    },
+    {
+      "fields": [
+        "NAME_LEN",
+        "LONG_LEN",
+        "ABBREV_LEN"
+      ],
+      "disposition": "drop",
+      "reason": "Derivable from the strings."
+    }
+  ],
+  "findings": []
+}
