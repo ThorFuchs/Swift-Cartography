@@ -1,0 +1,11 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "world"}, "extent": {"kind": "world"},
+ "projection": {"kind": "equalEarth", "centralMeridian": 150},
+ "frame": {"width": 960, "height": 500, "unit": "pt", "padding": 16},
+ "layers": [
+  {"id": "land", "source": {"kind": "catalog", "role": "land"}, "portrayal": "area"},
+  {"id": "route", "source": {"kind": "input", "id": "route"}, "portrayal": "line"},
+  {"id": "stops", "source": {"kind": "input", "id": "stops"}, "portrayal": "point"}
+ ],
+ "labels": {"mode": "on"},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 30, "latitudeStep": 30}, {"kind": "sphereOutline"}]}

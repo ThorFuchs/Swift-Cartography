@@ -1,0 +1,79 @@
+{
+  "schema": "swift-cartography/label-fonts@1",
+  "purpose": "Advance widths for deterministic label boxes. The SVG names the same family; renderers that lack it substitute and may differ.",
+  "family": "Fira Sans",
+  "license": "OFL-1.1",
+  "source": {
+    "repository": "ThorFuchs/Swift-Fonts",
+    "commit": "3c2d246cff87caad35979d9c962cec0496116b85",
+    "rawBase": "https://raw.githubusercontent.com/ThorFuchs/Swift-Fonts/3c2d246cff87caad35979d9c962cec0496116b85/"
+  },
+  "faces": [
+    {
+      "id": "regular",
+      "weight": 400,
+      "path": "Vendor/Fonts/sans/firasans/FiraSans-Regular.ttf",
+      "sha256": "c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23"
+    },
+    {
+      "id": "semibold",
+      "weight": 600,
+      "path": "Vendor/Fonts/sans/firasans/FiraSans-SemiBold.ttf",
+      "sha256": "db0321f83eb3e9f527b8af384a1b3fefdc1039cf2b06fd39b3f61492bda9561c"
+    }
+  ],
+  "ranges": [
+    [
+      32,
+      126
+    ],
+    [
+      160,
+      591
+    ],
+    [
+      880,
+      1023
+    ],
+    [
+      1024,
+      1327
+    ],
+    [
+      7680,
+      7935
+    ],
+    [
+      8192,
+      8303
+    ]
+  ],
+  "calibration": {
+    "note": "Scripts outside the measured ranges use an average advance per character, calibrated by shaping Natural Earth names with HarfBuzz and the pinned Noto fonts below (calibrate mode). CJK ideographs, kana and hangul are full-width by design.",
+    "fonts": {
+      "arabic": {
+        "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/1b7533d520de10deaac4179bd5c4735410868e2f/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf",
+        "sha256": "bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48"
+      },
+      "hebrew": {
+        "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/1b7533d520de10deaac4179bd5c4735410868e2f/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf",
+        "sha256": "cdefaf8efd47045f6820928eba84db5bed7557539328952b5f828315485e02ee"
+      },
+      "devanagari": {
+        "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/1b7533d520de10deaac4179bd5c4735410868e2f/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Regular.ttf",
+        "sha256": "4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313"
+      },
+      "bengali": {
+        "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/1b7533d520de10deaac4179bd5c4735410868e2f/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf",
+        "sha256": "b55c62ee531e3214da6c0701daecea89a52ba42db7d8206b92e6b51f397a3193"
+      }
+    },
+    "scriptEm": {
+      "arabic": 0.5472,
+      "hebrew": 0.5753,
+      "devanagari": 0.5064,
+      "bengali": 0.5893,
+      "other": 0.6
+    }
+  }
+}

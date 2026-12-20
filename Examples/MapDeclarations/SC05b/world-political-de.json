@@ -1,0 +1,8 @@
+{"schemaVersion": 1, "preset": {"id": "S02", "version": 1},
+ "frame": {"width": 960, "height": 500, "unit": "pt", "padding": 8},
+ "layers": [
+  {"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area", "style": {"coloring": "politicalClasses"}},
+  {"id": "lakes", "source": {"kind": "catalog", "role": "lakes"}, "portrayal": "area"},
+  {"id": "cities", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point"}
+ ],
+ "labels": {"mode": "on", "locale": "de", "density": "low"}}

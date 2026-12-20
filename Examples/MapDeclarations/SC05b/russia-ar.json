@@ -1,0 +1,10 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "features", "refs": [{"kind": "admin0", "namespace": "iso3166-1:alpha3", "value": "RUS"}]},
+ "extent": {"kind": "fitSubject"},
+ "frame": {"width": 900, "height": 330, "unit": "pt", "padding": 12},
+ "layers": [
+  {"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area"},
+  {"id": "places", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point"}
+ ],
+ "labels": {"mode": "on", "locale": "ar", "fallbackLocales": ["en"]},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 20, "latitudeStep": 10}]}

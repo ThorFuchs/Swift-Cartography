@@ -1,0 +1,7 @@
+{"schemaVersion": 1, "preset": {"id": "S01", "version": 1},
+ "frame": {"width": 960, "height": 500, "unit": "pt", "padding": 16},
+ "layers": [
+  {"id": "land", "source": {"kind": "catalog", "role": "land"}, "portrayal": "area"},
+  {"id": "peaks", "source": {"kind": "catalog", "role": "elevationPoints"}, "portrayal": "point", "labels": {"mode": "on", "fields": ["name", "elevation"]}}
+ ],
+ "labels": {"mode": "on", "locale": "en"}}

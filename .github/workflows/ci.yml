@@ -32,6 +32,10 @@ jobs:
         run: |
           python3 Tools/NaturalEarthInventory/extract_fixtures.py --cache "$RUNNER_TEMP/natural-earth" > /dev/null
           git diff --exit-code Tests/CartographyIOTests/Fixtures
+      - name: Label metric table regenerates from the pinned font faces (SC05b)
+        run: |
+          python3 -m pip install --quiet "fonttools==4.69.1"
+          python3 Tools/LabelMetrics/label_metrics.py --check
       - name: Packs build twice byte for byte and match their receipts (SC04)
         run: python3 Tools/NaturalEarthPack/build_pack.py --check --cache "$RUNNER_TEMP/natural-earth" --out "$RUNNER_TEMP/packs"
       - uses: actions/upload-artifact@v4

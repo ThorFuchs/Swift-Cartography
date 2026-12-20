@@ -192,9 +192,10 @@ public struct LayerSpec: Sendable {
     public let requirement: Requirement
     public let portrayal: Portrayal
     public let style: LayerStyle
+    public let labels: LayerLabelPolicy
 
     public init(id: String, source: Source, selection: Selection = .all, requirement: Requirement = .required,
-                portrayal: Portrayal, style: LayerStyle = .inherit) throws(MapError) {
+                portrayal: Portrayal, style: LayerStyle = .inherit, labels: LayerLabelPolicy = .inherit) throws(MapError) {
         guard !id.isEmpty else { throw .invalid("layer id must not be empty") }
         if selection == .subjectOnly, case .input = source { throw .invalid("layer \(id): subjectOnly applies to catalog layers") }
         self.id = id
@@ -203,6 +204,7 @@ public struct LayerSpec: Sendable {
         self.requirement = requirement
         self.portrayal = portrayal
         self.style = style
+        self.labels = labels
     }
 }
 
@@ -215,8 +217,110 @@ public struct ThemeRef: Sendable, Equatable {
     public static let politicalAtlas = ThemeRef(id: "politicalAtlas", version: 1)
 }
 
-/// Label policy. Label placement (font metrics, collision) is SC05b: `on` is rejected until then.
 public enum LabelMode: String, Sendable, Equatable { case on, off }
+
+/// The map's label policy (declarations.md §6). Locale selects names only; it never
+/// selects boundaries, worldview or geometry.
+public struct LabelPolicy: Sendable, Equatable {
+    public enum Density: String, Sendable, Equatable, CaseIterable { case low, normal, high }
+
+    public let mode: LabelMode
+    /// BCP 47 tag of the requested name language; `nil` uses the provider's original label.
+    public let locale: String?
+    /// Tried in order after `locale`; the provider's original label is always the last resort.
+    public let fallbackLocales: [String]
+    public let density: Density
+    /// Extra clearance around every label box and point marker, in frame units.
+    public let padding: Double
+    /// Author-supplied label text for catalog features; wins over every catalog name.
+    public let overrides: [LabelOverride]
+
+    public init(mode: LabelMode = .on, locale: String? = nil, fallbackLocales: [String] = [], density: Density = .normal,
+                padding: Double = 2, overrides: [LabelOverride] = []) throws(MapError) {
+        if mode == .off, locale != nil || !fallbackLocales.isEmpty || !overrides.isEmpty {
+            throw .invalid("labels off takes no locale, fallbacks or overrides")
+        }
+        for tag in [locale].compactMap({ $0 }) + fallbackLocales where !LanguageTag.isWellFormed(tag) {
+            throw .invalid("\(tag) is not a well-formed BCP 47 language tag")
+        }
+        guard padding.isFinite, (0...20).contains(padding) else { throw .invalid("label padding must be in [0, 20]") }
+        var seen = Set<FeatureRef>()
+        for o in overrides where !seen.insert(o.ref).inserted { throw .invalid("label override for \(o.ref) repeated") }
+        self.mode = mode
+        self.locale = locale
+        self.fallbackLocales = fallbackLocales
+        self.density = density
+        self.padding = padding
+        self.overrides = overrides
+    }
+
+    public static let off = try! LabelPolicy(mode: .off)
+    public static func on(locale: String? = nil, fallbackLocales: [String] = [], density: Density = .normal) throws(MapError) -> LabelPolicy {
+        try LabelPolicy(mode: .on, locale: locale, fallbackLocales: fallbackLocales, density: density)
+    }
+}
+
+/// Label text an author supplies for one catalog feature (a correction, a local form, an exonym).
+public struct LabelOverride: Sendable, Equatable {
+    public let ref: FeatureRef
+    public let text: String
+    public init(ref: FeatureRef, text: String) throws(MapError) {
+        guard !text.isEmpty, !text.allSatisfy(\.isWhitespace) else { throw .invalid("label override for \(ref) is empty") }
+        self.ref = ref
+        self.text = text
+    }
+}
+
+/// Per-layer label choice. `inherit` labels the roles that have a label class in SC05b
+/// (countries, populated places, elevation points, subject areas, author points with text).
+public struct LayerLabelPolicy: Sendable, Equatable {
+    public enum Mode: String, Sendable, Equatable { case inherit, on, off }
+    public enum Field: String, Sendable, Equatable { case name, elevation }
+    public let mode: Mode
+    /// Ordered label tokens; `elevation` needs an admitted elevation value.
+    public let fields: [Field]
+
+    public init(mode: Mode = .inherit, fields: [Field] = [.name]) throws(MapError) {
+        guard !fields.isEmpty else { throw .invalid("label fields must not be empty") }
+        guard fields.first == .name else { throw .invalid("label fields start with name") }
+        guard Set(fields).count == fields.count else { throw .invalid("label fields repeated") }
+        self.mode = mode
+        self.fields = fields
+    }
+
+    public static let inherit = try! LayerLabelPolicy()
+    public static let off = try! LayerLabelPolicy(mode: .off)
+}
+
+/// Minimal BCP 47 syntax (language[-script][-region]) and name-key matching.
+public enum LanguageTag {
+    public static func isWellFormed(_ tag: String) -> Bool {
+        let parts = tag.split(separator: "-", omittingEmptySubsequences: false)
+        guard let lang = parts.first, (2...3).contains(lang.count), lang.allSatisfy({ $0.isASCII && $0.isLetter }) else { return false }
+        for part in parts.dropFirst() {
+            guard (2...8).contains(part.count), part.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return false }
+        }
+        return true
+    }
+
+    /// The pack keys to try for a requested tag, most specific first: the exact tag,
+    /// Chinese script by region (TW, HK, MO → Hant; otherwise Hans), then the language.
+    public static func candidates(_ tag: String) -> [String] {
+        let parts = tag.split(separator: "-").map(String.init)
+        let lang = parts[0].lowercased()
+        var out = [tag]
+        if lang == "zh" {
+            let script = parts.dropFirst().first { $0.count == 4 }?.capitalized
+            let region = parts.dropFirst().first { $0.count == 2 || $0.count == 3 }?.uppercased()
+            let s = script ?? (["TW", "HK", "MO"].contains(region ?? "") ? "Hant" : "Hans")
+            out.append("zh-\(s)")
+        } else {
+            out.append(lang)
+        }
+        var seen = Set<String>()
+        return out.filter { seen.insert($0).inserted }
+    }
+}
 
 /// Generated decorations, drawn in declared order (background first, outline last).
 public enum Decoration: Sendable, Equatable {
@@ -245,12 +349,12 @@ public struct MapRequest: Sendable {
     public var layers: [LayerSpec]?
     public var frame: MapFrame
     public var theme: ThemeRef?
-    public var labels: LabelMode?
+    public var labels: LabelPolicy?
     public var decorations: [Decoration]?
 
     public init(preset: PresetRef? = nil, subject: Subject? = nil, extent: Extent? = nil, focus: FocusMode? = nil,
                 projection: ProjectionRequest? = nil, layers: [LayerSpec]? = nil, frame: MapFrame,
-                theme: ThemeRef? = nil, labels: LabelMode? = nil, decorations: [Decoration]? = nil) {
+                theme: ThemeRef? = nil, labels: LabelPolicy? = nil, decorations: [Decoration]? = nil) {
         self.preset = preset
         self.subject = subject
         self.extent = extent
@@ -275,7 +379,7 @@ public struct MapSpec: Sendable {
     public let layers: [LayerSpec]
     public let frame: MapFrame
     public let theme: ThemeRef
-    public let labels: LabelMode
+    public let labels: LabelPolicy
     public let decorations: [Decoration]
 }
 

@@ -14,8 +14,8 @@ let fixturePack: NaturalEarthPack = {
     return try! NaturalEarthPack(bytes: [UInt8](try! Data(contentsOf: url)))
 }()
 
-func example(_ name: String) throws -> [UInt8] {
-    [UInt8](try Data(contentsOf: repository.appendingPathComponent("Examples/MapDeclarations/SC05/\(name).json")))
+func example(_ name: String, wave: String = "SC05") throws -> [UInt8] {
+    [UInt8](try Data(contentsOf: repository.appendingPathComponent("Examples/MapDeclarations/\(wave)/\(name).json")))
 }
 
 func frame(_ w: Double = 600, _ h: Double = 400, padding: Double = 20) -> MapFrame { try! MapFrame(width: w, height: h, unit: .pt, padding: padding) }
@@ -135,9 +135,6 @@ struct ResolutionTests {
     }
 
     @Test func labelsAndUnadmittedCombinationsAreErrorsNotSilentFallbacks() throws {
-        #expect(throws: MapError.unsupported("label placement (labels on) arrives with SC05b")) {
-            try resolve(MapRequest(preset: PresetRef(id: "S01", version: 1), frame: frame(), labels: .on))
-        }
         let hemisphere = Extent.hemisphere(center: try GeoCoordinate(longitude: 0, latitude: 0))
         #expect(throws: MapError.invalid("a hemisphere extent needs an orthographic projection")) {
             try resolve(MapRequest(subject: .world, extent: hemisphere, projection: .equalEarth(centralMeridian: 0), layers: [], frame: frame()))
@@ -237,12 +234,14 @@ struct SVGTests {
     /// Golden files rendered from the fixture pack. Numbers are compared with a
     /// tolerance of 0.011 output units, because the last printed digit may differ
     /// between platform math libraries; structure must match exactly.
-    @Test(arguments: ["country-outline-zaf", "country-locator-zaf", "point-path-route"])
-    func matchesGolden(name: String) throws {
+    @Test(arguments: ["SC05/country-outline-zaf", "SC05/country-locator-zaf", "SC05/point-path-route",
+                      "SC05b/southern-africa-de", "SC05b/russia-ar", "SC05b/world-peaks", "SC05b/labelled-route"])
+    func matchesGolden(path: String) throws {
+        let wave = String(path.split(separator: "/")[0]), name = String(path.split(separator: "/")[1])
         var inputs: [String: [AuthorFeature]] = [:]
-        let inputURL = repository.appendingPathComponent("Examples/MapDeclarations/SC05/\(name).inputs.json")
+        let inputURL = repository.appendingPathComponent("Examples/MapDeclarations/\(wave)/\(name).inputs.json")
         if FileManager.default.fileExists(atPath: inputURL.path) { inputs = try MapWire.decodeInputs([UInt8](try Data(contentsOf: inputURL))) }
-        let spec = try Presets.expand(try MapWire.decodeRequest(try example(name)))
+        let spec = try Presets.expand(try MapWire.decodeRequest(try example(name, wave: wave)))
         let svg = SVGRenderer().render(try MapResolver(pack: fixturePack, inputs: inputs).resolve(spec))
         let url = Bundle.module.url(forResource: "Fixtures/\(name).fixture", withExtension: "svg")!
         let golden = try String(contentsOf: url, encoding: .utf8)
