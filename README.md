@@ -32,6 +32,7 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 - **SC06 part 1 — done:** Standard vs Detail comparison in six regions at three sizes, optional level of detail in SVG, physical preset S12, airport labels with IATA codes; fixed a misassigned hole in the Detail pack ([report](Reports/SC06-detail-comparison.md)).
 - **SC06 part 2 — done:** Natural Earth I, Albers and azimuthal equal-area (D3 differential), automatic equal-area choice, locator globe inset ([report](Reports/SC06-projections-insets.md)).
 - **SC07 — done:** `CartographyStandard` and `CartographyDetail` resource products with pinned packs, consumer isolation checks, release workflow that attaches packs and receipts ([report](Reports/SC07-distribution.md)).
+- **Diagram engine:** `MapDiagrams` registers maps with Swift-DiagramKit: language `map`, SVG everywhere, PDF on Apple ([details](docs/diagram-engine.md)).
 - **Next:** SC08 release admission (API audit, version policy, first release). See the [wave plan](docs/qualification.md).
 
 Regenerate or verify the inventory with `python3 Tools/NaturalEarthInventory/inventory.py [--check]` (standard library only; fetches the pinned files from the provider's GitHub repository).
@@ -56,6 +57,7 @@ Swift-Fonts → Swift-Typography ─┐
 | `CartographyMap` | declarations, resolver, scene, SVG | the modules above |
 | `CartographyStandard` | Natural Earth 1:50m world pack as a resource (7.5 MiB) | `CartographyNaturalEarth` |
 | `CartographyDetail` | Natural Earth 1:10m world pack as a resource (41.3 MiB) | `CartographyNaturalEarth` |
+| `MapDiagrams` | Swift-DiagramKit engine, language `map`, `*.map.json` ([details](docs/diagram-engine.md)) | `CartographyMap`, `CartographyStandard`, Swift-DiagramKit |
 | `Cartography` | umbrella over the code modules, no data | Swift-DiagramKit |
 
 Link one data product, or none if you bring your own geography. Each embeds only its own pack, is checked against a compiled-in size and SHA-256 on every load, and never fetches anything:
