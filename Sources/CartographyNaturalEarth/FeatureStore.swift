@@ -11,10 +11,20 @@ public protocol FeatureStore: Sendable {
     var layerRoles: [String] { get }
     func featureCount(in layer: String) throws(CatalogError) -> Int
     func feature(in layer: String, at index: Int) throws(CatalogError) -> CatalogFeature
+    /// Every feature of a layer in store order.
+    func features(in layer: String) throws(CatalogError) -> [CatalogFeature]
     /// The feature with this identity, or nil when the store has none.
     func feature(_ id: FeatureID) throws(CatalogError) -> CatalogFeature?
     /// Exact name lookup after Unicode NFC normalization (case and diacritics preserved).
     func features(named name: String) throws(CatalogError) -> [NameMatch]
+}
+
+extension FeatureStore {
+    public func features(in layer: String) throws(CatalogError) -> [CatalogFeature] {
+        var out: [CatalogFeature] = []
+        for i in 0..<(try featureCount(in: layer)) { out.append(try feature(in: layer, at: i)) }
+        return out
+    }
 }
 
 /// Catalog errors: an unknown layer is a caller error, a pack error is a data error.

@@ -1,0 +1,11 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "bounds", "bounds": {"west": -12, "south": 34, "east": 32, "north": 62, "longitudeMode": "normal"}},
+ "extent": {"kind": "bounds", "bounds": {"west": -12, "south": 34, "east": 32, "north": 62, "longitudeMode": "normal"}},
+ "frame": {"width": 800, "height": 640, "unit": "pt", "padding": 0},
+ "layers": [
+  {"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area"},
+  {"id": "lakes", "source": {"kind": "catalog", "role": "lakes"}, "portrayal": "area"},
+  {"id": "rivers", "source": {"kind": "catalog", "role": "rivers"}, "portrayal": "line"},
+  {"id": "places", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point"}
+ ],
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 10, "latitudeStep": 10}]}

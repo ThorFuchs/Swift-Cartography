@@ -1,0 +1,6 @@
+{"route": [{"id": "fra-syd", "geometry": {"type": "path", "edge": "greatCircle", "coordinates": [[8.682, 50.111], [103.82, 1.352], [151.209, -33.868]]}},
+           {"id": "syd-scl", "geometry": {"type": "path", "edge": "greatCircle", "coordinates": [[151.209, -33.868], [-70.669, -33.449]]}}],
+ "stops": [{"id": "frankfurt", "geometry": {"type": "point", "coordinate": [8.682, 50.111]}},
+           {"id": "singapore", "geometry": {"type": "point", "coordinate": [103.82, 1.352]}},
+           {"id": "sydney", "geometry": {"type": "point", "coordinate": [151.209, -33.868]}},
+           {"id": "santiago", "geometry": {"type": "point", "coordinate": [-70.669, -33.449]}}]}

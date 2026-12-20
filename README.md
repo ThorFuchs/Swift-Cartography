@@ -2,7 +2,7 @@
 
 Native, offline-first static cartography for authored documents, analytical graphics and presentations.
 
-**Status (2026-12-20): SC01 domain, SC02 projection kernel, SC03 source admission and SC04 offline catalog implemented.** The Swift package has the geographic domain (`CartographyCore`), a strict GeoJSON adapter (`CartographyIO`) and a native projection kernel (`CartographyProjection`) and the offline catalog decoder (`CartographyNaturalEarth`); the nine-layer Natural Earth roster is pinned, audited, mapped field by field and compiled reproducibly into Standard (50m) and Detail (10m) packs. Packs are not shipped as resources yet (SC07); no map rendering yet. Evidence: [SC01](Reports/SC01-domain.md), [SC02](Reports/SC02-projection.md), [SC03 inventory](Reports/SC03-natural-earth-inventory.md), [SC03 admission](Reports/SC03-admission.md), [SC04](Reports/SC04-offline-catalog.md).
+**Status (2026-12-20): SC01 domain, SC02 projection kernel, SC03 source admission, SC04 offline catalog and SC05 map composition (without labels) implemented.** The Swift package has the geographic domain (`CartographyCore`), a strict GeoJSON adapter (`CartographyIO`) and a native projection kernel (`CartographyProjection`) and the offline catalog decoder (`CartographyNaturalEarth`); the nine-layer Natural Earth roster is pinned, audited, mapped field by field and compiled reproducibly into Standard (50m) and Detail (10m) packs. `CartographyMap` turns declarative map requests into a planar scene and deterministic SVG. Packs are not shipped as resources yet (SC07); labels follow in SC05b. Evidence: [SC01](Reports/SC01-domain.md), [SC02](Reports/SC02-projection.md), [SC03 inventory](Reports/SC03-natural-earth-inventory.md), [SC03 admission](Reports/SC03-admission.md), [SC04](Reports/SC04-offline-catalog.md), [SC05](Reports/SC05-map-composition.md).
 
 ## Architecture baseline
 
@@ -27,7 +27,8 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 - **SC02 — done:** rotation, antimeridian and horizon clipping, adaptive resampling, viewport clipping, fitting; Equirectangular, Equal Earth, Orthographic. Matches pinned d3-geo 3.1.2 within 10⁻⁹ output units on 40 cases ([report](Reports/SC02-projection.md)).
 - **SC03 — done:** [source lock](Data/SourceLocks/natural-earth.json) (Natural Earth v5.1.2, 18 layers, SHA-256), [per-layer audit](Data/SourceInventory/), [50m/10m identity audit](Data/SourceInventory/crosswalk.json), [field maps](Data/FieldMaps/) with a disposition for every source field and finding ([admission](Reports/SC03-admission.md)).
 - **SC04 — done:** [pack format](docs/pack-format.md), reproducible builder, Swift decoder and feature store with identity and name lookup, receipts and measurements: Standard 7.5 MiB (3.0 MiB gzip), Detail 41.3 MiB (18.3 MiB gzip) ([report](Reports/SC04-offline-catalog.md)).
-- **Next:** SC05 map composition (MapRequest, scene, SVG, the four vertical slices). See the [wave plan](docs/qualification.md).
+- **SC05 part 1 — done:** MapRequest/MapSpec with presets S01, S02, S07, S09, S11, strict wire form, resolver, planar scene and SVG; the four vertical slices with golden SVGs ([report](Reports/SC05-map-composition.md)).
+- **Next:** SC05b labels (placement, collision, multilingual names). See the [wave plan](docs/qualification.md).
 
 Regenerate or verify the inventory with `python3 Tools/NaturalEarthInventory/inventory.py [--check]` (standard library only; fetches the pinned files from the provider's GitHub repository).
 

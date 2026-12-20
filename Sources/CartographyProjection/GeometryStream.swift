@@ -125,6 +125,12 @@ public struct PlanarGeometry: Sendable {
 
     public var isEmpty: Bool { points.isEmpty && lines.isEmpty && polygons.isEmpty }
 
+    public init(points: [PlanarPoint] = [], lines: [[PlanarPoint]] = [], polygons: [[[PlanarPoint]]] = []) {
+        self.points = points
+        self.lines = lines
+        self.polygons = polygons
+    }
+
     /// SVG path data with `digits` fraction digits (rings closed with Z).
     public func svgPathData(digits: Int = 3) -> String {
         func f(_ v: Double) -> String {
