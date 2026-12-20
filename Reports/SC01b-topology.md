@@ -53,7 +53,7 @@ accept, so the next release is a minor one (0.3.0, docs/support.md).
 
 The defects stay in the packs: the pack ids name immutable data, and SC03
 forbids silent repair. Each is drawn as the source has it.
-small and none was visible in the SC06 comparison maps. A repair, if wanted, belongs in the field maps with a recorded
+A repair, if wanted, belongs in the field maps with a recorded
 disposition and a new pack id.
 
 ## Reproduce
