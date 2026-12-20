@@ -2,11 +2,22 @@
 //
 // cartography-map: resolves a MapRequest JSON against a pack and writes SVG.
 //
-//   cartography-map render <request.json> --pack <pack.scpack> [--inputs <inputs.json>] [--out <file.svg>] [--simplify <units>] [--spec] [--receipt]
+//   cartography-map render <request.json> --pack <standard|detail|pack.scpack> [--inputs <inputs.json>] [--out <file.svg>] [--simplify <units>] [--spec] [--receipt]
 //
 // --spec prints the canonical expanded MapSpec, --receipt the resolution receipt (projection, layers, diagnostics).
 import CartographyMap
 import CartographyNaturalEarth
+import CartographyDetail
+import CartographyStandard
+
+/// `standard` and `detail` open the bundled, pinned packs (SC07); anything else is a pack file.
+func openPack(_ argument: String) throws -> NaturalEarthPack {
+    switch argument {
+    case "standard": return try CartographyStandard.pack()
+    case "detail": return try CartographyDetail.pack()
+    default: return try NaturalEarthPack(bytes: [UInt8](try Data(contentsOf: URL(fileURLWithPath: argument))))
+    }
+}
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -21,8 +32,8 @@ if args.first == "compare" {
         exit(64)
     }
     do {
-        let standard = MapResolver(pack: try NaturalEarthPack(bytes: [UInt8](try Data(contentsOf: URL(fileURLWithPath: standardPath)))))
-        let detail = MapResolver(pack: try NaturalEarthPack(bytes: [UInt8](try Data(contentsOf: URL(fileURLWithPath: detailPath)))))
+        let standard = MapResolver(pack: try openPack(standardPath))
+        let detail = MapResolver(pack: try openPack(detailPath))
         let flagged = Set(args.indices.filter { args[$0].hasPrefix("--") }.map { $0 + 1 })
         let requests = args.indices.dropFirst().filter { !args[$0].hasPrefix("--") && !flagged.contains($0) }.map { args[$0] }
         let outlines = Set(values("--outline").isEmpty ? ["coastlines"] : values("--outline"))
@@ -50,13 +61,13 @@ if args.first == "compare" {
     exit(0)
 }
 guard args.first == "render", args.count >= 2, let packPath = value("--pack") else {
-    FileHandle.standardError.write(Data("usage: cartography-map render <request.json> --pack <pack.scpack> [--out file.svg] [--spec] [--receipt]\n".utf8))
+    FileHandle.standardError.write(Data("usage: cartography-map render <request.json> --pack <standard|detail|pack.scpack> [--out file.svg] [--spec] [--receipt]\n".utf8))
     exit(64)
 }
 do {
     let request = try MapWire.decodeRequest([UInt8](try Data(contentsOf: URL(fileURLWithPath: args[1]))))
     let spec = try Presets.expand(request)
-    let pack = try NaturalEarthPack(bytes: [UInt8](try Data(contentsOf: URL(fileURLWithPath: packPath))))
+    let pack = try openPack(packPath)
     let inputs = try value("--inputs").map { try MapWire.decodeInputs([UInt8](try Data(contentsOf: URL(fileURLWithPath: $0)))) } ?? [:]
     let map = try MapResolver(pack: pack, inputs: inputs).resolve(spec)
     let svg = SVGRenderer(simplification: value("--simplify").flatMap(Double.init)).render(map)
