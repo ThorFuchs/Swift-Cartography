@@ -7,8 +7,8 @@ import CartographyCore
 /// complete replacements; omission keeps the preset value. Unknown preset ids
 /// or versions are errors, never "latest".
 public enum Presets {
-    /// Preset ids admitted in SC05, all at version 1.
-    public static let admitted = ["S01", "S02", "S07", "S09", "S11"]
+    /// Preset ids admitted so far, all at version 1 (S12 since SC06).
+    public static let admitted = ["S01", "S02", "S07", "S09", "S11", "S12"]
 
     public static func expand(_ request: MapRequest) throws(MapError) -> MapSpec {
         guard request.schemaVersion == 1 else { throw .unsupported("schemaVersion \(request.schemaVersion)") }
@@ -86,6 +86,14 @@ public enum Presets {
             d.layers = [layer("countries", .countries, .area)]
             d.decorations = [.water, .graticule(longitudeStep: 30, latitudeStep: 30), .sphereOutline]
             d.requiresFeatureSubject = true
+        case "S12":   // Physical reference: land, water, rivers, peaks with elevation
+            d.subject = .world
+            d.extent = .world
+            let peakLabels = try! LayerLabelPolicy(mode: .inherit, fields: [.name, .elevation])
+            d.layers = [layer("land", .land, .area), layer("lakes", .lakes, .area), layer("rivers", .rivers, .line),
+                        layer("coastlines", .coastlines, .line),
+                        try! LayerSpec(id: "peaks", source: .catalog(.elevationPoints), portrayal: .point, labels: peakLabels)]
+            d.decorations = [.water, .graticule(longitudeStep: 30, latitudeStep: 30)]
         default:      // S11 arbitrary window: everything explicit
             d.subject = .world
         }

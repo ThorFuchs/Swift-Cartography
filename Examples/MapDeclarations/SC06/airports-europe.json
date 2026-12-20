@@ -1,0 +1,11 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "bounds", "bounds": {"west": -10, "south": 36, "east": 25, "north": 58, "longitudeMode": "normal"}},
+ "extent": {"kind": "bounds", "bounds": {"west": -10, "south": 36, "east": 25, "north": 58, "longitudeMode": "normal"}},
+ "frame": {"width": 800, "height": 600, "unit": "pt", "padding": 0},
+ "layers": [
+  {"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area", "labels": {"mode": "off"}},
+  {"id": "ports", "source": {"kind": "catalog", "role": "ports"}, "portrayal": "point", "style": {"marker": {"shape": "circle", "size": 1.6}}},
+  {"id": "airports", "source": {"kind": "catalog", "role": "airports"}, "portrayal": "point", "labels": {"mode": "on", "fields": ["name", "iata"]}}
+ ],
+ "labels": {"mode": "on", "locale": "de"},
+ "decorations": [{"kind": "water"}]}

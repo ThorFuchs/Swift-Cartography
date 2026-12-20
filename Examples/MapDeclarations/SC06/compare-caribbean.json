@@ -1,0 +1,64 @@
+{
+ "schemaVersion": 1,
+ "preset": {
+  "id": "S11",
+  "version": 1
+ },
+ "subject": {
+  "kind": "bounds",
+  "bounds": {
+   "west": -86,
+   "south": 10,
+   "east": -59,
+   "north": 24,
+   "longitudeMode": "normal"
+  }
+ },
+ "extent": {
+  "kind": "bounds",
+  "bounds": {
+   "west": -86,
+   "south": 10,
+   "east": -59,
+   "north": 24,
+   "longitudeMode": "normal"
+  }
+ },
+ "frame": {
+  "width": 800,
+  "height": 500,
+  "unit": "pt",
+  "padding": 0
+ },
+ "layers": [
+  {
+   "id": "land",
+   "source": {
+    "kind": "catalog",
+    "role": "land"
+   },
+   "portrayal": "area"
+  },
+  {
+   "id": "lakes",
+   "source": {
+    "kind": "catalog",
+    "role": "lakes"
+   },
+   "portrayal": "area"
+  },
+  {
+   "id": "coastlines",
+   "source": {
+    "kind": "catalog",
+    "role": "coastlines"
+   },
+   "portrayal": "line"
+  }
+ ],
+ "decorations": [
+  {
+   "kind": "water"
+  }
+ ]
+}

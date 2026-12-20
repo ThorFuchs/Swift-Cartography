@@ -65,6 +65,8 @@ public struct LayerLabelReceipt: Sendable, Equatable {
     public let fallbacks: Int
     /// Placed labels with at least one estimated (script-average) advance.
     public let estimatedWidths: Int
+    /// Placed labels that skipped a requested field (no elevation, no IATA code).
+    public let missingFields: Int
 }
 
 /// The label pass of a resolved map.
@@ -141,6 +143,7 @@ struct LabelPlacer {
         let text: String
         let nameKey: String
         let fallback: Bool
+        let missingFields: Int
         let labelClass: LabelClass
         let sortKey: [Double]
         let anchor: PlanarPoint
@@ -203,12 +206,12 @@ struct LabelPlacer {
                         suppress(.doesNotFit, name.text); continue
                     }
                     candidates.append(Candidate(source: si, feature: f, text: name.text, nameKey: name.key, fallback: name.fallback,
-                                                labelClass: cls, sortKey: sortKey, anchor: anchor, markerRadius: nil, fitBox: box))
+                                                missingFields: name.missingFields, labelClass: cls, sortKey: sortKey, anchor: anchor, markerRadius: nil, fitBox: box))
                 default:
                     guard let p = item.points.first, inFrame(p) else { suppress(.outsideView, name.text); continue }
                     let r = item.style.markerSize + item.style.strokeWidth / 2
                     candidates.append(Candidate(source: si, feature: f, text: name.text, nameKey: name.key, fallback: name.fallback,
-                                                labelClass: cls, sortKey: sortKey, anchor: p, markerRadius: r, fitBox: nil))
+                                                missingFields: name.missingFields, labelClass: cls, sortKey: sortKey, anchor: p, markerRadius: r, fitBox: nil))
                 }
             }
         }
@@ -228,6 +231,7 @@ struct LabelPlacer {
         var keys = sources.map { _ in [String: Int]() }
         var fallbacks = sources.map { _ in 0 }
         var estimated = sources.map { _ in 0 }
+        var missing = sources.map { _ in 0 }
 
         for c in candidates {
             let layer = sources[c.source].layer.id
@@ -258,11 +262,12 @@ struct LabelPlacer {
             keys[c.source][c.nameKey, default: 0] += 1
             if c.fallback { fallbacks[c.source] += 1 }
             if m.estimatedScalars > 0 { estimated[c.source] += 1 }
+            if c.missingFields > 0 { missing[c.source] += 1 }
         }
 
         let layers = sources.enumerated().map { i, s in
             LayerLabelReceipt(id: s.layer.id, labelClass: s.role.rawValue, candidates: candidateCounts[i], placed: placedBySource[i],
-                              suppressed: counts[i], nameKeys: keys[i], fallbacks: fallbacks[i], estimatedWidths: estimated[i])
+                              suppressed: counts[i], nameKeys: keys[i], fallbacks: fallbacks[i], estimatedWidths: estimated[i], missingFields: missing[i])
         }
         let fonts = [LabelFontFace.regular, .semibold].map { "\($0.family) \($0.weight) sha256:\($0.sha256)" }
         return (placed, LabelReceipt(locale: policy.locale, fallbackLocales: policy.fallbackLocales, density: policy.density,
@@ -271,7 +276,12 @@ struct LabelPlacer {
 
     // MARK: Names
 
-    struct NameChoice { let text: String; let key: String; let fallback: Bool }
+    struct NameChoice {
+        let text: String
+        let key: String
+        let fallback: Bool
+        var missingFields = 0
+    }
 
     /// Override, then the requested locale and fallbacks (exact tag, Chinese script, language),
     /// then the provider's original label. Elevation is appended when the layer asks for it.
@@ -296,10 +306,19 @@ struct LabelPlacer {
             }
         }
         guard let c = choice else { return nil }
-        if source.layer.labels.fields.contains(.elevation), let e = f.properties["elevationMeters"]?.doubleValue, e.isFinite {
-            return NameChoice(text: "\(c.text) \(Int(e.rounded())) m", key: c.key, fallback: c.fallback)
+        // Further fields in order; an absent value is skipped (no stray separator, no invented code).
+        var text = c.text, missing = 0
+        for field in source.layer.labels.fields.dropFirst() {
+            switch field {
+            case .elevation:
+                if let e = f.properties["elevationMeters"]?.doubleValue, e.isFinite { text += " \(Int(e.rounded())) m" } else { missing += 1 }
+            case .iata:
+                if let code = f.properties["identifiers.iata"]?.stringValue, !code.isEmpty { text += " (\(code))" } else { missing += 1 }
+            case .name:
+                break
+            }
         }
-        return c
+        return NameChoice(text: text, key: c.key, fallback: c.fallback, missingFields: missing)
     }
 
     func labelAnchor(_ f: LabelFeature) -> GeoCoordinate? {

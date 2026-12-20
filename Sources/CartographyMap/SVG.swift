@@ -13,8 +13,14 @@ import Foundation
 /// references.
 public struct SVGRenderer: Sendable {
     public var digits: Int
+    /// Douglas–Peucker tolerance in output units for fills and outlines (level of detail);
+    /// nil draws every projected vertex.
+    public var simplification: Double?
 
-    public init(digits: Int = 2) { self.digits = digits }
+    public init(digits: Int = 2, simplification: Double? = nil) {
+        self.digits = digits
+        self.simplification = simplification
+    }
 
     public func render(_ map: ResolvedMap) -> String {
         render(map.scene, title: map.spec.preset.map { "\($0.id) v\($0.version)" }, attribution: map.catalogID)
@@ -35,11 +41,13 @@ public struct SVGRenderer: Sendable {
             let feature = item.feature.map { " data-feature=\"\(escape($0.rawValue))\"" } ?? ""
             let focus = item.isFocus ? " data-focus=\"true\"" : ""
             let opacity = item.style.opacity < 1 ? " opacity=\"\(number(item.style.opacity))\"" : ""
-            if !item.area.polygons.isEmpty, item.style.fill != .none {
-                out += "<path\(feature)\(focus) d=\"\(item.area.svgPathData(digits: digits))\" fill=\"\(item.style.fill)\" stroke=\"none\"\(opacity)/>\n"
+            let area = simplification.map { item.area.simplified(tolerance: $0) } ?? item.area
+            let outline = simplification.map { item.outline.simplified(tolerance: $0) } ?? item.outline
+            if !area.polygons.isEmpty, item.style.fill != .none {
+                out += "<path\(feature)\(focus) d=\"\(area.svgPathData(digits: digits))\" fill=\"\(item.style.fill)\" stroke=\"none\"\(opacity)/>\n"
             }
-            if !item.outline.isEmpty, item.style.stroke != .none, item.style.strokeWidth > 0 {
-                out += "<path\(feature)\(focus) d=\"\(item.outline.svgPathData(digits: digits))\" fill=\"none\" stroke=\"\(item.style.stroke)\" stroke-width=\"\(number(item.style.strokeWidth))\" stroke-linejoin=\"round\" stroke-linecap=\"round\"\(opacity)/>\n"
+            if !outline.isEmpty, item.style.stroke != .none, item.style.strokeWidth > 0 {
+                out += "<path\(feature)\(focus) d=\"\(outline.svgPathData(digits: digits))\" fill=\"none\" stroke=\"\(item.style.stroke)\" stroke-width=\"\(number(item.style.strokeWidth))\" stroke-linejoin=\"round\" stroke-linecap=\"round\"\(opacity)/>\n"
             }
             for p in item.points {
                 let stroke = item.style.stroke == .none || item.style.strokeWidth <= 0 ? "" :
