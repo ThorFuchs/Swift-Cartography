@@ -1,0 +1,9 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "features", "refs": [{"kind": "admin0", "namespace": "iso3166-1:alpha3", "value": "ATA"}]},
+ "extent": {"kind": "fitSubject"},
+ "projection": {"kind": "automatic", "goal": "equalArea"},
+ "theme": {"id": "politicalAtlas", "version": 1},
+ "layers": [{"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area"}],
+ "frame": {"width": 700, "height": 600, "unit": "pt", "padding": 16},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 30, "latitudeStep": 10},
+                 {"kind": "locatorInset", "corner": "bottomRight", "diameter": 100}]}

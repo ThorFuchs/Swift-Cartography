@@ -182,8 +182,25 @@ public enum MapWire {
                 throw .unsupported("\(path).rollDegrees other than 0")
             }
             return .orthographic(center: try coordinate(try required(o["center"], path + ".center"), path + ".center"))
+        case "naturalEarth1":
+            let o = try object(v, path, allowed: ["kind", "centralMeridian"])
+            let cm = try o["centralMeridian"].map { (c: JSONValue) throws(MapError) -> Double in try number(c, path + ".centralMeridian") } ?? 0
+            return .naturalEarth1(centralMeridian: cm)
+        case "albers":
+            let o = try object(v, path, allowed: ["kind", "standardParallels", "centralMeridian"])
+            let cm = try o["centralMeridian"].map { (c: JSONValue) throws(MapError) -> Double in try number(c, path + ".centralMeridian") }
+            var parallels: [Double]?
+            if let p = o["standardParallels"] {
+                let items = try array(p, path + ".standardParallels")
+                guard items.count == 2 else { throw .wire(path: path + ".standardParallels", reason: "expected two standard parallels") }
+                parallels = try items.enumerated().map { (i, x) throws(MapError) -> Double in try number(x, "\(path).standardParallels[\(i)]") }
+            }
+            return .albers(standardParallels: parallels, centralMeridian: cm)
+        case "azimuthalEqualArea":
+            let o = try object(v, path, allowed: ["kind", "center"])
+            return .azimuthalEqualArea(center: try coordinate(try required(o["center"], path + ".center"), path + ".center"))
         default:
-            throw .unsupported("projection \(kind) (admitted in SC02: equalEarth, equirectangular, orthographic, automatic)")
+            throw .unsupported("projection \(kind) (admitted: equalEarth, equirectangular, orthographic, naturalEarth1, albers, azimuthalEqualArea, automatic)")
         }
     }
 
@@ -266,8 +283,16 @@ public enum MapWire {
             let o = try object(v, path, allowed: ["kind", "longitudeStep", "latitudeStep"])
             return .graticule(longitudeStep: try number(try required(o["longitudeStep"], path + ".longitudeStep"), path + ".longitudeStep"),
                               latitudeStep: try number(try required(o["latitudeStep"], path + ".latitudeStep"), path + ".latitudeStep"))
+        case "locatorInset":
+            let o = try object(v, path, allowed: ["kind", "corner", "diameter", "margin"])
+            let corner = try o["corner"].map { (c: JSONValue) throws(MapError) -> InsetCorner in
+                try enumValue(c, path + ".corner", InsetCorner.init(rawValue:))
+            } ?? .bottomRight
+            let diameter = try o["diameter"].map { (d: JSONValue) throws(MapError) -> Double in try number(d, path + ".diameter") } ?? 120
+            let margin = try o["margin"].map { (d: JSONValue) throws(MapError) -> Double in try number(d, path + ".margin") } ?? 10
+            return .locatorInset(corner: corner, diameter: diameter, margin: margin)
         default:
-            throw .unsupported("decoration \(kind) (admitted: water, graticule, sphereOutline)")
+            throw .unsupported("decoration \(kind) (admitted: water, graticule, sphereOutline, locatorInset)")
         }
     }
 

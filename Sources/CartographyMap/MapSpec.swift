@@ -103,13 +103,20 @@ public enum Extent: Sendable, Equatable {
 /// How the subject differs from its context.
 public enum FocusMode: String, Sendable, Equatable { case none, isolate, highlight }
 
-/// The projections qualified by SC02. Others in declarations.md are rejected until admitted.
+/// The projections qualified by SC02 and SC06. Others in declarations.md are rejected until admitted.
 public enum ProjectionRequest: Sendable, Equatable {
     /// The resolver chooses among admitted profiles by goal and extent and records its choice.
     case automatic(goal: ProjectionGoal)
     case equalEarth(centralMeridian: Double)
     case equirectangular(centralMeridian: Double)
     case orthographic(center: GeoCoordinate)
+    /// Natural Earth I: compromise world projection.
+    case naturalEarth1(centralMeridian: Double)
+    /// Albers conic equal-area. `standardParallels` nil: one sixth of the view's latitude
+    /// span inside its south and north edges. `centralMeridian` nil: the view's centre.
+    case albers(standardParallels: [Double]?, centralMeridian: Double?)
+    /// Lambert azimuthal equal-area centred on `center` (polar and regional maps).
+    case azimuthalEqualArea(center: GeoCoordinate)
 }
 
 public enum ProjectionGoal: String, Sendable, Equatable {
@@ -118,6 +125,12 @@ public enum ProjectionGoal: String, Sendable, Equatable {
     case reference
     /// Orthographic centred on the subject (or 0°, 0° for the world).
     case globe
+    /// Area-true maps for thematic use. World: Equal Earth. A view reaching beyond 85° or
+    /// centred beyond 60°: azimuthal equal-area (on the pole when it touches one).
+    /// A view wider than 200°: Equal Earth on the view. Otherwise a view centred
+    /// between 15° and 60° and at least as wide as tall: Albers conic with
+    /// one-sixth parallels; any other view: azimuthal equal-area on its centre.
+    case equalArea
 }
 
 /// A paint: sRGB `#RRGGBB` or none.
@@ -329,7 +342,12 @@ public enum Decoration: Sendable, Equatable {
     case graticule(longitudeStep: Double, latitudeStep: Double)
     /// The outline of the visible Earth (sphere edge).
     case sphereOutline
+    /// A small orthographic globe in a corner, centred on the view, with the
+    /// view's extent outlined. Only for windows (bounds or fitSubject extents).
+    case locatorInset(corner: InsetCorner, diameter: Double, margin: Double)
 }
+
+public enum InsetCorner: String, Sendable, Equatable, CaseIterable { case topLeft, topRight, bottomLeft, bottomRight }
 
 /// A preset reference: S01, S02, S07, S09, S11 or S12 at version 1.
 public struct PresetRef: Sendable, Equatable {

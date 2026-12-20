@@ -13,7 +13,7 @@ struct D3DifferentialTests {
         let raw: [String: Any]
         var testDescription: String {
             var parts = ["\(raw["geometry"]!)", "\(raw["profile"]!)"]
-            for key in ["rotate", "center", "clipExtent", "fitExtent", "precision"] where raw[key] != nil {
+            for key in ["parallels", "clipAngle", "rotate", "center", "clipExtent", "fitExtent", "precision"] where raw[key] != nil {
                 parts.append("\(key)=\(raw[key]!)")
             }
             return parts.joined(separator: " ")
@@ -47,6 +47,8 @@ struct D3DifferentialTests {
 
     static func projection(_ c: [String: Any], _ geometry: ProjectableGeometry) -> Projection? {
         var p = Projection(Projection.Profile(rawValue: c["profile"] as! String)!)
+        if let v = c["parallels"] as? [Double] { p = Projection.conicEqualArea(parallels: (v[0], v[1])) }
+        if let a = c["clipAngle"] as? Double { p = p.clipped(.circle(degrees: a)) }
         if let r = c["rotate"] as? [Double] { p = p.rotated(r[0], r[1], r.count > 2 ? r[2] : 0) }
         if let v = c["center"] as? [Double] { p = p.centered(longitude: v[0], latitude: v[1]) }
         if let s = c["scale"] as? Double { p = p.scaled(s) }

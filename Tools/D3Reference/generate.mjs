@@ -31,6 +31,9 @@ const profiles = {
   equirectangular: () => d3.geoEquirectangular(),
   equalEarth: () => d3.geoEqualEarth(),
   orthographic: () => d3.geoOrthographic(),
+  naturalEarth1: () => d3.geoNaturalEarth1(),
+  conicEqualArea: () => d3.geoConicEqualArea(),
+  azimuthalEqualArea: () => d3.geoAzimuthalEqualArea(),
 };
 
 const cases = [];
@@ -53,9 +56,27 @@ add("ne:rus", "orthographic", { rotate: [-100, -60], precision: 0.1 });
 add("seam-line", "orthographic", { rotate: [180, 0], precision: 0 });
 add("ne:zaf", "equalEarth", { fitExtent: [[10, 10], [790, 490]] });
 add("ne:fji", "orthographic", { rotate: [-178, 17], fitExtent: [[0, 0], [400, 400]] });
+// SC06 part 2: Natural Earth I, Albers conic equal-area, Lambert azimuthal equal-area.
+for (const g of ["ne:fji", "ne:zaf", "ne:ata", "seam-line", "polar-cap", "box-with-hole", "points", "meridian-over-pole", "sphere"]) {
+  add(g, "naturalEarth1");
+  add(g, "conicEqualArea");
+  add(g, "azimuthalEqualArea");
+}
+add("ne:rus", "naturalEarth1", { rotate: [-150, 0] });
+add("ne:rus", "conicEqualArea", { parallels: [50, 70], rotate: [-100, 0], center: [0, 62] });
+add("ne:zaf", "conicEqualArea", { parallels: [-35, -20], rotate: [-25, 0], fitExtent: [[10, 10], [790, 490]] });
+add("big-box", "conicEqualArea", { parallels: [-20, 20] });
+add("ne:ata", "azimuthalEqualArea", { rotate: [0, 90], fitExtent: [[10, 10], [490, 490]] });
+add("polar-cap", "azimuthalEqualArea", { rotate: [0, -90] });
+add("ne:fji", "azimuthalEqualArea", { rotate: [-178, 17], precision: 0.1 });
+add("ne:rus", "azimuthalEqualArea", { rotate: [-100, -90], clipExtent: [[200, 50], [760, 450]] });
+add("ne:ata", "azimuthalEqualArea", { rotate: [0, -90], clipAngle: 170 });
+add("sphere", "azimuthalEqualArea", { rotate: [0, -90], clipAngle: 170 });
 
 function configure(c) {
   const p = profiles[c.profile]();
+  if (c.parallels) p.parallels(c.parallels);
+  if (c.clipAngle) p.clipAngle(c.clipAngle);
   if (c.rotate) p.rotate(c.rotate);
   if (c.center) p.center(c.center);
   if (c.scale) p.scale(c.scale);

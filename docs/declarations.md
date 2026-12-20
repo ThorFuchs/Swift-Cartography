@@ -148,11 +148,12 @@ Use an enum with associated values, not dozens of nullable properties on one rec
 
 | kind | Properties | Caveat |
 | --- | --- | --- |
-| automatic | goal: reference / equalArea / conformal / globe / centeredDistance; optional center hint | Resolver consults geographic view/extent, suitable admitted profiles; record selected kind and every parameter. If no supported match, error, not silent fallback. |
+| automatic | goal: reference / equalArea / conformal / globe / centeredDistance; optional center hint | Resolver consults geographic view/extent, suitable admitted profiles; record selected kind and every parameter. If no supported match, error, not silent fallback. SC06 admits `equalArea`: world → Equal Earth; a view beyond ±85° → azimuthal equal-area on the pole; centred beyond ±60° → azimuthal equal-area on the view; wider than 200° → Equal Earth on the view; centred between 15° and 60°, on one side of the Equator and at least as wide as tall → Albers; otherwise azimuthal equal-area on the view. |
 | naturalEarth1, equalEarth, equirectangular | centralMeridian (default 0); admitted model | Full-world profiles; equirectangular for grid/debug/simple view. |
 | orthographic | center: coordinate; optional rollDegrees | Exactly one visible hemisphere; horizon clipping. |
-| albers, lambertConformalConic | center/centralMeridian/originLatitude represented as center coordinate; standardParallels [two degrees]; optional roll if qualified | Valid conic parameters and geographic domain; suitable regional fit, not every extent. |
+| albers, lambertConformalConic | center/centralMeridian/originLatitude represented as center coordinate; standardParallels [two degrees]; optional roll if qualified | Valid conic parameters and geographic domain; suitable regional fit, not every extent. SC06 admits `albers` as {standardParallels?, centralMeridian?}: omitted parallels sit one sixth of the view's latitude span inside its edges, an omitted meridian is the view's centre; whole-world extents are rejected; parallels symmetric around the Equator fall back to cylindrical equal-area (as d3). |
 | azimuthalEquidistant | center:coordinate; optional rollDegrees | Distances from origin under admitted spherical model, antipodal limit. |
+| azimuthalEqualArea | center: coordinate | Admitted in SC06: Lambert azimuthal equal-area for polar and regional maps; clipped at 170° from the centre (d3's 180° − 1e-3 inverts polygons that enclose the antipode), at 90° for a hemisphere extent. |
 | mercator | centralMeridian, maxAbsLatitude (required) | Explicit finite clipping limit; incompatible with full world extent unless declared clipped bounds. |
 | polarStereographic (later) | pole, centralMeridian, admitted parameters | No support until qualified. |
 
@@ -205,6 +206,8 @@ A theme is a versioned semantic role table with optional cartographic political 
 | LabelField | name, shortName, elevation, iata, icao, gpsCode, qualifiedSourceCode, or staticText token if supplied by author; validate per role and available metadata |
 | DecorationSpec | type-tagged graticule (longitudeStep/latitudeStep, optional ticks), neatline, title (text), attribution (source policy), symbolKey (reference roles), scaleBar (reference location/metric/units), northIndicator (reference location), geographic annotation (coordinates/feature reference), screen annotation, explicit reference parallels |
 | InsetSpec | id, normalized rectangle [x,y,width,height] in parent **content frame** units [0,1], child MapRequest, optional border/connector | 
+
+SC06 admits one narrow inset form ahead of InsetSpec: the decoration `locatorInset {corner: topLeft|topRight|bottomLeft|bottomRight (default bottomRight), diameter (default 120, ≥ 40), margin (default 10)}`. It draws an orthographic globe centred on the view (water, land or else countries, the view's outline, the globe edge), only for window extents (bounds, fitSubject); diameter plus margins must fit within half the frame. A view smaller than 4 output units on the globe is marked by a point. The disc is a hard obstacle for label placement. General InsetSpec (child MapRequest in a normalized rectangle) stays on hold.
 
 Layer labels with ["name","iata"] use name then code separated by theme's declared formatter; skip absent optional code and diagnose, no stray separators or fake code. Elevation formatting requires admitted value/unit; do not convert absent datum to precision claim. Global label mode off suppresses layer labels; decorations/title unaffected. Font family fallback and exact metrics recorded; strings localized only from catalog/explicit author text. NameForm is language-independent and labels never identity.
 
