@@ -2,12 +2,19 @@
 import CartographyCore
 import CartographyNaturalEarth
 import CartographyProjection
+import Foundation
 
 /// An author-supplied feature: scoped id and explicit geometry. No catalog needed.
 public struct AuthorFeature: Sendable {
     public let id: String
     public let geometry: GeoGeometry
-    public init(id: String, geometry: GeoGeometry) { self.id = id; self.geometry = geometry }
+    /// Label text for author points; author features are never named from the catalog.
+    public let label: String?
+    public init(id: String, geometry: GeoGeometry, label: String? = nil) {
+        self.id = id
+        self.geometry = geometry
+        self.label = label
+    }
 }
 
 /// Resolves a MapSpec: binds subject and layers, chooses and fits the projection,
@@ -37,7 +44,6 @@ public struct MapResolver: Sendable {
     ]
 
     public func resolve(_ spec: MapSpec) throws(MapError) -> ResolvedMap {
-        guard spec.labels == .off else { throw .unsupported("label placement (labels on) arrives with SC05b") }
         let theme = try ThemeDefinition.resolve(spec.theme)
         var diagnostics: [String] = []
 
@@ -97,9 +103,12 @@ public struct MapResolver: Sendable {
             }
         }
 
-        // 4. Layers, bottom to top.
+        // 4. Layers, bottom to top. Label sources are collected for one global pass.
+        let labelling = spec.labels.mode == .on
+        var labelSources: [LabelSource] = []
         var receipts: [LayerReceipt] = []
         for layer in spec.layers {
+            let labelRole = labelling ? try Self.labelRole(layer, subjectFeatures: subjectFeatures) : nil
             let (features, sourceName, styleBase) = try layerFeatures(layer, theme: theme, subjectFeatures: subjectFeatures,
                                                                       subjectGeometry: subjectGeometry, diagnostics: &diagnostics)
             guard let features else {
@@ -107,7 +116,9 @@ public struct MapResolver: Sendable {
                 continue
             }
             var drawn = 0, clipped = 0
-            for (fid, geometry, properties) in features {
+            var labelSource = labelRole.map { LabelSource(layer: layer, role: $0) }
+            let authorLabels: [String?] = if case .input(let id) = layer.source { (inputs[id] ?? []).map(\.label) } else { [] }
+            for (index, (fid, geometry, properties)) in features.enumerated() {
                 let focus = spec.focus == .highlight && fid.map { subjectIDs.contains($0) } == true
                 var style = styleBase
                 if layer.style.coloring == .politicalClasses {
@@ -125,7 +136,15 @@ public struct MapResolver: Sendable {
                 let item = try portray(geometry, as: layer.portrayal, layer: layer.id, feature: fid, focus: focus,
                                        style: style, projection: projection)
                 if let item { items.append(item); drawn += 1 } else { clipped += 1 }
+                // Only drawn features are label candidates; a feature outside the view is not a suppression.
+                if labelSource != nil, item != nil {
+                    let author = index < authorLabels.count ? authorLabels[index] : nil
+                    if labelSource!.role == .inputPoint, author == nil { continue }
+                    labelSource!.features.append(LabelFeature(id: fid, properties: properties ?? [:], authorText: author,
+                                                              item: item, isFocus: focus, order: index))
+                }
             }
+            if let labelSource { labelSources.append(labelSource) }
             receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: features.count, drawn: drawn,
                                          clippedAway: clipped, omitted: false))
         }
@@ -148,15 +167,62 @@ public struct MapResolver: Sendable {
                                    points: [], style: theme.sphereOutline))
         }
 
+        // 6. One label pass over every labelled layer, above everything else.
+        var placed: [PlacedLabel] = []
+        var labelReceipt: LabelReceipt?
+        if labelling {
+            var overrides: [FeatureID: String] = [:]
+            for o in spec.labels.overrides {
+                guard let f = try resolveSubject(.features([o.ref])).first else { throw .featureNotFound(o.ref) }
+                overrides[f.id] = o.text
+            }
+            var markers: [(FeatureID?, String, PlanarRect)] = []
+            for item in items where item.kind == .point {
+                let r = item.style.markerSize + item.style.strokeWidth / 2
+                for q in item.points { markers.append((item.feature, item.layer, PlanarRect(x0: q.x - r, y0: q.y - r, x1: q.x + r, y1: q.y + r))) }
+            }
+            let zoom = log2(projection.scale / (content.width / (2 * Double.pi)))
+            let placer = LabelPlacer(policy: spec.labels, frame: spec.frame, zoom: (zoom * 1000).rounded() / 1000,
+                                     overrides: overrides, projection: projection)
+            (placed, labelReceipt) = placer.place(labelSources, obstacles: markers)
+        }
+
         let p = projection
         let resolvedProjection = ResolvedProjection(
             kind: kind, rotation: [p.rotation.0, p.rotation.1, p.rotation.2], scale: p.scale,
             translate: [p.translate.x, p.translate.y],
             clipAngle: { if case .circle(let a) = p.clipping { return a } else { return nil } }(),
             clipExtent: p.clipExtent.map { [$0.x0, $0.y0, $0.x1, $0.y1] }, chosenAutomatically: automatic)
-        return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items), projection: resolvedProjection,
+        return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items, labels: placed), projection: resolvedProjection,
                            subjectFeatures: subjectFeatures.map(\.id), layers: receipts, catalogID: catalogID,
-                           diagnostics: diagnostics)
+                           labels: labelReceipt, diagnostics: diagnostics)
+    }
+
+    // MARK: Labels
+
+    /// The label class of a layer, or nil when it carries no labels.
+    /// `inherit` labels the roles with an admitted label class; `on` elsewhere is an error.
+    static func labelRole(_ layer: LayerSpec, subjectFeatures: [CatalogFeature]) throws(MapError) -> LabelRole? {
+        let policy = layer.labels
+        if policy.mode == .off { return nil }
+        let role: LabelRole?
+        switch (layer.source, layer.portrayal) {
+        case (.catalog(.countries), .area): role = .country
+        case (.catalog(.populatedPlaces), .point): role = .place
+        case (.catalog(.elevationPoints), .point): role = .peak
+        case (.catalog(.airports), .point), (.catalog(.ports), .point):
+            role = policy.mode == .on ? .pointOfInterest : nil
+        case (.subject, .area): role = subjectFeatures.isEmpty ? nil : .subjectArea
+        case (.input, .point): role = .inputPoint
+        default: role = nil
+        }
+        if role == nil, policy.mode == .on {
+            throw .unsupported("labels on layer \(layer.id): no admitted label class for this source and portrayal (line and water labels, and areas without a provider anchor, are not admitted)")
+        }
+        if policy.fields.contains(.elevation), role != .peak {
+            throw .invalid("layer \(layer.id): the elevation label field needs elevationPoints")
+        }
+        return role
     }
 
     // MARK: Subject

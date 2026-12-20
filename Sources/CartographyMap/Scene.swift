@@ -25,6 +25,14 @@ public struct SceneItem: Sendable {
 public struct MapScene: Sendable {
     public let frame: MapFrame
     public let items: [SceneItem]
+    /// Labels drawn above every item, in placement order.
+    public let labels: [PlacedLabel]
+
+    public init(frame: MapFrame, items: [SceneItem], labels: [PlacedLabel] = []) {
+        self.frame = frame
+        self.items = items
+        self.labels = labels
+    }
 }
 
 /// The projection actually used, with every parameter (declarations.md: record the choice).
@@ -56,5 +64,7 @@ public struct ResolvedMap: Sendable {
     public let subjectFeatures: [FeatureID]
     public let layers: [LayerReceipt]
     public let catalogID: String?
+    /// The label pass; nil when labels are off.
+    public let labels: LabelReceipt?
     public let diagnostics: [String]
 }

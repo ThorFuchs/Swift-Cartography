@@ -6,8 +6,10 @@ import Foundation
 ///
 /// The adapter draws exactly what the scene holds: fills from clipped
 /// polygons (even-odd never needed: rings keep their roles), strokes from
-/// outlines projected as lines, point markers as circles. Numbers use fixed
-/// decimals; element order is scene order. No fonts, no scripts, no external
+/// outlines projected as lines, point markers as circles, labels as text
+/// with a halo (the family whose advances placed them, then generic
+/// fallbacks; the renderer shapes the text). Numbers use fixed decimals;
+/// element order is scene order. No embedded fonts, scripts or external
 /// references.
 public struct SVGRenderer: Sendable {
     public var digits: Int
@@ -46,6 +48,18 @@ public struct SVGRenderer: Sendable {
             }
         }
         if currentLayer != nil { out += "</g>\n" }
+        if !scene.labels.isEmpty {
+            let family = scene.labels[0].family
+            out += "<g data-layer=\"labels\" font-family=\"'\(escape(family))', 'Noto Sans', sans-serif\" text-anchor=\"middle\" paint-order=\"stroke\" stroke-linejoin=\"round\">\n"
+            for l in scene.labels {
+                let feature = l.feature.map { " data-feature=\"\(escape($0.rawValue))\"" } ?? ""
+                let lang = l.nameKey.hasPrefix("names.localized.") ? " xml:lang=\"\(escape(String(l.nameKey.dropFirst(16))))\"" : ""
+                let dir = l.rightToLeft ? " direction=\"rtl\"" : ""
+                let halo = l.halo == .none || l.haloWidth <= 0 ? "" : " stroke=\"\(l.halo)\" stroke-width=\"\(number(l.haloWidth))\""
+                out += "<text\(feature) data-source-layer=\"\(escape(l.layer))\"\(lang)\(dir) x=\"\(number(l.x))\" y=\"\(number(l.y))\" font-size=\"\(number(l.size))\" font-weight=\"\(l.weight)\" fill=\"\(l.fill)\"\(halo)>\(escape(l.text))</text>\n"
+            }
+            out += "</g>\n"
+        }
         return out + "</svg>\n"
     }
 

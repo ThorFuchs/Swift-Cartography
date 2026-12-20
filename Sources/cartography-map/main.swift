@@ -28,6 +28,14 @@ do {
         let p = map.projection
         print("projection \(p.kind)\(p.chosenAutomatically ? " (automatic)" : "") rotate \(p.rotation) scale \(p.scale) translate \(p.translate)")
         for l in map.layers { print("layer \(l.id) \(l.source): selected \(l.selected), drawn \(l.drawn), clipped away \(l.clippedAway)\(l.omitted ? ", omitted" : "")") }
+        if let r = map.labels {
+            print("labels locale \(r.locale ?? "original") fallbacks \(r.fallbackLocales) density \(r.density.rawValue) zoom \(r.zoom)")
+            for l in r.layers {
+                let why = l.suppressed.sorted { $0.key.rawValue < $1.key.rawValue }.map { "\($0.key.rawValue) \($0.value)" }.joined(separator: ", ")
+                let keys = l.nameKeys.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+                print("labels \(l.id) [\(l.labelClass)]: candidates \(l.candidates), placed \(l.placed); suppressed: \(why.isEmpty ? "none" : why); names: \(keys); fallbacks \(l.fallbacks), estimated widths \(l.estimatedWidths)")
+            }
+        }
         for d in map.diagnostics { print("diagnostic \(d)") }
     }
 } catch {

@@ -1,0 +1,10 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "bounds", "bounds": {"west": 14, "south": -35.5, "east": 34, "north": -21, "longitudeMode": "normal"}},
+ "extent": {"kind": "bounds", "bounds": {"west": 14, "south": -35.5, "east": 34, "north": -21, "longitudeMode": "normal"}},
+ "frame": {"width": 640, "height": 520, "unit": "pt", "padding": 0},
+ "layers": [
+  {"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area"},
+  {"id": "places", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point"}
+ ],
+ "labels": {"mode": "on", "locale": "de"},
+ "decorations": [{"kind": "water"}]}

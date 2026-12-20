@@ -47,17 +47,68 @@ public enum MapWire {
             let to = try object(t, path + ".theme", allowed: ["id", "version"])
             r.theme = ThemeRef(id: try string(to["id"], path + ".theme.id"), version: try int(try required(to["version"], path + ".theme.version"), path + ".theme.version"))
         }
-        if let l = o["labels"] {
-            let lo = try object(l, path + ".labels", allowed: ["mode", "locale", "fallbackLocales", "density", "nameForm"])
-            r.labels = try enumValue(lo["mode"], path + ".labels.mode", LabelMode.init(rawValue:))
-            if r.labels == .off, lo.count > 1 { throw .wire(path: path + ".labels", reason: "labels off takes no other members") }
-        }
+        if let l = o["labels"] { r.labels = try labels(l, path + ".labels") }
         if let d = o["decorations"] {
             var out: [Decoration] = []
             for (i, item) in try array(d, path + ".decorations").enumerated() { out.append(try decoration(item, "\(path).decorations[\(i)]")) }
             r.decorations = out
         }
         return r
+    }
+
+    static func labels(_ v: JSONValue, _ path: String) throws(MapError) -> LabelPolicy {
+        let lo = try object(v, path, allowed: ["mode", "locale", "fallbackLocales", "density", "padding", "overrides", "nameForm"])
+        if lo["nameForm"] != nil { throw .unsupported("\(path).nameForm (short and formal names are not admitted yet)") }
+        let mode = try enumValue(lo["mode"], path + ".mode", LabelMode.init(rawValue:))
+        if mode == .off, lo.count > 1 { throw .wire(path: path, reason: "labels off takes no other members") }
+        var fallbacks: [String] = []
+        if let f = lo["fallbackLocales"] {
+            for (i, item) in try array(f, path + ".fallbackLocales").enumerated() { fallbacks.append(try string(item, "\(path).fallbackLocales[\(i)]")) }
+        }
+        var overrides: [LabelOverride] = []
+        if let list = lo["overrides"] {
+            for (i, item) in try array(list, path + ".overrides").enumerated() {
+                let p = "\(path).overrides[\(i)]"
+                let oo = try object(item, p, allowed: ["ref", "text"])
+                do {
+                    overrides.append(try LabelOverride(ref: try featureRef(try required(oo["ref"], p + ".ref"), p + ".ref"), text: try string(oo["text"], p + ".text")))
+                } catch {
+                    if case .wire = error { throw error }
+                    throw .wire(path: p, reason: error.description)
+                }
+            }
+        }
+        do {
+            return try LabelPolicy(
+                mode: mode, locale: try lo["locale"].map { (t: JSONValue) throws(MapError) -> String in try string(t, path + ".locale") },
+                fallbackLocales: fallbacks,
+                density: try lo["density"].map { (d: JSONValue) throws(MapError) -> LabelPolicy.Density in try enumValue(d, path + ".density", LabelPolicy.Density.init(rawValue:)) } ?? .normal,
+                padding: try lo["padding"].map { (p: JSONValue) throws(MapError) -> Double in try number(p, path + ".padding") } ?? 2,
+                overrides: overrides)
+        } catch {
+            if case .wire = error { throw error }
+            throw .wire(path: path, reason: error.description)
+        }
+    }
+
+    static func featureRef(_ v: JSONValue, _ p: String) throws(MapError) -> FeatureRef {
+        let ro = try object(v, p, allowed: ["kind", "namespace", "value"])
+        return FeatureRef(kind: try string(ro["kind"], p + ".kind"),
+                          namespace: try enumValue(ro["namespace"], p + ".namespace", FeatureRef.Namespace.init(rawValue:)),
+                          value: try string(ro["value"], p + ".value"))
+    }
+
+    static func layerLabels(_ v: JSONValue, _ path: String) throws(MapError) -> LayerLabelPolicy {
+        let lo = try object(v, path, allowed: ["mode", "fields"])
+        let mode = try lo["mode"].map { (m: JSONValue) throws(MapError) -> LayerLabelPolicy.Mode in try enumValue(m, path + ".mode", LayerLabelPolicy.Mode.init(rawValue:)) } ?? .inherit
+        var fields: [LayerLabelPolicy.Field] = [.name]
+        if let f = lo["fields"] {
+            fields = []
+            for (i, item) in try array(f, path + ".fields").enumerated() {
+                fields.append(try enumValue(item, "\(path).fields[\(i)]", LayerLabelPolicy.Field.init(rawValue:)))
+            }
+        }
+        do { return try LayerLabelPolicy(mode: mode, fields: fields) } catch { throw .wire(path: path, reason: error.description) }
     }
 
     static func frame(_ v: JSONValue, _ path: String) throws(MapError) -> MapFrame {
@@ -83,13 +134,7 @@ public enum MapWire {
             let refs = try array(try required(o["refs"], path + ".refs"), path + ".refs")
             guard !refs.isEmpty else { throw .wire(path: path + ".refs", reason: "must not be empty") }
             var out: [FeatureRef] = []
-            for (i, r) in refs.enumerated() {
-                let p = "\(path).refs[\(i)]"
-                let ro = try object(r, p, allowed: ["kind", "namespace", "value"])
-                out.append(FeatureRef(kind: try string(ro["kind"], p + ".kind"),
-                                      namespace: try enumValue(ro["namespace"], p + ".namespace", FeatureRef.Namespace.init(rawValue:)),
-                                      value: try string(ro["value"], p + ".value")))
-            }
+            for (i, r) in refs.enumerated() { out.append(try featureRef(r, "\(path).refs[\(i)]")) }
             return .features(out)
         case "bounds":
             let o = try object(v, path, allowed: ["kind", "bounds"])
@@ -144,13 +189,8 @@ public enum MapWire {
 
     static func layer(_ v: JSONValue, _ path: String) throws(MapError) -> LayerSpec {
         let o = try object(v, path, allowed: ["id", "source", "selection", "requirement", "portrayal", "style", "labels", "filter"])
-        if o["filter"] != nil { throw .unsupported("\(path).filter (typed filters arrive with SC05b)") }
-        if let l = o["labels"] {
-            let lo = try object(l, path + ".labels", allowed: nil)
-            guard lo.count == 1, lo["mode"]?.stringValue == "off" || lo["mode"]?.stringValue == "inherit" else {
-                throw .unsupported("\(path).labels (label placement arrives with SC05b)")
-            }
-        }
+        if o["filter"] != nil { throw .unsupported("\(path).filter (typed filters are not admitted yet)") }
+        let labels = try o["labels"].map { (l: JSONValue) throws(MapError) -> LayerLabelPolicy in try layerLabels(l, path + ".labels") } ?? .inherit
         let so = try object(try required(o["source"], path + ".source"), path + ".source", allowed: nil)
         let sourceKind = try string(so["kind"], path + ".source.kind")
         let source: LayerSpec.Source
@@ -174,7 +214,7 @@ public enum MapWire {
                 selection: try o["selection"].map { (s: JSONValue) throws(MapError) -> LayerSpec.Selection in try enumValue(s, path + ".selection", LayerSpec.Selection.init(rawValue:)) } ?? .all,
                 requirement: try o["requirement"].map { (s: JSONValue) throws(MapError) -> LayerSpec.Requirement in try enumValue(s, path + ".requirement", LayerSpec.Requirement.init(rawValue:)) } ?? .required,
                 portrayal: try enumValue(o["portrayal"], path + ".portrayal", LayerSpec.Portrayal.init(rawValue:)),
-                style: style)
+                style: style, labels: labels)
         } catch {
             throw .wire(path: path, reason: error.description)
         }
@@ -315,10 +355,12 @@ extension MapWire {
             var ids = Set<String>()
             for (i, item) in try array(list, "$.\(id)").enumerated() {
                 let path = "$.\(id)[\(i)]"
-                let o = try object(item, path, allowed: ["id", "geometry"])
+                let o = try object(item, path, allowed: ["id", "geometry", "label"])
                 let fid = try string(o["id"], path + ".id")
                 guard ids.insert(fid).inserted else { throw .wire(path: path + ".id", reason: "repeated id \(fid)") }
-                features.append(AuthorFeature(id: fid, geometry: try geometry(try required(o["geometry"], path + ".geometry"), path + ".geometry")))
+                let label = try o["label"].map { (l: JSONValue) throws(MapError) -> String in try string(l, path + ".label") }
+                if let label, label.allSatisfy(\.isWhitespace) { throw .wire(path: path + ".label", reason: "must not be empty") }
+                features.append(AuthorFeature(id: fid, geometry: try geometry(try required(o["geometry"], path + ".geometry"), path + ".geometry"), label: label))
             }
             out[id] = features
         }

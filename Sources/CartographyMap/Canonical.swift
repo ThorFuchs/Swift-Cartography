@@ -22,11 +22,26 @@ extension MapWire {
             ("frame", obj([("width", num(s.frame.width)), ("height", num(s.frame.height)),
                            ("unit", .string(s.frame.unit.rawValue)), ("padding", num(s.frame.padding))])),
             ("theme", obj([("id", .string(s.theme.id)), ("version", num(Double(s.theme.version)))])),
-            ("labels", obj([("mode", .string(s.labels.rawValue))])),
+            ("labels", labelsValue(s.labels)),
             ("decorations", .array(s.decorations.map(decorationValue))),
         ]
         if let p = s.preset { members.append(("preset", obj([("id", .string(p.id)), ("version", num(Double(p.version)))]))) }
         return obj(members)
+    }
+
+    static func labelsValue(_ l: LabelPolicy) -> JSONValue {
+        guard l.mode == .on else { return obj([("mode", .string("off"))]) }
+        var m: [(String, JSONValue)] = [
+            ("mode", .string("on")), ("fallbackLocales", .array(l.fallbackLocales.map { .string($0) })),
+            ("density", .string(l.density.rawValue)), ("padding", num(l.padding)),
+            ("overrides", .array(l.overrides.map { obj([("ref", featureRefValue($0.ref)), ("text", .string($0.text))]) })),
+        ]
+        if let locale = l.locale { m.append(("locale", .string(locale))) }
+        return obj(m)
+    }
+
+    static func featureRefValue(_ r: FeatureRef) -> JSONValue {
+        obj([("kind", .string(r.kind)), ("namespace", .string(r.namespace.rawValue)), ("value", .string(r.value))])
     }
 
     static func obj(_ members: [(String, JSONValue)]) -> JSONValue {
@@ -46,9 +61,7 @@ extension MapWire {
         switch s {
         case .world: return obj([("kind", .string("world"))])
         case .features(let refs):
-            return obj([("kind", .string("features")), ("refs", .array(refs.map {
-                obj([("kind", .string($0.kind)), ("namespace", .string($0.namespace.rawValue)), ("value", .string($0.value))])
-            }))])
+            return obj([("kind", .string("features")), ("refs", .array(refs.map(featureRefValue)))])
         case .bounds(let b): return obj([("kind", .string("bounds")), ("bounds", boundsValue(b))])
         case .geometry: throw .unsupported("canonical JSON of a geometry subject (wire form not frozen)")
         }
@@ -92,7 +105,8 @@ extension MapWire {
         if let v = s.coloring { style.append(("coloring", .string(v.rawValue))) }
         return obj([("id", .string(l.id)), ("source", source), ("selection", .string(l.selection.rawValue)),
                     ("requirement", .string(l.requirement.rawValue)), ("portrayal", .string(l.portrayal.rawValue)),
-                    ("style", obj(style))])
+                    ("style", obj(style)),
+                    ("labels", obj([("mode", .string(l.labels.mode.rawValue)), ("fields", .array(l.labels.fields.map { .string($0.rawValue) }))]))])
     }
 
     static func decorationValue(_ d: Decoration) -> JSONValue {
