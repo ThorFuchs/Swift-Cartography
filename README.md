@@ -33,7 +33,7 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 - **SC06 part 2 — done:** Natural Earth I, Albers and azimuthal equal-area (D3 differential), automatic equal-area choice, locator globe inset ([report](Reports/SC06-projections-insets.md)).
 - **SC07 — done:** `CartographyStandard` and `CartographyDetail` resource products with pinned packs, consumer isolation checks, release workflow that attaches packs and receipts ([report](Reports/SC07-distribution.md)).
 - **Diagram engine:** `MapDiagrams` registers maps with Swift-DiagramKit: language `map`, SVG everywhere, PDF on Apple ([details](docs/diagram-engine.md)).
-- **SC08 — done:** public API listings with a documentation gate, [support and version policy](docs/support.md), dependency and licence receipts, release-candidate gate in CI and before every tag ([report](Reports/SC08-release-admission.md)). Releases 0.1.0 and 0.2.0 are published.
+- **SC08 — done:** public API listings with a documentation gate, [support and version policy](docs/support.md), dependency and licence receipts, release-candidate gate in CI and before every tag ([report](Reports/SC08-release-admission.md)). Releases 0.1.0, 0.2.0 and 0.3.0 (topology checks) are published.
 - **SC01b — done:** topology checks (self-intersection, crossing rings, hole and polygon nesting) for both edge models; GeoJSON and map author input are rejected when defective, the packs' ten Natural Earth defects are recorded and guarded in CI ([report](Reports/SC01b-topology.md)).
 - **Next:** the remaining HOLD items in the [wave plan](docs/qualification.md) (legend, filters, hemisphere maps, boundary companion layers).
 
