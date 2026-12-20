@@ -1,0 +1,229 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "populated-places",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "Point",
+    "target": "GeoPoint",
+    "edges": "n/a",
+    "note": "LATITUDE/LONGITUDE attributes duplicate the geometry; the geometry wins and a mismatch fails the import."
+  },
+  "identity": {
+    "field": "NE_ID",
+    "namespace": "natural-earth/populated-place",
+    "duplicates": "none observed; an import with duplicates fails"
+  },
+  "rules": [
+    {
+      "fields": [
+        "NE_ID"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "WIKIDATAID"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.wikidata",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "GEONAMESID"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.geonames",
+      "type": "integer",
+      "missing": [
+        "-1"
+      ]
+    },
+    {
+      "fields": [
+        "WOF_ID"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.whosOnFirst",
+      "type": "integer",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "ADM0_A3",
+        "SOV_A3"
+      ],
+      "disposition": "runtime",
+      "target": "relations.{field}",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "ISO_A2"
+      ],
+      "disposition": "runtime",
+      "target": "relations.iso3166Alpha2",
+      "type": "string",
+      "missing": [
+        "-99"
+      ]
+    },
+    {
+      "fields": [
+        "ADM0NAME",
+        "SOV0NAME",
+        "ADM1NAME"
+      ],
+      "disposition": "runtime",
+      "target": "relations.names.{field}",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Names of parents, not identifiers; joins go through codes only."
+    },
+    {
+      "fields": [
+        "NAME"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "NAMEASCII",
+        "NAMEALT",
+        "NAMEPAR",
+        "LS_NAME",
+        "MEGANAME",
+        "LABEL"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.{field}",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "pattern": "(?i)name_(ar|bn|de|el|en|es|fa|fr|he|hi|hu|id|it|ja|ko|nl|pl|pt|ru|sv|tr|uk|ur|vi|zh|zht)",
+      "disposition": "runtime",
+      "target": "names.localized[{1}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "BCP 47 tag from the suffix (zh → zh-Hans, zht → zh-Hant, others lowercase); empty = no localized name, never filled from another language."
+    },
+    {
+      "fields": [
+        "FEATURECLA"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "ADM0CAP",
+        "CAPALT",
+        "WORLDCITY",
+        "MEGACITY"
+      ],
+      "disposition": "runtime",
+      "target": "classification.{field}",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "CAPIN"
+      ],
+      "disposition": "runtime",
+      "target": "classification.capitalNote",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "SCALERANK",
+        "NATSCALE",
+        "LABELRANK",
+        "MIN_ZOOM",
+        "RANK_MAX",
+        "RANK_MIN"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number"
+    },
+    {
+      "fields": [
+        "POP_MAX",
+        "POP_MIN"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.populationEstimate.{field}",
+      "type": "integer",
+      "missing": [
+        "-99"
+      ],
+      "note": "Only for selection and rank; never presented as official current population, POP_MAX and POP_MIN never mixed."
+    },
+    {
+      "pattern": "FCLASS_.*",
+      "disposition": "runtime",
+      "target": "worldview.featureClass[{field}]",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "LATITUDE",
+        "LONGITUDE"
+      ],
+      "disposition": "evidence",
+      "reason": "Duplicates the point geometry; used only for the consistency check."
+    },
+    {
+      "fields": [
+        "TIMEZONE"
+      ],
+      "disposition": "evidence",
+      "reason": "Not authoritative tzdb data (natural-earth.md §2)."
+    },
+    {
+      "fields": [
+        "NOTE",
+        "UN_FID",
+        "POP_OTHER",
+        "MAX_NATSCA"
+      ],
+      "disposition": "evidence",
+      "reason": "Source bookkeeping."
+    },
+    {
+      "pattern": "(MAX_POP\\d+|(MIN|MAX)_(AREAKM|AREAMI|PERKM|PERMI|BBXMIN|BBXMAX|BBYMIN|BBYMAX)|MEAN_BBXC|MEAN_BBYC)",
+      "disposition": "drop",
+      "reason": "Urban-cluster statistics from the LandScan derivation; not geographic catalogue semantics."
+    },
+    {
+      "pattern": "POP(19|20)\\d\\d",
+      "disposition": "drop",
+      "reason": "Historical series and forecasts (UN WUP); statistics belong to consumers."
+    }
+  ],
+  "findings": []
+}

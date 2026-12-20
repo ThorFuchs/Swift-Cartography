@@ -1,0 +1,53 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "coastline",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "PolyLine",
+    "target": "GeoPath parts",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": null,
+    "namespace": "natural-earth/coastline",
+    "duplicates": "n/a",
+    "note": "Geometry-only layer: runtime identity is (scale, record index) and not stable across scales or releases."
+  },
+  "rules": [
+    {
+      "fields": [
+        "featurecla"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "scalerank",
+        "min_zoom"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number",
+      "missing": [
+        ""
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "scale": "10m",
+      "finding": "consecutiveDuplicateVertices: 243",
+      "disposition": "Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.",
+      "status": "resolved"
+    }
+  ]
+}

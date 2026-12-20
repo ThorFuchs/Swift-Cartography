@@ -1,0 +1,13 @@
+{
+  "name": "swift-cartography-d3-reference",
+  "private": true,
+  "description": "Generates the pinned D3-Geo differential reference for CartographyProjection tests (not a runtime dependency).",
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "check": "node generate.mjs --check"
+  },
+  "dependencies": {
+    "d3-geo": "3.1.2"
+  }
+}

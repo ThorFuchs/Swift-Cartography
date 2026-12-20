@@ -1,0 +1,146 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "rivers-lake-centerlines",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "PolyLine",
+    "target": "GeoPath parts",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": "ne_id",
+    "namespace": "natural-earth/rivers-lake-centerlines",
+    "duplicates": "grouped: one feature per ne_id"
+  },
+  "rules": [
+    {
+      "fields": [
+        "ne_id"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "wikidataid"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.wikidata",
+      "type": "string",
+      "missing": [
+        "",
+        "-1"
+      ]
+    },
+    {
+      "fields": [
+        "name"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "name_alt"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.name_alt",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "pattern": "(?i)name_(ar|bn|de|el|en|es|fa|fr|he|hi|hu|id|it|ja|ko|nl|pl|pt|ru|sv|tr|uk|ur|vi|zh|zht)",
+      "disposition": "runtime",
+      "target": "names.localized[{1}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "BCP 47 tag from the suffix (zh → zh-Hans, zht → zh-Hant, others lowercase); empty = no localized name, never filled from another language."
+    },
+    {
+      "fields": [
+        "featurecla"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "scalerank",
+        "min_zoom",
+        "min_label"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "label"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "note"
+      ],
+      "disposition": "evidence",
+      "reason": "Editorial notes."
+    },
+    {
+      "fields": [
+        "dissolve"
+      ],
+      "disposition": "evidence",
+      "reason": "Source build key used by Natural Earth to merge pieces."
+    },
+    {
+      "fields": [
+        "rivernum"
+      ],
+      "disposition": "evidence",
+      "reason": "Source river numbering (10m only); not a stable identifier."
+    }
+  ],
+  "findings": [
+    {
+      "scale": "50m",
+      "finding": "nullShapes: 1",
+      "disposition": "Exclude the record; listed in the pack receipt.",
+      "status": "resolved"
+    },
+    {
+      "scale": "50m",
+      "finding": "identity ne_id: 10 duplicated values",
+      "disposition": "Records sharing ne_id are pieces of one river (they differ only in name_alt, note, dissolve or featurecla). Import groups them into one feature with several path parts in record order. featurecla stays per part (river vs lake centreline); names.variants.name_alt takes the first record's value and differing values of later pieces go to evidence.",
+      "status": "resolved"
+    },
+    {
+      "scale": "10m",
+      "finding": "identity ne_id: 10 duplicated values",
+      "disposition": "Records sharing ne_id are pieces of one river (they differ only in name_alt, note, dissolve or featurecla). Import groups them into one feature with several path parts in record order. featurecla stays per part (river vs lake centreline); names.variants.name_alt takes the first record's value and differing values of later pieces go to evidence.",
+      "status": "resolved"
+    }
+  ]
+}

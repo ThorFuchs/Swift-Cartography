@@ -37,7 +37,8 @@ public struct GeoPath: Sendable, Equatable {
     public var isClosed: Bool { vertices.count > 2 && vertices.first == vertices.last }
 }
 
-/// A closed ring: the last position repeats the first exactly.
+/// A closed ring: the last position repeats the first (exactly for
+/// coordinate-linear edges; as the same point on the sphere for great-circle edges).
 ///
 /// A ring has no role of its own; `GeoPolygon` gives it one (shell or hole).
 /// Its traversal direction matters: the region a ring bounds lies to the
@@ -51,7 +52,9 @@ public struct GeoRing: Sendable, Equatable {
     public init(_ vertices: [GeoCoordinate], edges: EdgeInterpolation,
                 limits: GeometryLimits = .standard) throws(GeoError) {
         guard vertices.count >= 4 else { throw .tooFewVertices(required: 4, found: vertices.count) }
-        guard vertices.first == vertices.last else { throw .ringNotClosed }
+        // Closure means the same position in the lon/lat plane, or the same point on the sphere.
+        let closed = edges == .greatCircle ? vertices[0].isSamePoint(as: vertices[vertices.count - 1]) : vertices.first == vertices.last
+        guard closed else { throw .ringNotClosed }
         try validateChain(vertices, edges: edges, minimum: 4, limits: limits)
         self.vertices = vertices
         self.edges = edges

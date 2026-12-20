@@ -1,0 +1,159 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "airports",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "Point",
+    "target": "GeoPoint",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": "ne_id",
+    "namespace": "natural-earth/airports",
+    "duplicates": "none observed; an import with duplicates fails"
+  },
+  "rules": [
+    {
+      "fields": [
+        "ne_id"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "wikidataid"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.wikidata",
+      "type": "string",
+      "missing": [
+        "",
+        "-1"
+      ]
+    },
+    {
+      "fields": [
+        "name"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "pattern": "(?i)name_(ar|bn|de|el|en|es|fa|fr|he|hi|hu|id|it|ja|ko|nl|pl|pt|ru|sv|tr|uk|ur|vi|zh|zht)",
+      "disposition": "runtime",
+      "target": "names.localized[{1}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "BCP 47 tag from the suffix (zh → zh-Hans, zht → zh-Hant, others lowercase); empty = no localized name, never filled from another language."
+    },
+    {
+      "fields": [
+        "featurecla"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "scalerank"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "iata_code"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.iata",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Validated as three letters; anything else fails the import."
+    },
+    {
+      "fields": [
+        "gps_code"
+      ],
+      "disposition": "runtime",
+      "target": "identifiers.gpsCode",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Not exposed as ICAO until verified."
+    },
+    {
+      "fields": [
+        "abbrev"
+      ],
+      "disposition": "runtime",
+      "target": "names.variants.abbrev",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "type"
+      ],
+      "disposition": "runtime",
+      "target": "classification.type",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "location"
+      ],
+      "disposition": "runtime",
+      "target": "classification.location",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "natlscale"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.natlscale",
+      "type": "number"
+    },
+    {
+      "fields": [
+        "wikipedia",
+        "comments",
+        "wdid_score"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        ""
+      ],
+      "reason": "Links, notes and match scores; no runtime meaning."
+    }
+  ],
+  "findings": []
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "ports",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "Point",
+    "target": "GeoPoint",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": "ne_id",
+    "namespace": "natural-earth/ports",
+    "duplicates": "none observed; an import with duplicates fails"
+  },
+  "rules": [
+    {
+      "fields": [
+        "ne_id"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer"
+    },
+    {
+      "fields": [
+        "name"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "featurecla"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "scalerank"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.{field}",
+      "type": "number",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "natlscale"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.natlscale",
+      "type": "number"
+    },
+    {
+      "fields": [
+        "website"
+      ],
+      "disposition": "evidence",
+      "missing": [
+        ""
+      ],
+      "reason": "External link; no runtime meaning."
+    }
+  ],
+  "findings": []
+}
