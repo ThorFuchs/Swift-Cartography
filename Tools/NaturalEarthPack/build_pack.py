@@ -6,8 +6,8 @@ Reads the pinned originals named in Data/SourceLocks/natural-earth.json (each
 file is verified against its locked SHA-256 before use), applies
 Data/FieldMaps/<role>.json and writes one canonical binary pack per profile:
 
-  standard  1:50m  natural-earth-v5.1.2-standard-50m.scpack
-  detail    1:10m  natural-earth-v5.1.2-detail-10m.scpack
+  standard  1:50m  natural-earth-v5.1.2-standard-50m-r2.scpack
+  detail    1:10m  natural-earth-v5.1.2-detail-10m-r2.scpack
   fixture   1:50m  a small subset for unit tests (committed)
 
 plus a receipt per pack (Data/PackManifests/<id>.json) and Reports/SC04-packs.md.
@@ -47,7 +47,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "NaturalEarthInventory"))
 import inventory  # noqa: E402  (fetch, roster, raw URL)
 
-TOOL_VERSION = "1"
+TOOL_VERSION = "2"
 FORMAT = "swift-cartography/pack@1"
 MAGIC = b"SCNEPACK"
 FORMAT_MAJOR, FORMAT_MINOR = 1, 0
@@ -57,11 +57,11 @@ GEOMETRY_KIND = {"none": 0, "point": 1, "paths": 2, "polygons": 3}
 VALUE_TYPES = ("string", "integer", "number")
 
 PROFILES = {
-    "standard": {"scale": "50m", "file": "natural-earth-v5.1.2-standard-50m.scpack"},
-    "detail": {"scale": "10m", "file": "natural-earth-v5.1.2-detail-10m.scpack"},
-    "fixture": {"scale": "50m", "file": "natural-earth-v5.1.2-fixture-50m.scpack"},
+    "standard": {"scale": "50m", "file": "natural-earth-v5.1.2-standard-50m-r2.scpack"},
+    "detail": {"scale": "10m", "file": "natural-earth-v5.1.2-detail-10m-r2.scpack"},
+    "fixture": {"scale": "50m", "file": "natural-earth-v5.1.2-fixture-50m-r2.scpack"},
 }
-FIXTURE_PACK = ROOT / "Tests/CartographyNaturalEarthTests/Fixtures/natural-earth-v5.1.2-fixture-50m.scpack"
+FIXTURE_PACK = ROOT / "Tests/CartographyNaturalEarthTests/Fixtures/natural-earth-v5.1.2-fixture-50m-r2.scpack"
 # SC07: the released profiles live in their own SwiftPM resource targets, each with
 # its pack, its receipt and a generated pin (id, size, SHA-256) checked at load.
 RESOURCE_TARGETS = {"standard": "CartographyStandard", "detail": "CartographyDetail"}
@@ -252,7 +252,9 @@ def import_layer(role: str, src: dict, scale: str, selection=None) -> dict:
             continue
         source_id = None
         if fmap.id_field:
-            source_id = convert(row[fmap.id_field], "integer", f"{role}[{index}].{fmap.id_field}")
+            # The identifier's spelling can differ between scales (NE_ID at 1:50m, ne_id at 1:10m).
+            id_name = next(n for n in names if n.lower() == fmap.id_field.lower())
+            source_id = convert(row[id_name], "integer", f"{role}[{index}].{id_name}")
         if shape["kind"] == "null":
             excluded.append({"record": index, "sourceID": source_id, "reason": "null shape"})
             receipt["nullShapesExcluded"] += 1
@@ -732,6 +734,14 @@ def fixture_selection(role: str, sources: dict):
     if role == "lakes":
         _, rows = dbf_records(sources[role]["blobs"]["dbf"], "utf-8")
         chosen = {i for i, r in enumerate(rows) if r["ne_id"] == "1159124029"} | set(range(FIXTURE_LIMIT))
+        return lambda i, row: i in chosen
+    if role == "admin0-boundary-lines":
+        # Boundary lines around the southern African fixture countries.
+        shapes = shp_records(sources[role]["blobs"]["shp"])
+        def near(shape) -> bool:
+            points = [p for part in shape.get("parts", []) for p in part]
+            return any(10 <= x <= 40 and -36 <= y <= -15 for x, y in points)
+        chosen = {i for i, s in enumerate(shapes) if near(s)}
         return lambda i, row: i in chosen
     return lambda i, row: i < FIXTURE_LIMIT
 

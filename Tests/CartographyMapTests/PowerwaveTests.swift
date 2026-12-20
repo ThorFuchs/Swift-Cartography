@@ -15,7 +15,7 @@ struct PowerwaveTests {
         try resolver.resolve(try Presets.expand(try MapWire.decodeRequest(try example(name, wave: "SC09"))))
     }
 
-    @Test(arguments: ["world-capitals", "south-africa-gazetteer", "twin-hemispheres", "africa-hemisphere", "world-cities-region"])
+    @Test(arguments: ["world-capitals", "south-africa-gazetteer", "twin-hemispheres", "africa-hemisphere", "world-cities-region", "africa-boundaries"])
     func examplesResolveAndCanonicalizeStably(name: String) throws {
         let spec = try Presets.expand(try MapWire.decodeRequest(try example(name, wave: "SC09")))
         let canonical = try MapWire.canonical(spec)
@@ -108,6 +108,41 @@ struct PowerwaveTests {
         #expect(map.panes.map(\.kind) == ["orthographic", "orthographic"])
         #expect(throws: MapError.invalid("preset S19 needs a hemisphere or twinHemispheres extent")) {
             try Presets.expand(MapRequest(preset: PresetRef(id: "S19", version: 1), extent: .world, frame: frame()))
+        }
+    }
+
+    func receipt(_ layer: LayerSpec) throws -> LayerReceipt {
+        try resolver.resolve(try Presets.expand(MapRequest(subject: .world, extent: .world, projection: .equalEarth(centralMeridian: 0),
+                                                           layers: [layer], frame: frame()))).layers[0]
+    }
+
+    @Test func regionFilterGroupsCountriesAndTheirPlaces() throws {
+        // Fixture countries: South Africa and Lesotho (Africa), Russia, Fiji, Antarctica.
+        let africa = LayerFilter.region(.continent, ["africa"])
+        #expect(try receipt(try LayerSpec(id: "c", source: .catalog(.countries), portrayal: .area, filter: africa)).selected == 2)
+        #expect(try receipt(try LayerSpec(id: "p", source: .catalog(.populatedPlaces), portrayal: .point, filter: africa)).selected == 14)
+        let layer = try LayerSpec(id: "p", source: .catalog(.populatedPlaces), portrayal: .point, filter: .region(.unSubregion, ["Southern africa"]))
+        #expect(layer.filter == .region(.unSubregion, ["Southern Africa"]))
+        #expect(throws: MapError.invalid("layer a: filter region applies to countries and populatedPlaces")) {
+            try LayerSpec(id: "a", source: .catalog(.airports), portrayal: .point, filter: .region(.continent, ["Africa"]))
+        }
+        #expect(throws: MapError.self) {
+            try LayerSpec(id: "a", source: .catalog(.countries), portrayal: .area, filter: .region(.continent, ["Atlantis"]))
+        }
+    }
+
+    @Test func boundaryLayersDrawAsLinesAndDisputedOnesDashed() throws {
+        let land = try receipt(try LayerSpec(id: "b", source: .catalog(.boundaries), portrayal: .line))
+        #expect(land.selected > 0 && land.drawn == land.selected)
+        let international = try receipt(try LayerSpec(id: "b", source: .catalog(.boundaries), portrayal: .line,
+                                                      filter: .featureClass(["International boundary (verify)"])))
+        #expect(international.selected + international.filteredOut == land.selected)
+        let spec = try Presets.expand(MapRequest(subject: .world, extent: .world, projection: .equalEarth(centralMeridian: 0),
+                                                 layers: [try LayerSpec(id: "d", source: .catalog(.disputedBoundaries), portrayal: .line)], frame: frame()))
+        let svg = SVGRenderer().render(try resolver.resolve(spec))
+        #expect(svg.contains("stroke-dasharray=\"2.5 2\""))
+        #expect(throws: MapError.invalid("layer b: area portrayal needs areal geometry (natural-earth/admin0-boundary-lines:1746706295)")) { () throws -> Void in
+            _ = try receipt(try LayerSpec(id: "b", source: .catalog(.boundaries), portrayal: .area))
         }
     }
 }

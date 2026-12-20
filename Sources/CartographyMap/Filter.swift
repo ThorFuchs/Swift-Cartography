@@ -23,6 +23,9 @@ public indirect enum LayerFilter: Sendable, Equatable {
     case adminWithin(FeatureRef)
     /// Features whose geometry meets the bounds (boundary included).
     case intersectsBounds(BoundsSpec)
+    /// Countries, or populated places through their country relation, in one of the named
+    /// regions of a Natural Earth grouping (``admittedRegions``). A grouping, not a political statement.
+    case region(RegionScheme, [String])
     /// Every term holds (unknown when none fails and one is unknown).
     case and([LayerFilter])
     /// Some term holds (unknown when none holds and one is unknown).
@@ -42,6 +45,40 @@ public indirect enum LayerFilter: Sendable, Equatable {
         case none
     }
 
+    /// A Natural Earth grouping of countries.
+    public enum RegionScheme: String, Sendable, Equatable, CaseIterable {
+        /// `CONTINENT`.
+        case continent
+        /// `REGION_UN`: United Nations geoscheme region.
+        case unRegion
+        /// `SUBREGION`: United Nations geoscheme subregion.
+        case unSubregion
+        /// `REGION_WB`: World Bank region.
+        case worldBankRegion
+
+        var field: String {
+            switch self {
+            case .continent: "classification.CONTINENT"
+            case .unRegion: "classification.REGION_UN"
+            case .unSubregion: "classification.SUBREGION"
+            case .worldBankRegion: "classification.REGION_WB"
+            }
+        }
+    }
+
+    /// The region names each scheme admits (Natural Earth v5.1.2, Standard and Detail).
+    public static let admittedRegions: [RegionScheme: [String]] = [
+        .continent: ["Africa", "Antarctica", "Asia", "Europe", "North America", "Oceania", "Seven seas (open ocean)", "South America"],
+        .unRegion: ["Africa", "Americas", "Antarctica", "Asia", "Europe", "Oceania"],
+        .unSubregion: ["Antarctica", "Australia and New Zealand", "Caribbean", "Central America", "Central Asia", "Eastern Africa",
+                       "Eastern Asia", "Eastern Europe", "Melanesia", "Micronesia", "Middle Africa", "Northern Africa",
+                       "Northern America", "Northern Europe", "Polynesia", "Seven seas (open ocean)", "South America",
+                       "South-Eastern Asia", "Southern Africa", "Southern Asia", "Southern Europe", "Western Africa",
+                       "Western Asia", "Western Europe"],
+        .worldBankRegion: ["Antarctica", "East Asia & Pacific", "Europe & Central Asia", "Latin America & Caribbean",
+                           "Middle East & North Africa", "North America", "South Asia", "Sub-Saharan Africa"],
+    ]
+
     /// Deepest admitted nesting of `and`, `or` and `not`.
     public static let maxDepth = 6
     /// Most admitted operations in one filter, combinators included.
@@ -60,6 +97,9 @@ public indirect enum LayerFilter: Sendable, Equatable {
         .elevationPoints: ["mountain", "pass", "depression", "cape", "spot elevation", "plateau"],
         .airports: ["Airport"],
         .ports: ["Port"],
+        .boundaries: ["International boundary (verify)", "Disputed (please verify)", "Line of control (please verify)",
+                      "Indefinite (please verify)", "Indeterminant frontier", "Overlay limit", "Lease limit", "Unrecognized"],
+        .disputedBoundaries: ["Claim boundary", "Breakaway", "Reference line", "Elusive frontier"],
     ]
 
     /// The audited rank field of a role. Land and coastlines carry no usable rank and admit no rank filter.
@@ -71,6 +111,8 @@ public indirect enum LayerFilter: Sendable, Equatable {
         .elevationPoints: "cartography.scalerank",
         .airports: "cartography.scalerank",
         .ports: "cartography.scalerank",
+        .boundaries: "cartography.SCALERANK",
+        .disputedBoundaries: "cartography.SCALERANK",
     ]
 
     static let capitalClasses: [String: CapitalStatus] = [
@@ -123,6 +165,18 @@ public indirect enum LayerFilter: Sendable, Equatable {
             return self
         case .intersectsBounds:
             return self
+        case .region(let scheme, let values):
+            guard role == .countries || role == .populatedPlaces else { throw .invalid("filter region applies to countries and populatedPlaces") }
+            guard !values.isEmpty else { throw .invalid("filter region needs at least one value") }
+            let admitted = Self.admittedRegions[scheme] ?? []
+            var out: [String] = []
+            for v in values {
+                guard let a = admitted.first(where: { $0.lowercased() == v.lowercased() }) else {
+                    throw .invalid("filter region: \(v) is not a \(scheme.rawValue) (admitted: \(admitted.joined(separator: ", ")))")
+                }
+                if !out.contains(a) { out.append(a) }
+            }
+            return .region(scheme, out)
         case .and(let list), .or(let list):
             guard !list.isEmpty else { throw .invalid("filter and/or needs at least one term") }
             var out: [LayerFilter] = []
@@ -174,12 +228,16 @@ struct BoundFilter {
     let idSets: [Set<FeatureID>]
     /// Country codes (`ADM0_A3`) per `adminWithin` operation, in operation order.
     let countryCodes: [String]
+    /// Country properties by Natural Earth code, for region filters on populated places.
+    let countries: [String: [String: PropertyValue]]
 
-    init(_ filter: LayerFilter, role: CatalogRole, resolve: (FeatureRef) throws(MapError) -> CatalogFeature) throws(MapError) {
+    init(_ filter: LayerFilter, role: CatalogRole, resolve: (FeatureRef) throws(MapError) -> CatalogFeature,
+         countries loadCountries: () throws(MapError) -> [CatalogFeature] = { [] }) throws(MapError) {
         self.filter = filter
         self.role = role
         var idSets: [Set<FeatureID>] = []
         var codes: [String] = []
+        var needsCountries = false
         func walk(_ f: LayerFilter) throws(MapError) {
             switch f {
             case .ids(let refs):
@@ -194,6 +252,8 @@ struct BoundFilter {
                     throw .invalid("filter adminWithin: \(ref) has no Natural Earth country code")
                 }
                 codes.append(code)
+            case .region:
+                needsCountries = role == .populatedPlaces
             case .and(let list), .or(let list):
                 for t in list { try walk(t) }
             case .not(let inner):
@@ -205,6 +265,13 @@ struct BoundFilter {
         try walk(filter)
         self.idSets = idSets
         self.countryCodes = codes
+        var byCode: [String: [String: PropertyValue]] = [:]
+        if needsCountries {
+            for c in try loadCountries() {
+                if let code = c.properties["identifiers.naturalEarthAdm0A3"]?.stringValue { byCode[code] = c.properties }
+            }
+        }
+        self.countries = byCode
     }
 
     func evaluate(_ feature: CatalogFeature) -> FilterTruth {
@@ -233,6 +300,14 @@ struct BoundFilter {
             return code == countryCodes[codes] ? .yes : .no
         case .intersectsBounds(let b):
             return GeoBoxTest(b).meets(feature.geometry.geoGeometry) ? .yes : .no
+        case .region(let scheme, let values):
+            var source = p
+            if role == .populatedPlaces {
+                guard let code = p["relations.ADM0_A3"]?.stringValue, let country = countries[code] else { return .unknown }
+                source = country
+            }
+            guard let v = source[scheme.field]?.stringValue else { return .unknown }
+            return values.contains(v) ? .yes : .no
         case .and(let list):
             // Evaluate every term so the id and code cursors stay aligned.
             return FilterTruth.all(list.map { evaluate($0, feature, &ids, &codes) })

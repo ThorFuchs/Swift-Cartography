@@ -91,6 +91,26 @@
       "only50m": 0,
       "only10m": 938,
       "only50mSample": []
+    },
+    {
+      "role": "admin0-boundary-lines",
+      "field": "ne_id",
+      "records50m": 390,
+      "records10m": 515,
+      "shared": 382,
+      "only50m": 0,
+      "only10m": 132,
+      "only50mSample": []
+    },
+    {
+      "role": "admin0-disputed-boundary-lines",
+      "field": "ne_id",
+      "records50m": 34,
+      "records10m": 75,
+      "shared": 34,
+      "only50m": 0,
+      "only10m": 41,
+      "only50mSample": []
     }
   ]
 }

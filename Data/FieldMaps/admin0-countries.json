@@ -251,8 +251,10 @@
         "SUBREGION",
         "REGION_WB"
       ],
-      "disposition": "evidence",
-      "reason": "Grouping labels; useful for filters later, not admitted until a filter contract exists."
+      "disposition": "runtime",
+      "target": "classification.{field}",
+      "type": "string",
+      "note": "Grouping labels for the typed region filter (SC09); a classification by Natural Earth, not a political statement."
     },
     {
       "fields": [

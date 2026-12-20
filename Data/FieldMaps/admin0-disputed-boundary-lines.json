@@ -1,0 +1,169 @@
+{
+  "schema": "swift-cartography/field-map@1",
+  "role": "admin0-disputed-boundary-lines",
+  "provider": "natural-earth",
+  "release": "v5.1.2",
+  "geometry": {
+    "source": "PolyLine",
+    "target": "GeoPath parts",
+    "orientation": "Shapefile rings: shells clockwise, holes counter-clockwise. Reverse every ring to interior-left and count reversals in the pack receipt; ring roles come from the shapefile part order (a clockwise ring starts a polygon, counter-clockwise rings are its holes).",
+    "edges": "coordinateLinear",
+    "consecutiveDuplicateVertices": "Remove exact consecutive repeats (no geometric content in coordinate-linear chains) and count them per layer in the pack receipt.",
+    "nullShapes": "Exclude the record from runtime geometry and list its source record index and identifier in the pack receipt."
+  },
+  "identity": {
+    "field": "ne_id",
+    "namespace": "natural-earth/admin0-disputed-boundary-lines",
+    "duplicates": "grouped: one feature per ne_id"
+  },
+  "rules": [
+    {
+      "fields": [
+        "NE_ID",
+        "ne_id"
+      ],
+      "disposition": "runtime",
+      "target": "identity.sourceID",
+      "type": "integer",
+      "note": "NE_ID at 1:50m, ne_id at 1:10m: the same identifier under two spellings."
+    },
+    {
+      "fields": [
+        "FEATURECLA"
+      ],
+      "disposition": "runtime",
+      "target": "featureClass",
+      "type": "string"
+    },
+    {
+      "fields": [
+        "NAME"
+      ],
+      "disposition": "runtime",
+      "target": "names.label",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "SCALERANK"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.SCALERANK",
+      "type": "number",
+      "overflow": "absent",
+      "note": "Source hint; the filter rank for boundary lines."
+    },
+    {
+      "fields": [
+        "MIN_ZOOM"
+      ],
+      "disposition": "runtime",
+      "target": "cartography.MIN_ZOOM",
+      "type": "number",
+      "overflow": "absent"
+    },
+    {
+      "fields": [
+        "ADM0_A3_L",
+        "ADM0_A3_R",
+        "SOV_A3_L",
+        "SOV_A3_R",
+        "BRK_A3"
+      ],
+      "disposition": "runtime",
+      "target": "relations.{field}",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Map units on either side, as typed relations (1:10m only, BRK_A3 both scales)."
+    },
+    {
+      "pattern": "FCLASS_.*",
+      "disposition": "runtime",
+      "target": "worldview.featureClass[{field}]",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Per-viewpoint classification; preserved, never flattened to a recognised/unrecognised flag."
+    },
+    {
+      "fields": [
+        "NOTE",
+        "COMMENT"
+      ],
+      "disposition": "evidence",
+      "reason": "Free-text administration notes; shown in reports, not admitted as data."
+    },
+    {
+      "fields": [
+        "ADM0_USA"
+      ],
+      "disposition": "evidence",
+      "reason": "Source bookkeeping.",
+      "missing": [
+        "-1"
+      ]
+    },
+    {
+      "fields": [
+        "ADM0_LEFT",
+        "ADM0_RIGHT",
+        "BRK_NAME",
+        "BRK_NAME_L",
+        "BRK_NAME_R"
+      ],
+      "disposition": "runtime",
+      "target": "relations.names.{field}",
+      "type": "string",
+      "missing": [
+        ""
+      ],
+      "note": "Names of the parties, not identifiers."
+    },
+    {
+      "fields": [
+        "BRK_A3_L",
+        "BRK_A3_R"
+      ],
+      "disposition": "runtime",
+      "target": "relations.{field}",
+      "type": "string",
+      "missing": [
+        ""
+      ]
+    },
+    {
+      "fields": [
+        "LEFT_LABEL",
+        "RIGHT_LABE"
+      ],
+      "disposition": "evidence",
+      "reason": "Numeric label placement hints, mostly overflowed in the source; not admitted."
+    }
+  ],
+  "findings": [
+    {
+      "scale": "50m",
+      "finding": "consecutiveDuplicateVertices: 2",
+      "disposition": "Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.",
+      "status": "resolved"
+    },
+    {
+      "scale": "10m",
+      "finding": "numericOverflow MIN_ZOOM: 1",
+      "disposition": "Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.",
+      "status": "resolved"
+    },
+    {
+      "scale": "10m",
+      "finding": "numericOverflow SCALERANK: 1",
+      "disposition": "Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.",
+      "status": "resolved"
+    }
+  ]
+}

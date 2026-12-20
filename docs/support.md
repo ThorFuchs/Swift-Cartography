@@ -25,8 +25,8 @@ Swift 6.4 toolchain or newer is required.
 | `CartographyProjection` | projections, clipping, resampling, fitting | none | none |
 | `CartographyNaturalEarth` | reading packs, your own `FeatureStore` | none | none |
 | `CartographyMap` | map declarations, resolver, scene, SVG | none | none |
-| `CartographyStandard` | the Natural Earth 1:50m pack | 7.5 MiB | none |
-| `CartographyDetail` | the Natural Earth 1:10m pack | 41.3 MiB | none |
+| `CartographyStandard` | the Natural Earth 1:50m pack | 7.9 MiB | none |
+| `CartographyDetail` | the Natural Earth 1:10m pack | 42.8 MiB | none |
 | `MapDiagrams` | maps in Swift-DiagramKit (language `map`) | Standard pack | Swift-DiagramKit 0.3.x |
 | `Cartography` | umbrella over the code modules | none | none |
 

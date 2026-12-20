@@ -6,9 +6,9 @@ Date: 2026-12-20. Code: `Sources/CartographyMap/Filter.swift`,
 `Examples/MapDeclarations/SC09/`. Tests: `FilterTests`, `PowerwaveTests`,
 two new golden SVGs.
 
-This wave closes three of the four HOLD items left by SC05: typed layer
-filters, the legend and hemisphere maps. The boundary companion layer needs
-new pack data and follows separately.
+This wave closes the four HOLD items left by SC05: typed layer filters, the
+legend, hemisphere maps and the boundary companion layers (part 2, with new
+pack data and the region filter).
 
 ## Typed filters (declarations.md §5.1)
 
@@ -95,7 +95,7 @@ countries).
 | africa-hemisphere (S19, orthographic) | countries 193 drawn, 49 behind the horizon |
 | world-cities-region (S11) | rivers (`River` and rank ≤ 4): 142 selected, 321 filtered out; cities 58; capitals 202 selected, 84 in view |
 
-All five examples resolve against the fixture pack in tests and keep their
+All examples resolve against the fixture pack in tests and keep their
 canonical JSON stable. Golden SVGs: `twin-hemispheres`,
 `south-africa-gazetteer`.
 
@@ -108,11 +108,47 @@ canonical JSON stable. Golden SVGs: `twin-hemispheres`,
 trailing defaulted parameters. New enum cases and receipt fields need a minor
 release (docs/support.md).
 
+## Part 2: boundary companions and region filter
+
+- Roster: `admin_0_boundary_lines_land` (role `admin0-boundary-lines`, catalog
+  role `boundaries`) and `admin_0_boundary_lines_disputed_areas`
+  (`admin0-disputed-boundary-lines`, `disputedBoundaries`) at both scales,
+  locked, inventoried and mapped field by field
+  (`Data/FieldMaps/admin0-*boundary-lines.json`). The identifier is `NE_ID` at
+  1:50m and `ne_id` at 1:10m; the builder now looks it up without case.
+  Records sharing an identifier (8 at 1:50m, 1 at 1:10m) have identical
+  attributes and are grouped into one feature with several parts.
+- 1:50m boundary lines carry only class, rank and viewpoint classes; 1:10m
+  adds the map units on either side (`relations.ADM0_A3_L/_R`, `SOV_A3_L/_R`)
+  and the line type (land or water indicator). Notes and comments stay
+  evidence.
+- Feature classes: boundaries `International boundary (verify)`,
+  `Disputed (please verify)`, `Line of control (please verify)`,
+  `Indefinite (please verify)`, `Indeterminant frontier`, `Overlay limit`,
+  `Lease limit`, `Unrecognized`; disputed lines `Claim boundary`, `Breakaway`,
+  `Reference line`, `Elusive frontier`. Rank: `SCALERANK`. Per-viewpoint
+  classes (`FCLASS_*`) are kept as worldview properties, as for countries.
+- Theme: boundaries solid, disputed lines dashed (`ResolvedStyle.dash`, drawn
+  by SVG `stroke-dasharray` and by the PDF renderer).
+- Region filter: `CONTINENT`, `REGION_UN`, `SUBREGION`, `REGION_WB` of countries
+  are admitted as `classification.*`. `{"op": "region", "scheme":
+  "continent"|"unRegion"|"unSubregion"|"worldBankRegion", "values": [...]}`
+  applies to countries and, through `relations.ADM0_A3`, to populated places;
+  a place whose country is not in the pack is undecided.
+- New packs, because the bytes changed and a pack id is never reused:
+  `natural-earth-v5.1.2-standard-50m-r2` (8,265,912 bytes),
+  `natural-earth-v5.1.2-detail-10m-r2` (44,847,926 bytes),
+  `natural-earth-v5.1.2-fixture-50m-r2`. Builder version 2. The receipts of
+  the earlier packs stay in `Data/PackManifests`. Topology findings are
+  unchanged (boundary lines are not areas); consumer isolation passes
+  (Standard-only 8,292,739 resource bytes, Detail-only 44,878,668).
+
+Example `africa-boundaries` (Standard): 54 African countries by continent,
+347 international boundary lines and 35 others, 34 claim lines, 56 African
+national capitals (one undecided: its country is not in the pack).
+
 ## HOLD
 
-- Boundary companion layer (Natural Earth admin-0 boundary lines) and the
-  region filter over `CONTINENT`/`REGION_UN`/`SUBREGION`: they need new pack
-  ids and follow as their own change.
 - `withinSubject` and admin hierarchies (`relation: descendant`).
 - Legend texts in other languages; legend for focus styles.
 

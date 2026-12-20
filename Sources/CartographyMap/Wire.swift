@@ -317,6 +317,9 @@ public enum MapWire {
         case "not":
             let o = try object(v, path, allowed: ["op", "term"])
             return .not(try layerFilter(try required(o["term"], path + ".term"), path + ".term"))
+        case "region":
+            let o = try object(v, path, allowed: ["op", "scheme", "values"])
+            return .region(try enumValue(o["scheme"], path + ".scheme", LayerFilter.RegionScheme.init(rawValue:)), try strings(o, "values"))
         case "withinSubject":
             throw .unsupported("\(path).op withinSubject")
         default:

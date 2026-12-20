@@ -459,6 +459,106 @@
       ]
     },
     {
+      "role": "admin0-boundary-lines",
+      "scale": "50m",
+      "layer": "ne_50m_admin_0_boundary_lines_land",
+      "layerVersion": "5.1.0",
+      "files": [
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.shp",
+          "bytes": 339696,
+          "sha256": "16950c1695e39b2721f0c19ecd3b4be6a13565c6c8cbe61b2b834694984a9c40"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.shx",
+          "bytes": 3220,
+          "sha256": "8d1bf4bd9bf7f1bb3c9d0167d56f1b748f04c4ceab5663688990aecd61955cd0"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.dbf",
+          "bytes": 622162,
+          "sha256": "3b817d0866bc0e90032831ad0630125bf1fa3dcc7040bedc379605b9e7d59543"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.prj",
+          "bytes": 147,
+          "sha256": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.VERSION.txt",
+          "bytes": 6,
+          "sha256": "c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_land.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_land.README.html",
+          "bytes": 39495,
+          "sha256": "60eed52b0260e157f7fb896d0019d61327b6c5338d324141f7d704f30a443528"
+        }
+      ]
+    },
+    {
+      "role": "admin0-disputed-boundary-lines",
+      "scale": "50m",
+      "layer": "ne_50m_admin_0_boundary_lines_disputed_areas",
+      "layerVersion": "5.1.2",
+      "files": [
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.shp",
+          "bytes": 12420,
+          "sha256": "131ec9189beb71f4401c266fad27f295976b004830aa642e0cdb08e71380b7fe"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.shx",
+          "bytes": 372,
+          "sha256": "979372cafd72769ffe23420af370d7e085737df3397f804e3277cc90e6173091"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.dbf",
+          "bytes": 65130,
+          "sha256": "f7c6ab5a26ede029327d12ada4d12c5b7414d291798eb6a2f89561cbcd361029"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.prj",
+          "bytes": 147,
+          "sha256": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.VERSION.txt",
+          "bytes": 6,
+          "sha256": "0c9a9d43610d66f4cc3f42da08cae044483de25894a9daf9dc6a76ff75ca9327"
+        },
+        {
+          "path": "50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/50m_cultural/ne_50m_admin_0_boundary_lines_disputed_areas.README.html",
+          "bytes": 38555,
+          "sha256": "1a3f090cd114717ec8afcecccbc186addf0514f9a948f885994f0c2fe2f558e8"
+        }
+      ]
+    },
+    {
       "role": "admin0-countries",
       "scale": "10m",
       "layer": "ne_10m_admin_0_countries",
@@ -907,7 +1007,107 @@
           "sha256": "6f2857c336025a6492860af9b94bb7e151f37d43c4fd680813552460be96c4a1"
         }
       ]
+    },
+    {
+      "role": "admin0-boundary-lines",
+      "scale": "10m",
+      "layer": "ne_10m_admin_0_boundary_lines_land",
+      "layerVersion": "5.1.0",
+      "files": [
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.shp",
+          "bytes": 1295520,
+          "sha256": "b6811b9e2f6ed40b31622e6d261210c5e6afded9b7ad71977d3658293f56373f"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.shx",
+          "bytes": 4220,
+          "sha256": "e4128caba567cd9e0b11f3a2a0f0b18dfc8f0bb3cd03f2535f750887d6b86fe5"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.dbf",
+          "bytes": 1115192,
+          "sha256": "103d9b00b684b0380d8ded830d24a1406ed28cbb6c1f4dc3df21c50cac615403"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.VERSION.txt",
+          "bytes": 6,
+          "sha256": "c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_land.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_land.README.html",
+          "bytes": 40139,
+          "sha256": "173ff3d1e14b17066b219501396a1e3675c08c880095313ecb86aaf9da716098"
+        }
+      ]
+    },
+    {
+      "role": "admin0-disputed-boundary-lines",
+      "scale": "10m",
+      "layer": "ne_10m_admin_0_boundary_lines_disputed_areas",
+      "layerVersion": "5.1.0",
+      "files": [
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.shp",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.shp",
+          "bytes": 65480,
+          "sha256": "b3294d9e15bc093091c3d1524ec120eeafcfc16a188177bc4cbe3d1489f25626"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.shx",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.shx",
+          "bytes": 700,
+          "sha256": "d35a682117ba7f526e51d2c437edf820d8ce7afcec01effc6d0fc4493464c1fd"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.dbf",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.dbf",
+          "bytes": 170619,
+          "sha256": "6d1e7dcfc13474dba5f304427a97190630cd04af9ea2911d2d5711735a761e34"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.prj",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.cpg",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.VERSION.txt",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.VERSION.txt",
+          "bytes": 6,
+          "sha256": "c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd"
+        },
+        {
+          "path": "10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.README.html",
+          "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/10m_cultural/ne_10m_admin_0_boundary_lines_disputed_areas.README.html",
+          "bytes": 42057,
+          "sha256": "bde1583794584b9e1b547070e51f78d2788913aec63cf9a6477e2c7bf8281c76"
+        }
+      ]
     }
   ],
-  "retrievedAt": "2026-12-19T21:30:53Z"
+  "retrievedAt": "2026-12-20T18:58:51Z"
 }

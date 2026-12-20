@@ -13,8 +13,8 @@ struct MapDiagramsTests {
     @Test func descriptorNamesLanguageFilesAndData() {
         let d = MapDiagramEngine.descriptor
         #expect(d.language == .map && d.fenceNames == ["map"] && d.fileExtensions == ["map.json"])
-        #expect(d.engineVersion == "swift-cartography-0.3.0+natural-earth-v5.1.2-standard-50m")
-        #expect(d.upstreamVersion == "natural-earth-v5.1.2-standard-50m" && !d.supportsDarkAppearance)
+        #expect(d.engineVersion == "swift-cartography-0.3.0+natural-earth-v5.1.2-standard-50m-r2")
+        #expect(d.upstreamVersion == "natural-earth-v5.1.2-standard-50m-r2" && !d.supportsDarkAppearance)
     }
 
     @Test func aDocumentWithoutFrameTakesTheRequestSizeOrTheDefault() throws {
@@ -23,7 +23,7 @@ struct MapDiagramsTests {
         #expect(sized.scene.frame.width == 640 && sized.scene.frame.height == 360)
         let plain = try MapDiagramEngine.resolve(DiagramRequest(language: .map, source: Self.world))
         #expect(plain.scene.frame.width == 800 && plain.scene.frame.height == 500)
-        #expect(plain.catalogID == "natural-earth-v5.1.2-standard-50m")
+        #expect(plain.catalogID == "natural-earth-v5.1.2-standard-50m-r2")
         #expect(!plain.scene.labels.isEmpty)
         let framed = #"{"schemaVersion": 1, "preset": {"id": "S01", "version": 1}, "frame": {"width": 300, "height": 200}}"#
         let own = try MapDiagramEngine.resolve(DiagramRequest(language: .map, source: framed, chartSize: DiagramSize(width: 900, height: 900)))
@@ -67,9 +67,9 @@ struct MapDiagramsTests {
     @Test func detailPackRegistersWithItsOwnVersion() throws {
         let pack = try CartographyDetail.pack()
         let registration = try #require(MapDiagramEngine.registrations(pack: pack).first)
-        #expect(registration.descriptor.engineVersion == "swift-cartography-0.3.0+natural-earth-v5.1.2-detail-10m")
+        #expect(registration.descriptor.engineVersion == "swift-cartography-0.3.0+natural-earth-v5.1.2-detail-10m-r2")
         let svg = try MapDiagramEngine.svg(for: DiagramRequest(language: .map, source: #"{"schemaVersion": 1, "preset": {"id": "S07", "version": 1}, "subject": {"kind": "features", "refs": [{"kind": "admin0", "namespace": "naturalEarth:adm0A3", "value": "NOR"}]}}"#), pack: pack)
-        #expect(svg.contains("natural-earth-v5.1.2-detail-10m"))
+        #expect(svg.contains("natural-earth-v5.1.2-detail-10m-r2"))
     }
 
     @MainActor

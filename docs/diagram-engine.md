@@ -8,7 +8,7 @@ Product `MapDiagrams`, type `MapDiagramEngine`, language `map`.
 | Source | a MapRequest in its JSON wire form ([declarations](declarations.md)), `schemaVersion` 1, plus an optional `inputs` member with author points and paths (`{"<input id>": [{"id", "geometry", "label"?}]}`) |
 | Size | the document's `frame`, else `DiagramRequest.chartSize`, else 800 × 500 pt |
 | Data | Natural Earth Standard (1:50m), bundled through `CartographyStandard`; `MapDiagramEngine.registrations(pack:)` takes another pack such as `try CartographyDetail.pack()` |
-| Engine version | `swift-cartography-0.3.0+<pack id>`, for example `swift-cartography-0.3.0+natural-earth-v5.1.2-standard-50m` |
+| Engine version | `swift-cartography-0.3.0+<pack id>`, for example `swift-cartography-0.3.0+natural-earth-v5.1.2-standard-50m-r2` |
 | Platforms | resolution and SVG everywhere (`MapDiagramEngine.resolve`, `svg(for:)`); `render` draws the PDF with CoreGraphics and CoreText, so on Linux it reports `DiagramError.engine` |
 | SVG | yes; labels are text that names Fira Sans with fallbacks, so it is not outlined |
 | PDF | one page, vector geometry, labels as searchable text (Fira Sans where installed, else the system face; CoreText shapes and falls back per script) |

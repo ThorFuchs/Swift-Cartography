@@ -1,20 +1,20 @@
 {
   "schema": "swift-cartography/pack-receipt@1",
-  "id": "natural-earth-v5.1.2-detail-10m",
-  "file": "natural-earth-v5.1.2-detail-10m.scpack",
+  "id": "natural-earth-v5.1.2-detail-10m-r2",
+  "file": "natural-earth-v5.1.2-detail-10m-r2.scpack",
   "format": "swift-cartography/pack@1",
   "formatVersion": "1.0",
   "builder": {
     "tool": "Tools/NaturalEarthPack/build_pack.py",
-    "version": "1"
+    "version": "2"
   },
   "profile": "detail",
   "detail": "10m",
-  "bytes": 43343821,
-  "sha256": "07a5e3f2a554423394e1501cddf7a4b3ad90f49f01b44d52faebaa766b01b6d5",
-  "strings": 195805,
-  "names": 317661,
-  "sourceLock": "1fe69d2aae37dda6dd6856cdaa43db9f3deaf2dd94d14615969be0c0bbec805e",
+  "bytes": 44847926,
+  "sha256": "456cfe3f79e1c0ba76039187766bf77fc99b1fcd5ce3e95480be5f989b644daf",
+  "strings": 196546,
+  "names": 317747,
+  "sourceLock": "7887ff2911b5846afe16035037d117508ed2eb997f534d8ae28bc49fe33622fa",
   "layers": [
     {
       "role": "admin0-countries",
@@ -24,7 +24,7 @@
       "ringsReversed": 4293,
       "sourceRecords": 258,
       "vertices": 548471,
-      "sectionBytes": 8986746,
+      "sectionBytes": 8992938,
       "propertyCoverage": {
         "cartography.HOMEPART": 207,
         "cartography.LABELRANK": 258,
@@ -37,7 +37,11 @@
         "cartography.paletteClass.MAPCOLOR8": 258,
         "cartography.paletteClass.MAPCOLOR9": 258,
         "cartography.scalerank": 258,
+        "classification.CONTINENT": 258,
         "classification.LEVEL": 258,
+        "classification.REGION_UN": 258,
+        "classification.REGION_WB": 258,
+        "classification.SUBREGION": 258,
         "classification.TYPE": 258,
         "featureClass": 258,
         "identifiers.iso3166.ISO_A2": 236,
@@ -671,74 +675,266 @@
       "excluded": [],
       "evidence": [],
       "overflow": []
+    },
+    {
+      "role": "admin0-boundary-lines",
+      "layerVersion": "5.1.0",
+      "duplicateVerticesRemoved": 0,
+      "features": 514,
+      "groupedIdentities": 1,
+      "groupedRecords": 2,
+      "overflowValuesAbsent": 7,
+      "sourceRecords": 515,
+      "vertices": 77295,
+      "sectionBytes": 1377210,
+      "propertyCoverage": {
+        "cartography.LABELRANK": 512,
+        "cartography.MIN_LABEL": 511,
+        "cartography.MIN_ZOOM": 513,
+        "cartography.SCALERANK": 513,
+        "classification.TYPE": 514,
+        "featureClass": 514,
+        "identity.sourceID": 514,
+        "names.label": 16,
+        "relations.ADM0_A3_L": 512,
+        "relations.ADM0_A3_R": 512,
+        "relations.BRK_A3": 61,
+        "relations.SOV_A3_L": 512,
+        "relations.SOV_A3_R": 512,
+        "relations.names.ADM0_ABR_L": 503,
+        "relations.names.ADM0_ABR_R": 510,
+        "relations.names.ADM0_LEFT": 512,
+        "relations.names.ADM0_RIGHT": 512,
+        "worldview.featureClass.FCLASS_AR": 15,
+        "worldview.featureClass.FCLASS_BD": 18,
+        "worldview.featureClass.FCLASS_BR": 16,
+        "worldview.featureClass.FCLASS_CN": 38,
+        "worldview.featureClass.FCLASS_DE": 8,
+        "worldview.featureClass.FCLASS_EG": 13,
+        "worldview.featureClass.FCLASS_ES": 14,
+        "worldview.featureClass.FCLASS_FR": 8,
+        "worldview.featureClass.FCLASS_GB": 8,
+        "worldview.featureClass.FCLASS_GR": 16,
+        "worldview.featureClass.FCLASS_ID": 19,
+        "worldview.featureClass.FCLASS_IL": 14,
+        "worldview.featureClass.FCLASS_IN": 28,
+        "worldview.featureClass.FCLASS_ISO": 14,
+        "worldview.featureClass.FCLASS_IT": 8,
+        "worldview.featureClass.FCLASS_JP": 9,
+        "worldview.featureClass.FCLASS_KO": 8,
+        "worldview.featureClass.FCLASS_MA": 13,
+        "worldview.featureClass.FCLASS_NL": 9,
+        "worldview.featureClass.FCLASS_NP": 14,
+        "worldview.featureClass.FCLASS_OSM": 82,
+        "worldview.featureClass.FCLASS_PK": 28,
+        "worldview.featureClass.FCLASS_PL": 9,
+        "worldview.featureClass.FCLASS_PS": 19,
+        "worldview.featureClass.FCLASS_PT": 10,
+        "worldview.featureClass.FCLASS_RU": 30,
+        "worldview.featureClass.FCLASS_SA": 21,
+        "worldview.featureClass.FCLASS_SE": 7,
+        "worldview.featureClass.FCLASS_TLC": 5,
+        "worldview.featureClass.FCLASS_TR": 22,
+        "worldview.featureClass.FCLASS_TW": 19,
+        "worldview.featureClass.FCLASS_UA": 9,
+        "worldview.featureClass.FCLASS_US": 9,
+        "worldview.featureClass.FCLASS_VN": 10
+      },
+      "excluded": [],
+      "evidence": [],
+      "overflow": [
+        {
+          "record": 464,
+          "sourceID": 1746708827,
+          "field": "LABELRANK"
+        },
+        {
+          "record": 464,
+          "sourceID": 1746708827,
+          "field": "MIN_LABEL"
+        },
+        {
+          "record": 465,
+          "sourceID": 1746708837,
+          "field": "LABELRANK"
+        },
+        {
+          "record": 465,
+          "sourceID": 1746708837,
+          "field": "MIN_LABEL"
+        },
+        {
+          "record": 479,
+          "sourceID": 1746708929,
+          "field": "SCALERANK"
+        },
+        {
+          "record": 479,
+          "sourceID": 1746708929,
+          "field": "MIN_ZOOM"
+        },
+        {
+          "record": 479,
+          "sourceID": 1746708929,
+          "field": "MIN_LABEL"
+        }
+      ]
+    },
+    {
+      "role": "admin0-disputed-boundary-lines",
+      "layerVersion": "5.1.0",
+      "duplicateVerticesRemoved": 0,
+      "features": 75,
+      "overflowValuesAbsent": 2,
+      "sourceRecords": 75,
+      "vertices": 3770,
+      "sectionBytes": 79920,
+      "propertyCoverage": {
+        "cartography.MIN_ZOOM": 74,
+        "cartography.SCALERANK": 74,
+        "featureClass": 75,
+        "identity.sourceID": 75,
+        "names.label": 70,
+        "relations.ADM0_A3_L": 70,
+        "relations.ADM0_A3_R": 70,
+        "relations.BRK_A3": 66,
+        "relations.BRK_A3_L": 44,
+        "relations.BRK_A3_R": 29,
+        "relations.SOV_A3_L": 70,
+        "relations.SOV_A3_R": 70,
+        "relations.names.ADM0_LEFT": 49,
+        "relations.names.ADM0_RIGHT": 49,
+        "relations.names.BRK_NAME_L": 36,
+        "relations.names.BRK_NAME_R": 33,
+        "worldview.featureClass.FCLASS_AR": 38,
+        "worldview.featureClass.FCLASS_BD": 45,
+        "worldview.featureClass.FCLASS_BR": 39,
+        "worldview.featureClass.FCLASS_CN": 57,
+        "worldview.featureClass.FCLASS_DE": 31,
+        "worldview.featureClass.FCLASS_EG": 42,
+        "worldview.featureClass.FCLASS_ES": 30,
+        "worldview.featureClass.FCLASS_FR": 29,
+        "worldview.featureClass.FCLASS_GB": 29,
+        "worldview.featureClass.FCLASS_GR": 38,
+        "worldview.featureClass.FCLASS_ID": 45,
+        "worldview.featureClass.FCLASS_IL": 45,
+        "worldview.featureClass.FCLASS_IN": 56,
+        "worldview.featureClass.FCLASS_ISO": 43,
+        "worldview.featureClass.FCLASS_IT": 36,
+        "worldview.featureClass.FCLASS_JP": 39,
+        "worldview.featureClass.FCLASS_KO": 38,
+        "worldview.featureClass.FCLASS_MA": 38,
+        "worldview.featureClass.FCLASS_NL": 24,
+        "worldview.featureClass.FCLASS_NP": 40,
+        "worldview.featureClass.FCLASS_OSM": 75,
+        "worldview.featureClass.FCLASS_PK": 63,
+        "worldview.featureClass.FCLASS_PL": 38,
+        "worldview.featureClass.FCLASS_PS": 41,
+        "worldview.featureClass.FCLASS_PT": 37,
+        "worldview.featureClass.FCLASS_RU": 46,
+        "worldview.featureClass.FCLASS_SA": 45,
+        "worldview.featureClass.FCLASS_SE": 24,
+        "worldview.featureClass.FCLASS_TLC": 13,
+        "worldview.featureClass.FCLASS_TR": 55,
+        "worldview.featureClass.FCLASS_TW": 50,
+        "worldview.featureClass.FCLASS_UA": 44,
+        "worldview.featureClass.FCLASS_US": 25,
+        "worldview.featureClass.FCLASS_VN": 38
+      },
+      "excluded": [],
+      "evidence": [],
+      "overflow": [
+        {
+          "record": 42,
+          "sourceID": 1746705659,
+          "field": "SCALERANK"
+        },
+        {
+          "record": 42,
+          "sourceID": 1746705659,
+          "field": "MIN_ZOOM"
+        }
+      ]
     }
   ],
   "sections": [
     {
       "name": "strings",
       "offset": 0,
-      "length": 4385951,
-      "sha256": "8e87f2225aabc99b825006bd776627eeab7f04146d17d3eb99682b09f0c27fe4"
+      "length": 4418387,
+      "sha256": "57ca94c8f07fabbc72097e01ce4c3048f6d99b65c38307d3b89fdfa60397c31a"
     },
     {
       "name": "layer:admin0-countries",
-      "offset": 4385951,
-      "length": 8986746,
-      "sha256": "ad18958aa3a3e45b209c37ab628d3012b5a697b7fb63878ae9fbd6a15d608578"
+      "offset": 4418387,
+      "length": 8992938,
+      "sha256": "8383b71c5b36613c54d70cfae364c8cb5d3f30fd0a886258784c916158c0beb3"
     },
     {
       "name": "layer:populated-places",
-      "offset": 13372697,
+      "offset": 13411325,
       "length": 3052394,
-      "sha256": "e6b977c4788109ef6d6f961fcd870d0885a25db5550d3284ec243a4a83b28217"
+      "sha256": "54418159b6a52a443dce54ecd6367a8a460c609d43339454f05ed5d26848f412"
     },
     {
       "name": "layer:land",
-      "offset": 16425091,
+      "offset": 16463719,
       "length": 7194032,
-      "sha256": "aa60a9ec6a8047593d34ceb21760e1befd06ffe13ecb69b07117ab04dd9e574f"
+      "sha256": "d27c4b3913ac06eb4e037d2383cea96371190d2178fb934cdcb48cd33d262ff1"
     },
     {
       "name": "layer:coastline",
-      "offset": 23619123,
+      "offset": 23657751,
       "length": 6811146,
-      "sha256": "506ff25c25d9c9b88aacba517eff71c04e393e3847a0f5a20499499676023085"
+      "sha256": "982ff3bba0711a1876c1800c27b7e0475c417fefa16d25f4e19159f536f6c10d"
     },
     {
       "name": "layer:rivers-lake-centerlines",
-      "offset": 30430269,
+      "offset": 30468897,
       "length": 4493144,
-      "sha256": "c61cc3b3158f6359501ae4f1673e312f23402caab653a94596f1308b54e8f78c"
+      "sha256": "8678b2d57bbbe6cedc6e21acc851c2ac3f5f78b0c8e450f274faf659004a4c9c"
     },
     {
       "name": "layer:lakes",
-      "offset": 34923413,
+      "offset": 34962041,
       "length": 2851792,
-      "sha256": "07d1e9138de9a95a618a4d57f3e0c8e4301cc9264279cc729fd1640f3c86c550"
+      "sha256": "3717bd5ad9609814d938b8964f9638dd7343ceddda1354016a8be6513dee3e0d"
     },
     {
       "name": "layer:elevation-points",
-      "offset": 37775205,
+      "offset": 37813833,
       "length": 172436,
-      "sha256": "bb5e1ebf9bdad403f60d858ab501e666d639961137474db08c5068fa1f05a402"
+      "sha256": "ab4643005518faa04246f94217ae9ef2d0880dcc3e5a5ad2c41808fcc17360d2"
     },
     {
       "name": "layer:airports",
-      "offset": 37947641,
+      "offset": 37986269,
       "length": 196512,
-      "sha256": "c722bb452f52ac48fb0d37a5544e129c34a632d05b17c5d2cedcfc02e18b0d88"
+      "sha256": "9224d686e5298c088e680d11b976be91be82100caf563b65c1d86c229c0decb7"
     },
     {
       "name": "layer:ports",
-      "offset": 38144153,
+      "offset": 38182781,
       "length": 92974,
-      "sha256": "f1c247923b9fe72d3e3282b7fc28618e1e94839cac20c8e5ac0098341912c0a4"
+      "sha256": "f934a7cf174131e399f4a8e94d8ce8b1697991be38d84185e955de5057661b5c"
+    },
+    {
+      "name": "layer:admin0-boundary-lines",
+      "offset": 38275755,
+      "length": 1377210,
+      "sha256": "aad04cfcbcf8edc8114741ba0b4a7baf500a00638b198220c84fea7b071a551a"
+    },
+    {
+      "name": "layer:admin0-disputed-boundary-lines",
+      "offset": 39652965,
+      "length": 79920,
+      "sha256": "b8d234e3a86c03bad3daa9196053b6d5ebdbde99aaaec0ca2a65f20eb4ab56bc"
     },
     {
       "name": "names",
-      "offset": 38237127,
-      "length": 5082580,
-      "sha256": "c270df56e1ca1f10d7fab1bb8c7bde79dd223ad93c28399c7a8ef39a989567ff"
+      "offset": 39732885,
+      "length": 5083956,
+      "sha256": "7a796503cb39af55140c680882aea96bbe966fd839244ab33f4034fe9a16ef0f"
     }
   ]
 }

@@ -52,6 +52,7 @@ public struct MapResolver: Sendable {
         .countries: "admin0-countries", .populatedPlaces: "populated-places", .land: "land",
         .coastlines: "coastline", .rivers: "rivers-lake-centerlines", .lakes: "lakes",
         .elevationPoints: "elevation-points", .airports: "airports", .ports: "ports",
+        .boundaries: "admin0-boundary-lines", .disputedBoundaries: "admin0-disputed-boundary-lines",
     ]
 
     /// Resolves `spec` into a planar scene with receipts; throws when a required layer or subject cannot be bound.
@@ -625,10 +626,12 @@ public struct MapResolver: Sendable {
                 throw .emptyResult("layer \(layer.id): no subject feature belongs to role \(role.rawValue)")
             }
             if let filter = layer.filter {
-                let bound = try BoundFilter(filter, role: role) { (ref: FeatureRef) throws(MapError) -> CatalogFeature in
+                let bound = try BoundFilter(filter, role: role, resolve: { (ref: FeatureRef) throws(MapError) -> CatalogFeature in
                     guard let f = try resolveSubject(.features([ref])).first else { throw .featureNotFound(ref) }
                     return f
-                }
+                }, countries: { () throws(MapError) -> [CatalogFeature] in
+                    do { return try catalog.features(in: Self.storeRoles[.countries]!) } catch { throw .missingCatalog(role: "countries") }
+                })
                 var kept: [CatalogFeature] = []
                 for f in features {
                     switch bound.evaluate(f) {
@@ -784,7 +787,7 @@ public struct MapResolver: Sendable {
 extension ResolvedStyle {
     func overridden(by s: LayerStyle) -> ResolvedStyle {
         ResolvedStyle(fill: s.fill ?? fill, stroke: s.stroke ?? stroke, strokeWidth: s.strokeWidth ?? strokeWidth,
-                      opacity: s.opacity ?? opacity, markerSize: s.markerSize ?? markerSize)
+                      opacity: s.opacity ?? opacity, markerSize: s.markerSize ?? markerSize, dash: dash)
     }
 }
 

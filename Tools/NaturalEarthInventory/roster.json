@@ -18,6 +18,8 @@
     {"role": "lakes", "theme": "physical", "name": "lakes", "id_field": "ne_id"},
     {"role": "elevation-points", "theme": "physical", "name": "geography_regions_elevation_points", "id_field": "ne_id"},
     {"role": "airports", "theme": "cultural", "name": "airports", "id_field": "ne_id"},
-    {"role": "ports", "theme": "cultural", "name": "ports", "id_field": "ne_id"}
+    {"role": "ports", "theme": "cultural", "name": "ports", "id_field": "ne_id"},
+    {"role": "admin0-boundary-lines", "theme": "cultural", "name": "admin_0_boundary_lines_land", "id_field": "ne_id"},
+    {"role": "admin0-disputed-boundary-lines", "theme": "cultural", "name": "admin_0_boundary_lines_disputed_areas", "id_field": "ne_id"}
   ]
 }

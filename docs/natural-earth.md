@@ -133,6 +133,10 @@ User decision: bundle the 50m Standard by default; offer a second compile-time 1
 | Elevation points | B | B |
 | Airports | B | B |
 | Ports | B | B |
+| Admin0 boundary lines on land (SC09) | B | B |
+| Admin0 disputed-area boundary lines (SC09) | B | B |
+
+SC09 adds the two boundary companions (`admin_0_boundary_lines_land`, `admin_0_boundary_lines_disputed_areas`) and admits the country groupings (`CONTINENT`, `REGION_UN`, `SUBREGION`, `REGION_WB`) for the region filter. The packs were rebuilt under new ids with the suffix `-r2`; the earlier pack ids keep their bytes.
 
 These nine upstream compressed archives total approximately 3.05 MB at 50m and 18.22 MB at 10m using the published size anchors above (decimal units; approximate because upstream sizes are rounded). These sums exclude any additional companion layers, generated resources, codec overhead and dependencies; they are not app bundle, package checkout, uncompressed or peak-memory sizes. Source admission still must verify exact variants, files, counts, schemas and checksums. The necessary coherent admin0 boundary-line classification and tiny-country label anchors are priority companion candidates, not a general expansion of scope. Additional admin1, marine or physical labels and ice layers remain useful but are separate scope decisions after evidence; no mandatory roads, rail, bathymetry or rasters.
 

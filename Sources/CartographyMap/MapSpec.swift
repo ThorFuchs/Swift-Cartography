@@ -199,9 +199,14 @@ public struct LayerStyle: Sendable, Equatable {
     public static let inherit = LayerStyle()
 }
 
-/// Catalog roles of declarations.md §2.1 (the nine baseline roles).
+/// Catalog roles of declarations.md §2.1: the nine baseline roles and, since SC09,
+/// the boundary companions (land boundaries between map units and disputed or claimed lines).
 public enum CatalogRole: String, Sendable, Equatable, CaseIterable {
     case countries, populatedPlaces, land, coastlines, rivers, lakes, elevationPoints, airports, ports
+    /// Natural Earth admin-0 boundary lines on land (international, disputed, line of control, ...).
+    case boundaries
+    /// Natural Earth admin-0 claim, breakaway and reference lines of disputed areas.
+    case disputedBoundaries
 }
 
 /// One composition unit (declarations.md §5).
@@ -289,6 +294,8 @@ public struct LayerSpec: Sendable {
                 case .elevationPoints: "Elevations"
                 case .airports: "Airports"
                 case .ports: "Ports"
+                case .boundaries: "Boundaries"
+                case .disputedBoundaries: "Disputed boundaries"
                 }
             }
         }
