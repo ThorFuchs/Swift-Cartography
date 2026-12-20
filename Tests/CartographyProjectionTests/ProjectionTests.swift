@@ -50,11 +50,19 @@ struct ProjectionTests {
         }
     }
 
-    @Test func equalEarthIsEqualArea() {
+    static let equalAreaProjections: [String: Projection] = [
+        "equalEarth": Projection(.equalEarth),
+        "conicEqualArea": Projection.conicEqualArea(parallels: (20, 50)),
+        "conicEqualArea symmetric": Projection.conicEqualArea(parallels: (-30, 30)),
+        "azimuthalEqualArea": Projection(.azimuthalEqualArea).rotated(-10, -40),
+    ]
+
+    @Test(arguments: equalAreaProjections.keys.sorted())
+    func equalAreaProfilesPreserveArea(_ name: String) {
         // Two lat/lon cells of equal spherical area must project to equal planar area.
         func cellArea(_ lat0: Double, _ lat1: Double, width: Double) -> Double {
             var ring: [PlanarPoint] = []
-            let p = Projection(.equalEarth)
+            let p = Self.equalAreaProjections[name]!
             for lon in stride(from: 0.0, through: width, by: 0.5) { ring.append(p.project(c(lon, lat0))!) }
             for lat in stride(from: lat0, through: lat1, by: 0.05) { ring.append(p.project(c(width, lat))!) }
             for lon in stride(from: width, through: 0, by: -0.5) { ring.append(p.project(c(lon, lat1))!) }
@@ -64,7 +72,26 @@ struct ProjectionTests {
         // sin(30°) - sin(0°) = sin(90°) - sin(30°) = 0.5: same band area.
         let equator = cellArea(0, 30, width: 20)
         let polar = cellArea(30, 90, width: 20)
-        #expect(abs(equator - polar) / equator < 2e-3)
+        #expect(abs(equator - polar) / equator < 2e-3, "\(name)")
+    }
+
+    @Test func conicParallelsAreTrueToScale() throws {
+        // Along a standard parallel the east-west scale equals the nominal scale.
+        let p = Projection.conicEqualArea(parallels: (30, 60)).scaled(1000)
+        for lat in [30.0, 60.0] {
+            let a = try #require(p.project(c(0, lat))), b = try #require(p.project(c(0.01, lat)))
+            let length = ((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)).squareRoot()
+            let expected = 1000 * 0.01 * .pi / 180 * cos(lat * .pi / 180)
+            #expect(abs(length - expected) / expected < 1e-5, "\(lat)")
+        }
+    }
+
+    @Test func azimuthalEqualAreaShowsTheWholeSphereInADisc() throws {
+        // Clip angle 180° − 1e-3: the outline is a circle of radius ≈ 2·scale.
+        let p = Projection(.azimuthalEqualArea)
+        let ring = try #require(p.projected(.sphere).polygons.first?.first)
+        #expect(ring.count > 100)
+        for pt in ring { #expect(abs(hypot(pt.x - 480, pt.y - 250) - 2 * 124.75) < 1e-2) }
     }
 
     @Test func orthographicHidesTheFarHemisphere() throws {

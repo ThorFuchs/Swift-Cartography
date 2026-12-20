@@ -1,0 +1,5 @@
+{"schemaVersion": 1, "preset": {"id": "S01", "version": 1},
+ "extent": {"kind": "hemisphere", "center": [-60, -15]},
+ "projection": {"kind": "azimuthalEqualArea", "center": [-60, -15]},
+ "frame": {"width": 600, "height": 600, "unit": "pt", "padding": 8},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 15, "latitudeStep": 15}, {"kind": "sphereOutline"}]}

@@ -1,0 +1,9 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "bounds", "bounds": {"west": -180, "south": 55, "east": 180, "north": 90, "longitudeMode": "allLongitudes"}},
+ "extent": {"kind": "bounds", "bounds": {"west": -180, "south": 55, "east": 180, "north": 90, "longitudeMode": "allLongitudes"}},
+ "projection": {"kind": "automatic", "goal": "equalArea"},
+ "theme": {"id": "politicalAtlas", "version": 1},
+ "layers": [{"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area", "style": {"coloring": "politicalClasses"}}, {"id": "places", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point"}],
+ "frame": {"width": 700, "height": 700, "unit": "pt", "padding": 0},
+ "labels": {"mode": "on", "locale": "en", "density": "low"},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 30, "latitudeStep": 10}]}

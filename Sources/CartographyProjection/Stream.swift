@@ -49,6 +49,8 @@ enum GeoMath {
 
     static func acosSafe(_ x: Double) -> Double { x > 1 ? 0 : x < -1 ? .pi : Foundation.acos(x) }
     static func asinSafe(_ x: Double) -> Double { x > 1 ? halfPi : x < -1 ? -halfPi : Foundation.asin(x) }
+    /// d3 `sign`: 1, -1 or 0.
+    static func sign(_ x: Double) -> Double { x > 0 ? 1 : x < 0 ? -1 : 0 }
     /// JavaScript `Math.round` (halves towards +∞).
     static func roundJS(_ x: Double) -> Double { (x + 0.5).rounded(.down) }
     /// JavaScript `%` on doubles (sign of the dividend).

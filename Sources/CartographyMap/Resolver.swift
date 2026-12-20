@@ -58,7 +58,7 @@ public struct MapResolver: Sendable {
         }
 
         // 2. Projection: choose, rotate, fit.
-        let (base, kind, automatic) = try chooseProjection(spec, subject: subjectGeometry)
+        let (chosen, kind, automatic) = try chooseProjection(spec, subject: subjectGeometry)
         let content = PlanarRect(x0: spec.frame.padding, y0: spec.frame.padding,
                                  x1: spec.frame.width - spec.frame.padding, y1: spec.frame.height - spec.frame.padding)
         let fitTarget: ProjectableGeometry
@@ -74,9 +74,11 @@ public struct MapResolver: Sendable {
             fitTarget = ProjectableGeometry(try Self.boundsPlace(b), linearEdges: .asGreatCircle)
             window = true
         }
-        if case .hemisphere = spec.extent, !kind.hasPrefix("orthographic") {
-            throw .invalid("a hemisphere extent needs an orthographic projection")
+        if case .hemisphere = spec.extent, !kind.hasPrefix("orthographic"), kind != "azimuthalEqualArea" {
+            throw .invalid("a hemisphere extent needs an azimuthal projection (orthographic or azimuthalEqualArea)")
         }
+        // An azimuthal equal-area hemisphere shows exactly the half sphere around its centre.
+        let base = if case .hemisphere = spec.extent, kind == "azimuthalEqualArea" { chosen.clipped(.circle(degrees: 90)) } else { chosen }
         guard var projection = base.fitted(to: content, fitTarget) else {
             throw .emptyResult("the extent projects to nothing visible")
         }
@@ -98,7 +100,7 @@ public struct MapResolver: Sendable {
                 let lines = projection.projected(ProjectableGeometry(try Self.graticule(lonStep, latStep)))
                 items.append(SceneItem(kind: .decoration, layer: "decoration:graticule", feature: nil, isFocus: false,
                                        area: PlanarGeometry(), outline: lines, points: [], style: theme.graticule))
-            case .sphereOutline:
+            case .sphereOutline, .locatorInset:
                 break
             }
         }
@@ -167,6 +169,17 @@ public struct MapResolver: Sendable {
                                    points: [], style: theme.sphereOutline))
         }
 
+        // 5b. Locator insets above the map; their discs keep labels away.
+        var insetObstacles: [(FeatureID?, String, PlanarRect)] = []
+        for decoration in spec.decorations {
+            guard case .locatorInset(let corner, let diameter, let margin) = decoration else { continue }
+            guard window else { throw .invalid("a locator inset needs a regional view (bounds or fitSubject extent)") }
+            let (insetItems, disc) = try locatorInset(corner: corner, diameter: diameter, margin: margin, main: projection,
+                                                      extent: spec.extent, frame: spec.frame, theme: theme)
+            items += insetItems
+            insetObstacles.append((nil, "label:inset", disc))
+        }
+
         // 6. One label pass over every labelled layer, above everything else.
         var placed: [PlacedLabel] = []
         var labelReceipt: LabelReceipt?
@@ -176,7 +189,7 @@ public struct MapResolver: Sendable {
                 guard let f = try resolveSubject(.features([o.ref])).first else { throw .featureNotFound(o.ref) }
                 overrides[f.id] = o.text
             }
-            var markers: [(FeatureID?, String, PlanarRect)] = []
+            var markers: [(FeatureID?, String, PlanarRect)] = insetObstacles
             for item in items where item.kind == .point {
                 let r = item.style.markerSize + item.style.strokeWidth / 2
                 for q in item.points { markers.append((item.feature, item.layer, PlanarRect(x0: q.x - r, y0: q.y - r, x1: q.x + r, y1: q.y + r))) }
@@ -285,12 +298,38 @@ public struct MapResolver: Sendable {
             return (lon, (s + n) / 2)
         }
         func spans() -> (Double, Double) {
+            let (_, s, n, _) = latitudes()
             switch spec.extent {
-            case .bounds(let b): return (b.longitudeSpan, b.north - b.south)
+            case .bounds(let b): return (b.longitudeSpan, n - s)
             default:
-                guard let subject, case .region(let w, let e, let s, let n) = subject.sphericalBounds else { return (360, 180) }
+                guard let subject, case .region(let w, let e, _, _) = subject.sphericalBounds else { return (360, n - s) }
                 return (w <= e ? e - w : e - w + 360, n - s)
             }
+        }
+        /// (centre latitude, south, north, touches a pole?) of the view.
+        func latitudes() -> (Double, Double, Double, Bool) {
+            var s = -90.0, n = 90.0
+            switch spec.extent {
+            case .bounds(let b): s = b.south; n = b.north
+            case .hemisphere(let c): s = max(-90, c.latitude.degrees - 90); n = min(90, c.latitude.degrees + 90)
+            case .world: break
+            case .fitSubject:
+                if case .region(_, _, let ss, let nn)? = subject?.sphericalBounds { s = ss; n = nn }
+            }
+            return ((s + n) / 2, s, n, n >= 85 || s <= -85)
+        }
+        func conic(_ parallels: [Double]?, _ cm: Double?) throws(MapError) -> Projection {
+            let (_, s, n, _) = latitudes()
+            let ps = parallels ?? [s + (n - s) / 6, n - (n - s) / 6]
+            for v in ps { try check(v, -90...90, "standard parallel") }
+            let lon = cm ?? center().0
+            try check(lon, -180...180, "centralMeridian")
+            return Projection.conicEqualArea(parallels: (ps[0], ps[1])).rotated(-lon, 0)
+        }
+        func azimuthal(_ lon: Double, _ lat: Double) -> Projection {
+            // Clip at 170°, not d3's 180° − 1e-3: near the antipode a polygon that encloses it
+            // (Antarctica on a north-polar map) fills the disc inverted in d3-geo as well.
+            Projection(.azimuthalEqualArea).rotated(-lon, -lat).clipped(.circle(degrees: 170))
         }
         func orthographic(_ lon: Double, _ lat: Double) -> Projection {
             Projection(.orthographic).rotated(-lon, -lat)
@@ -307,6 +346,24 @@ public struct MapResolver: Sendable {
             return (Projection(.equirectangular).rotated(-cm, 0), "equirectangular", false)
         case .orthographic(let c):
             return (orthographic(c.longitude.degrees, c.latitude.degrees), "orthographic", false)
+        case .naturalEarth1(let cm):
+            try check(cm, -180...180, "centralMeridian")
+            return (Projection(.naturalEarth1).rotated(-cm, 0), "naturalEarth1", false)
+        case .albers(let parallels, let cm):
+            if case .world = spec.extent { throw .invalid("a conic projection cannot show the whole world; use a regional extent") }
+            return (try conic(parallels, cm), "albers", false)
+        case .azimuthalEqualArea(let c):
+            return (azimuthal(c.longitude.degrees, c.latitude.degrees), "azimuthalEqualArea", false)
+        case .automatic(.equalArea):
+            if case .world = spec.extent { return (Projection(.equalEarth), "equalEarth", true) }
+            let (lon, _) = center()
+            let (lat, s, n, polar) = latitudes()
+            let (dLon, dLat) = spans()
+            if polar { return (azimuthal(lon, n >= 85 ? 90 : -90), "azimuthalEqualArea", true) }
+            if abs(lat) > 60 { return (azimuthal(lon, lat), "azimuthalEqualArea", true) }
+            if dLon > 200 { return (Projection(.equalEarth).rotated(-lon, 0), "equalEarth", true) }
+            if abs(lat) >= 15, dLon >= dLat, s * n > 0 { return (try conic(nil, lon), "albers", true) }
+            return (azimuthal(lon, lat), "azimuthalEqualArea", true)
         case .automatic(.globe):
             let (lon, lat) = center()
             return (orthographic(lon, lat), "orthographic", true)
@@ -318,6 +375,102 @@ public struct MapResolver: Sendable {
             if dLon <= 120, dLat <= 90 { return (orthographic(lon, lat), "orthographic", true) }
             return (Projection(.equalEarth).rotated(-lon, 0), "equalEarth", true)
         }
+    }
+
+    // MARK: Insets
+
+    /// A locator globe: water disc, land, the main view's outline and the globe edge.
+    func locatorInset(corner: InsetCorner, diameter: Double, margin: Double, main: Projection, extent: Extent,
+                      frame: MapFrame, theme: ThemeDefinition) throws(MapError) -> ([SceneItem], PlanarRect) {
+        guard diameter.isFinite, margin.isFinite, diameter >= 40, margin >= 0,
+              diameter + 2 * margin <= min(frame.width, frame.height) / 2 else {
+            throw .invalid("locator inset diameter \(diameter) and margin \(margin) must fit within half the frame (diameter ≥ 40)")
+        }
+        let x0 = corner == .topLeft || corner == .bottomLeft ? margin : frame.width - margin - diameter
+        let y0 = corner == .topLeft || corner == .topRight ? margin : frame.height - margin - diameter
+        let disc = PlanarRect(x0: x0, y0: y0, x1: x0 + diameter, y1: y0 + diameter)
+
+        // The view's outline on the sphere: the bounds as declared, else the frame inverted.
+        let viewOutline: GeoGeometry
+        let centre: (Double, Double)
+        if case .bounds(let b) = extent {
+            viewOutline = Self.outline(try Self.boundsPlace(b))
+            centre = (b.centerLongitude, (b.south + b.north) / 2)
+        } else {
+            var coords: [GeoCoordinate] = []
+            let w = frame.width, h = frame.height, n = 48
+            var edge: [PlanarPoint] = []
+            for i in 0..<n { edge.append(PlanarPoint(x: w * Double(i) / Double(n), y: 0)) }
+            for i in 0..<n { edge.append(PlanarPoint(x: w, y: h * Double(i) / Double(n))) }
+            for i in 0..<n { edge.append(PlanarPoint(x: w - w * Double(i) / Double(n), y: h)) }
+            for i in 0..<n { edge.append(PlanarPoint(x: 0, y: h - h * Double(i) / Double(n))) }
+            edge.append(edge[0])
+            do throws(GeoError) {
+                for q in edge {
+                    guard let g = main.invert(q) else { throw .nonFinite(.latitude) }
+                    var lon = g.longitude.truncatingRemainder(dividingBy: 360)
+                    if lon > 180 { lon -= 360 } else if lon < -180 { lon += 360 }
+                    coords.append(try GeoCoordinate(longitude: lon, latitude: g.latitude))
+                }
+                viewOutline = .path(try GeoPath(coords, edges: .greatCircle))
+            } catch {
+                throw .invalid("locator inset: the frame edge does not invert to the sphere (the view is not regional)")
+            }
+            guard let c = main.invert(PlanarPoint(x: w / 2, y: h / 2)) else { throw .invalid("locator inset: no view centre") }
+            centre = (c.longitude, c.latitude)
+        }
+        let content = disc.inflated(by: -1)
+        guard let globe = Projection(.orthographic).rotated(-centre.0, -centre.1).fitted(to: content, .sphere) else {
+            throw .emptyResult("locator inset projects to nothing")
+        }
+        let sphere = globe.projected(.sphere)
+        let themeLand = theme.roles[.land]?.fill ?? .none
+        let landPaint: Paint = themeLand == .none ? .rgb(0xF3, 0xF0, 0xE8) : themeLand
+        let landStyle = ResolvedStyle(fill: landPaint, stroke: .none, strokeWidth: 0, opacity: 1, markerSize: 0)
+        var items: [SceneItem] = []
+        // A white ring separates the globe from the map beneath.
+        items.append(SceneItem(kind: .decoration, layer: "inset:locator:halo", feature: nil, isFocus: false,
+                               area: PlanarGeometry(), outline: PlanarGeometry(lines: sphere.polygons.flatMap { $0.map { $0 + [$0[0]] } }),
+                               points: [], style: ResolvedStyle(fill: .none, stroke: .rgb(255, 255, 255), strokeWidth: 3, opacity: 1, markerSize: 0)))
+        items.append(SceneItem(kind: .decoration, layer: "inset:locator:water", feature: nil, isFocus: false,
+                               area: sphere, outline: PlanarGeometry(), points: [],
+                               style: ResolvedStyle(fill: theme.water, stroke: .none, strokeWidth: 0, opacity: 1, markerSize: 0)))
+        // Land from the land role, else from the countries (a partial catalog may lack visible land).
+        for role in ["land", "admin0-countries"] {
+            guard let catalog, catalog.layerRoles.contains(role) else { continue }
+            let features: [CatalogFeature]
+            do throws(CatalogError) { features = try catalog.features(in: role) } catch { throw .catalog(error.description) }
+            var land = PlanarGeometry()
+            for f in features { land.polygons += globe.projected(ProjectableGeometry(f.geometry.geoGeometry)).polygons }
+            // Generalise to the inset's size: a quarter output unit is invisible at this scale.
+            land = land.simplified(tolerance: 0.25)
+            guard !land.polygons.isEmpty else { continue }
+            items.append(SceneItem(kind: .decoration, layer: "inset:locator:land", feature: nil, isFocus: false,
+                                   area: land, outline: PlanarGeometry(), points: [], style: landStyle))
+            break
+        }
+        let outline = globe.projected(ProjectableGeometry(viewOutline))
+        let pts = outline.lines.flatMap { $0 }
+        let xs = pts.map(\.x), ys = pts.map(\.y)
+        let focus = theme.focusStroke == .none ? Paint.rgb(0xC0, 0x39, 0x2B) : theme.focusStroke
+        if let minX = xs.min(), let maxX = xs.max(), let minY = ys.min(), let maxY = ys.max(), max(maxX - minX, maxY - minY) >= 4 {
+            items.append(SceneItem(kind: .decoration, layer: "inset:locator:extent", feature: nil, isFocus: false,
+                                   area: PlanarGeometry(), outline: outline, points: [],
+                                   style: ResolvedStyle(fill: .none, stroke: focus, strokeWidth: 1.5, opacity: 1, markerSize: 0)))
+        } else if let p = globe.project(try Self.coordinate(centre.0, centre.1)) {
+            // The view is too small to outline at this size: mark its centre.
+            items.append(SceneItem(kind: .point, layer: "inset:locator:extent", feature: nil, isFocus: false,
+                                   area: PlanarGeometry(), outline: PlanarGeometry(), points: [p],
+                                   style: ResolvedStyle(fill: focus, stroke: .rgb(255, 255, 255), strokeWidth: 1, opacity: 1, markerSize: 3)))
+        }
+        items.append(SceneItem(kind: .decoration, layer: "inset:locator:outline", feature: nil, isFocus: false,
+                               area: PlanarGeometry(), outline: PlanarGeometry(lines: sphere.polygons.flatMap { $0.map { $0 + [$0[0]] } }),
+                               points: [], style: theme.sphereOutline))
+        return (items, disc.inflated(by: 2))
+    }
+
+    static func coordinate(_ lon: Double, _ lat: Double) throws(MapError) -> GeoCoordinate {
+        do throws(GeoError) { return try GeoCoordinate(longitude: lon, latitude: lat) } catch { throw .invalid("coordinate: \(error)") }
     }
 
     // MARK: Layers
@@ -453,6 +606,19 @@ public struct MapResolver: Sendable {
     /// The bounds as a place (ring sampled every half degree; edges as short great-circle arcs).
     static func boundsPlace(_ b: BoundsSpec) throws(MapError) -> GeoGeometry {
         if b.longitudeMode == .allLongitudes, b.south == -90, b.north == 90 { return .place(.earth) }
+        if b.longitudeMode == .allLongitudes, b.north == 90 || b.south == -90 {
+            // A polar cap: one ring along the other parallel, interior to the left
+            // (eastward for a northern cap, westward for a southern one).
+            let north = b.north == 90
+            let lat = north ? b.south : b.north
+            do throws(GeoError) {
+                let lons = stride(from: -180.0, to: 180.0, by: 0.5).map { north ? $0 : -$0 }
+                let coords = try lons.map { (lon: Double) throws(GeoError) -> GeoCoordinate in try GeoCoordinate(longitude: lon, latitude: lat) }
+                return .place(Place(try GeoPolygon(shell: try GeoRing.closing(coords, edges: .greatCircle))))
+            } catch {
+                throw .invalid("bounds do not form a valid polar cap: \(error)")
+            }
+        }
         let span = b.longitudeSpan
         let nLon = max(2, Int((span / 0.5).rounded(.up))), nLat = max(2, Int(((b.north - b.south) / 0.5).rounded(.up)))
         func wrap(_ lon: Double) -> Double { lon > 180 ? lon - 360 : lon }

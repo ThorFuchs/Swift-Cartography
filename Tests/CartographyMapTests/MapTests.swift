@@ -69,7 +69,7 @@ struct DeclarationTests {
         #expect(throws: MapError.wire(path: "$.theme", reason: "null is not a value (omit the member instead)")) { try decode(#"{"schemaVersion":1,\#(f),"theme":null}"#) }
         #expect(throws: MapError.wire(path: "$.schemaVersion", reason: "unsupported schema version 2")) { try decode(#"{"schemaVersion":2,\#(f)}"#) }
         #expect(throws: MapError.self) { try decode(#"{"schemaVersion":1,"schemaVersion":1,\#(f)}"#) }   // duplicate key
-        #expect(throws: MapError.unsupported("projection lambertConformalConic (admitted in SC02: equalEarth, equirectangular, orthographic, automatic)")) {
+        #expect(throws: MapError.unsupported("projection lambertConformalConic (admitted: equalEarth, equirectangular, orthographic, naturalEarth1, albers, azimuthalEqualArea, automatic)")) {
             try decode(#"{"schemaVersion":1,\#(f),"projection":{"kind":"lambertConformalConic"}}"#)
         }
         #expect(throws: MapError.wire(path: "$.extent.bounds", reason: "invalid declaration: normal bounds need west < east; declare crossesAntimeridian explicitly")) {
@@ -136,7 +136,7 @@ struct ResolutionTests {
 
     @Test func labelsAndUnadmittedCombinationsAreErrorsNotSilentFallbacks() throws {
         let hemisphere = Extent.hemisphere(center: try GeoCoordinate(longitude: 0, latitude: 0))
-        #expect(throws: MapError.invalid("a hemisphere extent needs an orthographic projection")) {
+        #expect(throws: MapError.invalid("a hemisphere extent needs an azimuthal projection (orthographic or azimuthalEqualArea)")) {
             try resolve(MapRequest(subject: .world, extent: hemisphere, projection: .equalEarth(centralMeridian: 0), layers: [], frame: frame()))
         }
         let places = try LayerSpec(id: "p", source: .catalog(.populatedPlaces), portrayal: .area)
@@ -235,7 +235,8 @@ struct SVGTests {
     /// tolerance of 0.011 output units, because the last printed digit may differ
     /// between platform math libraries; structure must match exactly.
     @Test(arguments: ["SC05/country-outline-zaf", "SC05/country-locator-zaf", "SC05/point-path-route",
-                      "SC05b/southern-africa-de", "SC05b/russia-ar", "SC05b/world-peaks", "SC05b/labelled-route"])
+                      "SC05b/southern-africa-de", "SC05b/russia-ar", "SC05b/world-peaks", "SC05b/labelled-route",
+                      "SC06b/southern-africa-locator", "SC06b/antarctica-polar"])
     func matchesGolden(path: String) throws {
         let wave = String(path.split(separator: "/")[0]), name = String(path.split(separator: "/")[1])
         var inputs: [String: [AuthorFeature]] = [:]

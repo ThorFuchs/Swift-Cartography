@@ -60,6 +60,92 @@ public struct OrthographicRaw: RawProjection {
     }
 }
 
+/// Natural Earth I (Šavrič, Jenny, Patterson, Petrovič, Hurni 2011): compromise
+/// pseudocylindrical world projection.
+public struct NaturalEarth1Raw: RawProjection {
+    public init() {}
+    public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
+        let phi2 = phi * phi, phi4 = phi2 * phi2
+        return (lambda * (0.8707 - 0.131979 * phi2 + phi4 * (-0.013791 + phi4 * (0.003971 * phi2 - 0.001529 * phi4))),
+                phi * (1.007226 + phi2 * (0.015085 + phi4 * (-0.044475 + 0.028874 * phi2 - 0.005916 * phi4))))
+    }
+
+    public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
+        var phi = y
+        for _ in 0..<25 {
+            let phi2 = phi * phi, phi4 = phi2 * phi2
+            let delta = (phi * (1.007226 + phi2 * (0.015085 + phi4 * (-0.044475 + 0.028874 * phi2 - 0.005916 * phi4))) - y)
+                / (1.007226 + phi2 * (0.015085 * 3 + phi4 * (-0.044475 * 7 + 0.028874 * 9 * phi2 - 0.005916 * 11 * phi4)))
+            phi -= delta
+            if abs(delta) <= GeoMath.epsilon { break }
+        }
+        let phi2 = phi * phi
+        let lambda = x / (0.8707 + phi2 * (-0.131979 + phi2 * (-0.013791 + phi2 * phi2 * phi2 * (0.003971 - 0.001529 * phi2))))
+        guard lambda.isFinite, phi.isFinite, abs(lambda) <= .pi + 1e-9, abs(phi) <= .pi / 2 + 1e-9 else { return nil }
+        return (lambda, phi)
+    }
+}
+
+/// Cylindrical equal-area with standard parallel φ0 (the conic limit for
+/// parallels symmetric around the Equator).
+public struct CylindricalEqualAreaRaw: RawProjection {
+    let cosPhi0: Double
+    public init(standardParallel phi0: Double) { cosPhi0 = cos(phi0) }
+    public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) { (lambda * cosPhi0, sin(phi) / cosPhi0) }
+    public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
+        let v = y * cosPhi0
+        guard abs(v) <= 1 + 1e-12 else { return nil }
+        return (x / cosPhi0, GeoMath.asinSafe(v))
+    }
+}
+
+/// Albers conic equal-area with two standard parallels (radians).
+public struct ConicEqualAreaRaw: RawProjection {
+    let n: Double, c: Double, r0: Double
+    /// `nil` when the parallels are symmetric around the Equator; use
+    /// ``CylindricalEqualAreaRaw`` then (see ``Projection/conicEqualArea(parallels:)``).
+    public init?(_ phi0: Double, _ phi1: Double) {
+        let sy0 = sin(phi0)
+        n = (sy0 + sin(phi1)) / 2
+        guard abs(n) >= GeoMath.epsilon else { return nil }
+        c = 1 + sy0 * (2 * n - sy0)
+        r0 = c.squareRoot() / n
+    }
+
+    public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
+        let r = (c - 2 * n * sin(phi)).squareRoot() / n
+        let x = lambda * n
+        return (r * sin(x), r0 - r * cos(x))
+    }
+
+    public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
+        let r0y = r0 - y
+        var l = atan2(x, abs(r0y)) * GeoMath.sign(r0y)
+        if r0y * n < 0 { l -= .pi * GeoMath.sign(x) * GeoMath.sign(r0y) }
+        let v = (c - (x * x + r0y * r0y) * n * n) / (2 * n)
+        guard abs(v) <= 1 + 1e-12, abs(l / n) <= .pi + 1e-9 else { return nil }
+        return (l / n, GeoMath.asinSafe(v))
+    }
+}
+
+/// Lambert azimuthal equal-area (polar and regional maps; whole sphere in a disc).
+public struct AzimuthalEqualAreaRaw: RawProjection {
+    public init() {}
+    public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
+        let cx = cos(lambda), cy = cos(phi)
+        let k = (2 / (1 + cx * cy)).squareRoot()
+        if k == .infinity { return (2, 0) }
+        return (k * cy * sin(lambda), k * sin(phi))
+    }
+
+    public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
+        let z = (x * x + y * y).squareRoot()
+        guard z <= 2 + 1e-12 else { return nil }
+        let c = 2 * GeoMath.asinSafe(z / 2), sc = sin(c), cc = cos(c)
+        return (atan2(x * sc, z * cc), GeoMath.asinSafe(z == 0 ? 0 : y * sc / z))
+    }
+}
+
 /// How the sphere is cut before projecting.
 public enum SphericalClipping: Sendable, Equatable {
     /// Cut along the antimeridian of the rotated sphere (cylindrical and pseudocylindrical projections).
@@ -76,6 +162,7 @@ public enum SphericalClipping: Sendable, Equatable {
 public struct Projection: Sendable {
     public enum Profile: String, Sendable, CaseIterable {
         case equirectangular, equalEarth, orthographic
+        case naturalEarth1, conicEqualArea, azimuthalEqualArea
     }
 
     public let raw: any RawProjection
@@ -96,7 +183,7 @@ public struct Projection: Sendable {
         self.scale = scale
     }
 
-    /// A first-wave profile with d3-geo's default scale and clipping.
+    /// A profile with d3-geo's default scale, centre and clipping.
     public init(_ profile: Profile) {
         switch profile {
         case .equirectangular: self.init(raw: EquirectangularRaw(), scale: 152.63)
@@ -104,7 +191,21 @@ public struct Projection: Sendable {
         case .orthographic:
             self.init(raw: OrthographicRaw(), scale: 249.5)
             clipping = .circle(degrees: 90 + GeoMath.epsilon)
+        case .naturalEarth1: self.init(raw: NaturalEarth1Raw(), scale: 175.295)
+        case .conicEqualArea: self = Projection.conicEqualArea(parallels: (0, 60))
+        case .azimuthalEqualArea:
+            self.init(raw: AzimuthalEqualAreaRaw(), scale: 124.75)
+            clipping = .circle(degrees: 180 - 1e-3)
         }
+    }
+
+    /// Albers conic equal-area with standard parallels in degrees, as
+    /// d3.geoConicEqualArea().parallels(…): scale 155.424, centre (0°, 33.6442°).
+    /// Parallels symmetric around the Equator fall back to cylindrical equal-area.
+    public static func conicEqualArea(parallels: (Double, Double)) -> Projection {
+        let p0 = parallels.0 * GeoMath.radians, p1 = parallels.1 * GeoMath.radians
+        let raw: any RawProjection = ConicEqualAreaRaw(p0, p1) ?? CylindricalEqualAreaRaw(standardParallel: p0)
+        return Projection(raw: raw, scale: 155.424).centered(longitude: 0, latitude: 33.6442)
     }
 
     public func scaled(_ k: Double) -> Projection { var p = self; p.scale = k; return p }

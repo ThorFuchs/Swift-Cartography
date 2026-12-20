@@ -1,0 +1,9 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "features", "refs": [{"kind": "admin0", "namespace": "iso3166-1:alpha3", "value": "JPN"}]},
+ "extent": {"kind": "fitSubject"},
+ "projection": {"kind": "automatic", "goal": "equalArea"},
+ "focus": {"mode": "highlight"},
+ "layers": [{"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area"}, {"id": "places", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point"}],
+ "frame": {"width": 600, "height": 700, "unit": "pt", "padding": 16},
+ "labels": {"mode": "on", "locale": "ja"},
+ "decorations": [{"kind": "water"}, {"kind": "locatorInset", "corner": "bottomRight", "diameter": 130}]}

@@ -82,6 +82,11 @@ extension MapWire {
         case .equalEarth(let cm): obj([("kind", .string("equalEarth")), ("centralMeridian", num(cm))])
         case .equirectangular(let cm): obj([("kind", .string("equirectangular")), ("centralMeridian", num(cm))])
         case .orthographic(let c): obj([("kind", .string("orthographic")), ("center", coordinateValue(c)), ("rollDegrees", num(0))])
+        case .naturalEarth1(let cm): obj([("kind", .string("naturalEarth1")), ("centralMeridian", num(cm))])
+        case .albers(let parallels, let cm):
+            obj([("kind", .string("albers")), ("standardParallels", parallels.map { .array($0.map(num)) } ?? .null),
+                 ("centralMeridian", cm.map(num) ?? .null)])
+        case .azimuthalEqualArea(let c): obj([("kind", .string("azimuthalEqualArea")), ("center", coordinateValue(c))])
         }
     }
 
@@ -114,6 +119,8 @@ extension MapWire {
         case .water: obj([("kind", .string("water"))])
         case .sphereOutline: obj([("kind", .string("sphereOutline"))])
         case .graticule(let a, let b): obj([("kind", .string("graticule")), ("longitudeStep", num(a)), ("latitudeStep", num(b))])
+        case .locatorInset(let corner, let d, let m):
+            obj([("kind", .string("locatorInset")), ("corner", .string(corner.rawValue)), ("diameter", num(d)), ("margin", num(m))])
         }
     }
 }
