@@ -7,13 +7,13 @@ import CartographyCore
 /// complete replacements; omission keeps the preset value. Unknown preset ids
 /// or versions are errors, never "latest".
 public enum Presets {
-    /// Preset ids admitted so far, all at version 1 (S12 since SC06).
-    public static let admitted = ["S01", "S02", "S07", "S09", "S11", "S12"]
+    /// Preset ids admitted so far, all at version 1 (S12 since SC06; S03, S04, S08 and S19 since 0.4.0).
+    public static let admitted = ["S01", "S02", "S03", "S04", "S07", "S08", "S09", "S11", "S12", "S19"]
 
     /// Expands a request into a complete specification; throws on unknown presets or invalid combinations.
     public static func expand(_ request: MapRequest) throws(MapError) -> MapSpec {
         guard request.schemaVersion == 1 else { throw .unsupported("schemaVersion \(request.schemaVersion)") }
-        let base = try defaults(for: request.preset)
+        let base = try defaults(for: request.preset, subject: request.subject)
         let subject = request.subject ?? base.subject
         let extent = request.extent ?? base.extent
         let layers = request.layers ?? base.layers
@@ -24,6 +24,12 @@ public enum Presets {
         }
         if request.preset?.id == "S11" {
             guard request.extent != nil, request.layers != nil else { throw .invalid("preset S11 needs an explicit extent and layers") }
+        }
+        if request.preset?.id == "S19" {
+            switch request.extent {
+            case .hemisphere?, .twinHemispheres?: break
+            default: throw .invalid("preset S19 needs a hemisphere or twinHemispheres extent")
+            }
         }
         guard let resolvedSubject = subject else { throw .invalid("no subject; give one or choose a preset") }
         guard let resolvedExtent = extent else { throw .invalid("no extent; give one or choose a preset") }
@@ -51,7 +57,7 @@ public enum Presets {
         var requiresFeatureSubject = false
     }
 
-    static func defaults(for preset: PresetRef?) throws(MapError) -> Defaults {
+    static func defaults(for preset: PresetRef?, subject: Subject? = nil) throws(MapError) -> Defaults {
         guard let preset else { return Defaults() }
         guard preset.version == 1, admitted.contains(preset.id) else {
             throw .unsupported("preset \(preset.id) version \(preset.version) (admitted: \(admitted.joined(separator: ", ")) at version 1)")
@@ -74,6 +80,33 @@ public enum Presets {
             d.theme = .politicalAtlas
             d.layers = [layer("countries", .countries, .area, style: LayerStyle(coloring: .politicalClasses)),
                         layer("lakes", .lakes, .area)]
+            d.decorations = [.water, .graticule(longitudeStep: 30, latitudeStep: 30), .sphereOutline]
+        case "S03", "S04":   // World capitals; world cities by rank
+            d.subject = .world
+            d.extent = .world
+            let filter: LayerFilter = preset.id == "S03" ? .capitalStatus([.national]) : .rank(maxRank: 2)
+            d.layers = [try! LayerSpec(id: "land", source: .catalog(.land), portrayal: .area, legend: .hidden),
+                        layer("countries", .countries, .area),
+                        try! LayerSpec(id: preset.id == "S03" ? "capitals" : "cities", source: .catalog(.populatedPlaces),
+                                       portrayal: .point, filter: filter,
+                                       legend: .label(preset.id == "S03" ? "National capital" : "City"))]
+            d.decorations = [.water, .graticule(longitudeStep: 30, latitudeStep: 30), .sphereOutline]
+        case "S08":   // Country gazetteer: the country, its neighbours and its populated places
+            d.extent = .fitSubject
+            d.focus = .highlight
+            d.requiresFeatureSubject = true
+            if case .features(let refs)? = subject, !refs.isEmpty {
+                let within = refs.map { LayerFilter.adminWithin($0) }
+                d.layers = [layer("countries", .countries, .area),
+                            try LayerSpec(id: "places", source: .catalog(.populatedPlaces), portrayal: .point,
+                                          filter: within.count == 1 ? within[0] : .or(within))]
+            }
+            d.decorations = [.water]
+        case "S19":   // Hemisphere (one, or the world as two)
+            d.subject = .world
+            d.projection = .automatic(goal: .globe)
+            d.layers = [layer("land", .land, .area), layer("countries", .countries, .area), layer("lakes", .lakes, .area),
+                        layer("coastlines", .coastlines, .line)]
             d.decorations = [.water, .graticule(longitudeStep: 30, latitudeStep: 30), .sphereOutline]
         case "S07":   // Country outline
             d.extent = .fitSubject

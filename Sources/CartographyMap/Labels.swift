@@ -43,6 +43,8 @@ public enum LabelSuppression: String, Sendable, Equatable, CaseIterable {
     case doesNotFit
     /// Every allowed position overlaps a placed label, a point marker or the frame edge.
     case collision
+    /// Already named in the other hemisphere of a twin-hemisphere map.
+    case repeated
 }
 
 /// A label candidate that was not placed, and why.

@@ -73,6 +73,7 @@ extension MapWire {
         case .fitSubject: obj([("kind", .string("fitSubject"))])
         case .bounds(let b): obj([("kind", .string("bounds")), ("bounds", boundsValue(b))])
         case .hemisphere(let c): obj([("kind", .string("hemisphere")), ("center", coordinateValue(c))])
+        case .twinHemispheres(let m): obj([("kind", .string("twinHemispheres")), ("dividingMeridian", num(m))])
         }
     }
 
@@ -108,10 +109,31 @@ extension MapWire {
         if let v = s.focusStroke { focus.append(("stroke", .string(v.description))) }
         if !focus.isEmpty { style.append(("focus", obj(focus))) }
         if let v = s.coloring { style.append(("coloring", .string(v.rawValue))) }
-        return obj([("id", .string(l.id)), ("source", source), ("selection", .string(l.selection.rawValue)),
+        let legend: JSONValue = switch l.legend {
+        case .automatic: obj([("mode", .string("automatic"))])
+        case .hidden: obj([("mode", .string("hidden"))])
+        case .label(let text): obj([("mode", .string("label")), ("label", .string(text))])
+        }
+        var members: [(String, JSONValue)] = [("legend", legend)]
+        if let f = l.filter { members.append(("filter", filterValue(f))) }
+        return obj(members + [("id", .string(l.id)), ("source", source), ("selection", .string(l.selection.rawValue)),
                     ("requirement", .string(l.requirement.rawValue)), ("portrayal", .string(l.portrayal.rawValue)),
                     ("style", obj(style)),
                     ("labels", obj([("mode", .string(l.labels.mode.rawValue)), ("fields", .array(l.labels.fields.map { .string($0.rawValue) }))]))])
+    }
+
+    static func filterValue(_ f: LayerFilter) -> JSONValue {
+        switch f {
+        case .ids(let refs): obj([("op", .string("ids")), ("refs", .array(refs.map(featureRefValue)))])
+        case .featureClass(let v): obj([("op", .string("featureClass")), ("values", .array(v.map { .string($0) }))])
+        case .capitalStatus(let v): obj([("op", .string("capitalStatus")), ("values", .array(v.map { .string($0.rawValue) }))])
+        case .rank(let r): obj([("op", .string("rank")), ("rankKind", .string("normalizedImportance")), ("maxRank", num(Double(r)))])
+        case .adminWithin(let ref): obj([("op", .string("adminWithin")), ("ref", featureRefValue(ref)), ("relation", .string("direct"))])
+        case .intersectsBounds(let b): obj([("op", .string("intersectsBounds")), ("bounds", boundsValue(b))])
+        case .and(let t): obj([("op", .string("and")), ("terms", .array(t.map(filterValue)))])
+        case .or(let t): obj([("op", .string("or")), ("terms", .array(t.map(filterValue)))])
+        case .not(let t): obj([("op", .string("not")), ("term", filterValue(t))])
+        }
     }
 
     static func decorationValue(_ d: Decoration) -> JSONValue {
@@ -121,6 +143,8 @@ extension MapWire {
         case .graticule(let a, let b): obj([("kind", .string("graticule")), ("longitudeStep", num(a)), ("latitudeStep", num(b))])
         case .locatorInset(let corner, let d, let m):
             obj([("kind", .string("locatorInset")), ("corner", .string(corner.rawValue)), ("diameter", num(d)), ("margin", num(m))])
+        case .legend(let corner, let title):
+            obj([("kind", .string("legend")), ("corner", .string(corner.rawValue))] + (title.map { [("title", JSONValue.string($0))] } ?? []))
         }
     }
 }

@@ -50,7 +50,7 @@ struct DeclarationTests {
 
     @Test func presetRulesAreEnforced() throws {
         #expect(throws: MapError.self) { try Presets.expand(MapRequest(preset: PresetRef(id: "S07", version: 1), frame: frame())) }
-        #expect(throws: MapError.unsupported("preset S07 version 2 (admitted: S01, S02, S07, S09, S11, S12 at version 1)")) {
+        #expect(throws: MapError.unsupported("preset S07 version 2 (admitted: S01, S02, S03, S04, S07, S08, S09, S11, S12, S19 at version 1)")) {
             try Presets.expand(MapRequest(preset: PresetRef(id: "S07", version: 2), frame: frame()))
         }
         #expect(throws: MapError.invalid("preset S11 needs an explicit extent and layers")) {
@@ -130,7 +130,7 @@ struct ResolutionTests {
         }
         let optional = try LayerSpec(id: "land", source: .catalog(.land), requirement: .optional, portrayal: .area)
         let map = try resolve(MapRequest(subject: .world, extent: .world, layers: [optional], frame: frame()), bare)
-        #expect(map.layers == [LayerReceipt(id: "land", source: "catalog:land", selected: 0, drawn: 0, clippedAway: 0, omitted: true)])
+        #expect(map.layers == [LayerReceipt(id: "land", source: "catalog:land", selected: 0, drawn: 0, clippedAway: 0, omitted: true, filteredOut: 0, filterUnknown: 0)])
         #expect(map.diagnostics.contains { $0.contains("optional layer omitted") })
     }
 
@@ -250,7 +250,8 @@ struct SVGTests {
     /// between platform math libraries; structure must match exactly.
     @Test(arguments: ["SC05/country-outline-zaf", "SC05/country-locator-zaf", "SC05/point-path-route",
                       "SC05b/southern-africa-de", "SC05b/russia-ar", "SC05b/world-peaks", "SC05b/labelled-route",
-                      "SC06b/southern-africa-locator", "SC06b/antarctica-polar"])
+                      "SC06b/southern-africa-locator", "SC06b/antarctica-polar",
+                      "SC09/twin-hemispheres", "SC09/south-africa-gazetteer"])
     func matchesGolden(path: String) throws {
         let wave = String(path.split(separator: "/")[0]), name = String(path.split(separator: "/")[1])
         var inputs: [String: [AuthorFeature]] = [:]

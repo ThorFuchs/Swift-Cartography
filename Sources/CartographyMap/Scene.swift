@@ -56,6 +56,10 @@ public struct LayerReceipt: Sendable, Equatable {
     public let drawn: Int
     public let clippedAway: Int
     public let omitted: Bool
+    /// Features the layer filter rejected (not counted in `selected`).
+    public let filteredOut: Int
+    /// Features the filter could not decide (a field is missing); excluded, not counted in `selected`.
+    public let filterUnknown: Int
 }
 
 /// The result of resolving a MapSpec against a bound catalog and inputs.
@@ -63,6 +67,8 @@ public struct ResolvedMap: Sendable {
     public let spec: MapSpec
     public let scene: MapScene
     public let projection: ResolvedProjection
+    /// One projection per pane, left to right, for multi-pane maps (twin hemispheres); empty otherwise.
+    public let panes: [ResolvedProjection]
     public let subjectFeatures: [FeatureID]
     public let layers: [LayerReceipt]
     public let catalogID: String?

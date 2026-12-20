@@ -1,0 +1,12 @@
+{"schemaVersion": 1, "preset": {"id": "S19", "version": 1},
+ "extent": {"kind": "twinHemispheres", "dividingMeridian": -20},
+ "projection": {"kind": "automatic", "goal": "equalArea"},
+ "theme": {"id": "politicalAtlas", "version": 1},
+ "frame": {"width": 960, "height": 500, "unit": "pt", "padding": 10},
+ "layers": [{"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area", "style": {"coloring": "politicalClasses"}},
+            {"id": "lakes", "source": {"kind": "catalog", "role": "lakes"}, "portrayal": "area"},
+            {"id": "capitals", "source": {"kind": "catalog", "role": "populatedPlaces"}, "portrayal": "point",
+             "filter": {"op": "capitalStatus", "values": ["national"]}, "legend": {"mode": "label", "label": "National capital"}}],
+ "labels": {"mode": "on", "density": "low"},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 30, "latitudeStep": 30}, {"kind": "sphereOutline"},
+                 {"kind": "legend", "corner": "bottomRight", "title": "Western and Eastern Hemispheres"}]}

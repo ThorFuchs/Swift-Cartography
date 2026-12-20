@@ -56,6 +56,7 @@ public struct MapResolver: Sendable {
 
     /// Resolves `spec` into a planar scene with receipts; throws when a required layer or subject cannot be bound.
     public func resolve(_ spec: MapSpec) throws(MapError) -> ResolvedMap {
+        if case .twinHemispheres(let meridian) = spec.extent { return try resolveTwin(spec, dividingMeridian: meridian) }
         let theme = try ThemeDefinition.resolve(spec.theme)
         var diagnostics: [String] = []
 
@@ -76,7 +77,7 @@ public struct MapResolver: Sendable {
         let fitTarget: ProjectableGeometry
         var window = false
         switch spec.extent {
-        case .world, .hemisphere:
+        case .world, .hemisphere, .twinHemispheres:
             fitTarget = .sphere
         case .fitSubject:
             guard let g = subjectGeometry else { throw .invalid("fitSubject without a subject geometry") }
@@ -112,7 +113,7 @@ public struct MapResolver: Sendable {
                 let lines = projection.projected(ProjectableGeometry(try Self.graticule(lonStep, latStep)))
                 items.append(SceneItem(kind: .decoration, layer: "decoration:graticule", feature: nil, isFocus: false,
                                        area: PlanarGeometry(), outline: lines, points: [], style: theme.graticule))
-            case .sphereOutline, .locatorInset:
+            case .sphereOutline, .locatorInset, .legend:
                 break
             }
         }
@@ -121,14 +122,19 @@ public struct MapResolver: Sendable {
         let labelling = spec.labels.mode == .on
         var labelSources: [LabelSource] = []
         var receipts: [LayerReceipt] = []
+        var legendStyles: [String: ResolvedStyle] = [:]
         for layer in spec.layers {
             let labelRole = labelling ? try Self.labelRole(layer, subjectFeatures: subjectFeatures) : nil
+            var filterCounts = (rejected: 0, unknown: 0)
             let (features, sourceName, styleBase) = try layerFeatures(layer, theme: theme, subjectFeatures: subjectFeatures,
-                                                                      subjectGeometry: subjectGeometry, diagnostics: &diagnostics)
+                                                                      subjectGeometry: subjectGeometry, diagnostics: &diagnostics,
+                                                                      filterCounts: &filterCounts)
             guard let features else {
-                receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: 0, drawn: 0, clippedAway: 0, omitted: true))
+                receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: 0, drawn: 0, clippedAway: 0, omitted: true,
+                                             filteredOut: 0, filterUnknown: 0))
                 continue
             }
+            legendStyles[layer.id] = styleBase
             var drawn = 0, clipped = 0
             var labelSource = labelRole.map { LabelSource(layer: layer, role: $0) }
             let authorLabels: [String?] = if case .input(let id) = layer.source { (inputs[id] ?? []).map(\.label) } else { [] }
@@ -160,13 +166,22 @@ public struct MapResolver: Sendable {
             }
             if let labelSource { labelSources.append(labelSource) }
             receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: features.count, drawn: drawn,
-                                         clippedAway: clipped, omitted: false))
+                                         clippedAway: clipped, omitted: false,
+                                         filteredOut: filterCounts.rejected, filterUnknown: filterCounts.unknown))
         }
-        // Highlighted features are drawn again on top so neighbours never cover their outline.
+        // Highlighted features are drawn last within their layer so neighbours never
+        // cover their outline, while layers above (places, rivers) stay above them.
         if spec.focus == .highlight {
-            let focusItems = items.filter(\.isFocus)
-            items.removeAll(where: \.isFocus)
-            items += focusItems
+            var ordered: [SceneItem] = []
+            var start = 0
+            while start < items.count {
+                var end = start
+                while end < items.count, items[end].layer == items[start].layer { end += 1 }
+                let run = items[start..<end]
+                ordered += run.filter { !$0.isFocus } + run.filter(\.isFocus)
+                start = end
+            }
+            items = ordered
         }
 
         // 5. Decorations above the layers.
@@ -190,6 +205,27 @@ public struct MapResolver: Sendable {
                                                       extent: spec.extent, frame: spec.frame, theme: theme)
             items += insetItems
             insetObstacles.append((nil, "label:inset", disc))
+        }
+
+        // 5c. Legend above the map and insets; labels keep clear of it.
+        var legendLabels: [PlacedLabel] = []
+        for decoration in spec.decorations {
+            guard case .legend(let corner, let title) = decoration else { continue }
+            if spec.decorations.contains(where: { if case .locatorInset(corner, _, _) = $0 { true } else { false } }) {
+                throw .invalid("the legend and a locator inset share the \(corner.rawValue) corner")
+            }
+            var entries: [(String, LayerSpec.Portrayal, ResolvedStyle)] = []
+            for (layer, receipt) in zip(spec.layers, receipts) where receipt.drawn > 0 {
+                if let text = layer.legendText, let style = legendStyles[layer.id] { entries.append((text, layer.portrayal, style)) }
+            }
+            guard !entries.isEmpty else {
+                diagnostics.append("legend omitted: no drawn layer is listed")
+                continue
+            }
+            let (legendItems, texts, box) = try legend(corner: corner, title: title, entries: entries, frame: spec.frame, theme: theme)
+            items += legendItems
+            legendLabels += texts
+            insetObstacles.append((nil, "label:legend", box))
         }
 
         // 6. One label pass over every labelled layer, above everything else.
@@ -218,7 +254,7 @@ public struct MapResolver: Sendable {
             translate: [p.translate.x, p.translate.y],
             clipAngle: { if case .circle(let a) = p.clipping { return a } else { return nil } }(),
             clipExtent: p.clipExtent.map { [$0.x0, $0.y0, $0.x1, $0.y1] }, chosenAutomatically: automatic)
-        return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items, labels: placed), projection: resolvedProjection,
+        return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items, labels: placed + legendLabels), projection: resolvedProjection, panes: [],
                            subjectFeatures: subjectFeatures.map(\.id), layers: receipts, catalogID: catalogID,
                            labels: labelReceipt, diagnostics: diagnostics)
     }
@@ -324,7 +360,7 @@ public struct MapResolver: Sendable {
             switch spec.extent {
             case .bounds(let b): s = b.south; n = b.north
             case .hemisphere(let c): s = max(-90, c.latitude.degrees - 90); n = min(90, c.latitude.degrees + 90)
-            case .world: break
+            case .world, .twinHemispheres: break
             case .fitSubject:
                 if case .region(_, _, let ss, let nn)? = subject?.sphericalBounds { s = ss; n = nn }
             }
@@ -392,6 +428,60 @@ public struct MapResolver: Sendable {
     // MARK: Insets
 
     /// A locator globe: water disc, land, the main view's outline and the globe edge.
+    /// The legend panel: a box in `corner`, a swatch per entry drawn with the
+    /// layer's own style, and the texts as placed labels (Fira Sans metrics).
+    func legend(corner: InsetCorner, title: String?, entries: [(String, LayerSpec.Portrayal, ResolvedStyle)],
+                frame: MapFrame, theme: ThemeDefinition) throws(MapError) -> ([SceneItem], [PlacedLabel], PlanarRect) {
+        let margin = 10.0, pad = 6.0, gap = 6.0, rowGap = 4.0, swatchWidth = 16.0, swatchHeight = 10.0
+        let textSize = 9.0, titleSize = 10.0
+        let measures = entries.map { TextMeasure.of($0.0, face: .regular, size: textSize) }
+        let titleMeasure = title.map { TextMeasure.of($0, face: .semibold, size: titleSize) }
+        let rowHeight = max(swatchHeight, measures.map { $0.ascent + $0.descent }.max() ?? 0)
+        let titleHeight = titleMeasure.map { $0.ascent + $0.descent + rowGap } ?? 0
+        let width = 2 * pad + max(swatchWidth + gap + (measures.map(\.width).max() ?? 0), titleMeasure?.width ?? 0)
+        let height = 2 * pad + titleHeight + Double(entries.count) * rowHeight + Double(entries.count - 1) * rowGap
+        guard width <= frame.width / 2, height <= frame.height - 2 * margin else {
+            throw .invalid("the legend (\(Int(width.rounded(.up))) × \(Int(height.rounded(.up)))) does not fit the frame: at most half its width and its height less margins")
+        }
+        let x0 = corner == .topLeft || corner == .bottomLeft ? margin : frame.width - margin - width
+        let y0 = corner == .topLeft || corner == .topRight ? margin : frame.height - margin - height
+        let box = PlanarRect(x0: x0, y0: y0, x1: x0 + width, y1: y0 + height)
+        func rect(_ r: PlanarRect) -> [PlanarPoint] {
+            [PlanarPoint(x: r.x0, y: r.y0), PlanarPoint(x: r.x1, y: r.y0), PlanarPoint(x: r.x1, y: r.y1), PlanarPoint(x: r.x0, y: r.y1), PlanarPoint(x: r.x0, y: r.y0)]
+        }
+        func decoration(_ area: PlanarGeometry, _ outline: PlanarGeometry, _ points: [PlanarPoint], _ style: ResolvedStyle) -> SceneItem {
+            SceneItem(kind: .decoration, layer: "decoration:legend", feature: nil, isFocus: false, area: area, outline: outline, points: points, style: style)
+        }
+        var items = [decoration(PlanarGeometry(polygons: [[rect(box)]]), PlanarGeometry(lines: [rect(box)]), [], theme.legendPanel)]
+        var labels: [PlacedLabel] = []
+        func text(_ t: String, _ m: TextMeasure, face: LabelFontFace, size: Double, left: Double, top: Double) {
+            let b = PlanarRect(x0: left, y0: top, x1: left + m.width, y1: top + m.ascent + m.descent)
+            labels.append(PlacedLabel(layer: "legend", feature: nil, text: t, nameKey: "legend", position: "legend",
+                                      x: (b.x0 + b.x1) / 2, y: b.y0 + m.ascent, box: b, family: face.family, weight: face.weight,
+                                      size: size, fill: theme.legendText, halo: .none, haloWidth: 0, rightToLeft: m.rightToLeft))
+        }
+        var y = y0 + pad
+        if let title, let titleMeasure {
+            text(title, titleMeasure, face: .semibold, size: titleSize, left: x0 + pad, top: y)
+            y += titleHeight
+        }
+        for ((label, portrayal, style), m) in zip(entries, measures) {
+            let mid = y + rowHeight / 2
+            let swatch = PlanarRect(x0: x0 + pad, y0: mid - swatchHeight / 2, x1: x0 + pad + swatchWidth, y1: mid + swatchHeight / 2)
+            switch portrayal {
+            case .area:
+                items.append(decoration(PlanarGeometry(polygons: [[rect(swatch)]]), PlanarGeometry(lines: [rect(swatch)]), [], style))
+            case .line:
+                items.append(decoration(PlanarGeometry(), PlanarGeometry(lines: [[PlanarPoint(x: swatch.x0, y: mid), PlanarPoint(x: swatch.x1, y: mid)]]), [], style))
+            case .point:
+                items.append(decoration(PlanarGeometry(), PlanarGeometry(), [PlanarPoint(x: (swatch.x0 + swatch.x1) / 2, y: mid)], style))
+            }
+            text(label, m, face: .regular, size: textSize, left: swatch.x1 + gap, top: mid - (m.ascent + m.descent) / 2)
+            y += rowHeight + rowGap
+        }
+        return (items, labels, box)
+    }
+
     func locatorInset(corner: InsetCorner, diameter: Double, margin: Double, main: Projection, extent: Extent,
                       frame: MapFrame, theme: ThemeDefinition) throws(MapError) -> ([SceneItem], PlanarRect) {
         guard diameter.isFinite, margin.isFinite, diameter >= 40, margin >= 0,
@@ -490,7 +580,8 @@ public struct MapResolver: Sendable {
     typealias Selected = [(FeatureID?, GeoGeometry, [String: PropertyValue]?)]
 
     func layerFeatures(_ layer: LayerSpec, theme: ThemeDefinition, subjectFeatures: [CatalogFeature],
-                       subjectGeometry: GeoGeometry?, diagnostics: inout [String]) throws(MapError) -> (Selected?, String, ResolvedStyle) {
+                       subjectGeometry: GeoGeometry?, diagnostics: inout [String],
+                       filterCounts: inout (rejected: Int, unknown: Int)) throws(MapError) -> (Selected?, String, ResolvedStyle) {
         switch layer.source {
         case .subject:
             let base = theme.subject.overridden(by: layer.style)
@@ -532,6 +623,24 @@ public struct MapResolver: Sendable {
             }
             if layer.selection == .subjectOnly, features.isEmpty {
                 throw .emptyResult("layer \(layer.id): no subject feature belongs to role \(role.rawValue)")
+            }
+            if let filter = layer.filter {
+                let bound = try BoundFilter(filter, role: role) { (ref: FeatureRef) throws(MapError) -> CatalogFeature in
+                    guard let f = try resolveSubject(.features([ref])).first else { throw .featureNotFound(ref) }
+                    return f
+                }
+                var kept: [CatalogFeature] = []
+                for f in features {
+                    switch bound.evaluate(f) {
+                    case .yes: kept.append(f)
+                    case .no: filterCounts.rejected += 1
+                    case .unknown: filterCounts.unknown += 1
+                    }
+                }
+                if filterCounts.unknown > 0 {
+                    diagnostics.append("layer \(layer.id): \(filterCounts.unknown) features excluded because the filter could not decide them (missing field)")
+                }
+                features = kept
             }
             return (features.map { ($0.id, $0.geometry.geoGeometry, $0.properties) }, "catalog:\(role.rawValue)", base)
         }

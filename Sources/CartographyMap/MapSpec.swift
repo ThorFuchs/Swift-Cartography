@@ -106,6 +106,10 @@ public enum Extent: Sendable, Equatable {
     case fitSubject
     case bounds(BoundsSpec)
     case hemisphere(center: GeoCoordinate)
+    /// The whole world as two hemispheres side by side, split along `dividingMeridian`
+    /// and its antimeridian (west hemisphere left). Each half of the frame is one
+    /// hemisphere map; the projection must be `automatic`.
+    case twinHemispheres(dividingMeridian: Double)
 }
 
 /// How the subject differs from its context.
@@ -215,19 +219,46 @@ public struct LayerSpec: Sendable {
     /// How features are drawn.
     public enum Portrayal: String, Sendable, Equatable { case area, line, point }
 
+    /// How a layer appears in a map legend.
+    public enum Legend: Sendable, Equatable {
+        /// Listed under its default name (the role, `Subject`, or the input id).
+        case automatic
+        /// Not listed.
+        case hidden
+        /// Listed under this text.
+        case label(String)
+    }
+
     public let id: String
     public let source: Source
     public let selection: Selection
+    /// Typed catalog filter (declarations.md §5.1); nil keeps every selected feature.
+    public let filter: LayerFilter?
     public let requirement: Requirement
     public let portrayal: Portrayal
     public let style: LayerStyle
     public let labels: LayerLabelPolicy
+    /// The layer's legend entry; only drawn when the map has a legend decoration.
+    public let legend: Legend
 
-    /// A layer; throws on an empty id or a selection the source cannot honour.
+    /// A layer; throws on an empty id, a selection the source cannot honour or a filter its role does not admit.
     public init(id: String, source: Source, selection: Selection = .all, requirement: Requirement = .required,
-                portrayal: Portrayal, style: LayerStyle = .inherit, labels: LayerLabelPolicy = .inherit) throws(MapError) {
+                portrayal: Portrayal, style: LayerStyle = .inherit, labels: LayerLabelPolicy = .inherit,
+                filter: LayerFilter? = nil, legend: Legend = .automatic) throws(MapError) {
         guard !id.isEmpty else { throw .invalid("layer id must not be empty") }
         if selection == .subjectOnly, case .input = source { throw .invalid("layer \(id): subjectOnly applies to catalog layers") }
+        if let filter {
+            guard case .catalog(let role) = source else { throw .invalid("layer \(id): filters apply to catalog layers") }
+            do {
+                self.filter = try filter.validated(for: role)
+            } catch {
+                if case .invalid(let message) = error { throw .invalid("layer \(id): \(message)") }
+                throw error
+            }
+        } else {
+            self.filter = nil
+        }
+        if case .label(let text) = legend, text.allSatisfy(\.isWhitespace) { throw .invalid("layer \(id): legend label must not be empty") }
         self.id = id
         self.source = source
         self.selection = selection
@@ -235,6 +266,32 @@ public struct LayerSpec: Sendable {
         self.portrayal = portrayal
         self.style = style
         self.labels = labels
+        self.legend = legend
+    }
+
+    /// The text a legend lists the layer under; nil when hidden.
+    public var legendText: String? {
+        switch legend {
+        case .hidden: return nil
+        case .label(let text): return text
+        case .automatic:
+            switch source {
+            case .subject: return "Subject"
+            case .input(let id): return id
+            case .catalog(let role):
+                return switch role {
+                case .countries: "Countries"
+                case .populatedPlaces: "Populated places"
+                case .land: "Land"
+                case .coastlines: "Coastline"
+                case .rivers: "Rivers"
+                case .lakes: "Lakes"
+                case .elevationPoints: "Elevations"
+                case .airports: "Airports"
+                case .ports: "Ports"
+                }
+            }
+        }
     }
 }
 
@@ -372,12 +429,16 @@ public enum Decoration: Sendable, Equatable {
     /// A small orthographic globe in a corner, centred on the view, with the
     /// view's extent outlined. Only for windows (bounds or fitSubject extents).
     case locatorInset(corner: InsetCorner, diameter: Double, margin: Double)
+    /// A key to the drawn layers in a frame corner: one swatch per listed layer
+    /// (see ``LayerSpec/Legend``), drawn as the layer is drawn, with an optional title.
+    /// Labels keep clear of it; it never shares a corner with a locator inset.
+    case legend(corner: InsetCorner, title: String?)
 }
 
 /// The frame corner of a locator inset.
 public enum InsetCorner: String, Sendable, Equatable, CaseIterable { case topLeft, topRight, bottomLeft, bottomRight }
 
-/// A preset reference: S01, S02, S07, S09, S11 or S12 at version 1.
+/// A preset reference: S01, S02, S03, S04, S07, S08, S09, S11, S12 or S19 at version 1.
 public struct PresetRef: Sendable, Equatable {
     public let id: String
     public let version: Int
