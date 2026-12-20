@@ -1,0 +1,6 @@
+{"schemaVersion": 1, "preset": {"id": "S12", "version": 1},
+ "subject": {"kind": "bounds", "bounds": {"west": 4, "south": 43, "east": 17, "north": 48.5, "longitudeMode": "normal"}},
+ "extent": {"kind": "bounds", "bounds": {"west": 4, "south": 43, "east": 17, "north": 48.5, "longitudeMode": "normal"}},
+ "frame": {"width": 800, "height": 500, "unit": "pt", "padding": 0},
+ "labels": {"mode": "on", "locale": "de", "density": "high"},
+ "decorations": [{"kind": "water"}]}

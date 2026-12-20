@@ -222,6 +222,9 @@ public struct MapResolver: Sendable {
         if policy.fields.contains(.elevation), role != .peak {
             throw .invalid("layer \(layer.id): the elevation label field needs elevationPoints")
         }
+        if policy.fields.contains(.iata), layer.source != .catalog(.airports) {
+            throw .invalid("layer \(layer.id): the iata label field needs airports")
+        }
         return role
     }
 

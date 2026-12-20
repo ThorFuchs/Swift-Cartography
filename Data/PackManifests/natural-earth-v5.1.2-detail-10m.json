@@ -11,7 +11,7 @@
   "profile": "detail",
   "detail": "10m",
   "bytes": 43343821,
-  "sha256": "e2e0ceaffee0b70686d0b980990166e8dadba3ca95c6ea96c70689ab6921ca76",
+  "sha256": "07a5e3f2a554423394e1501cddf7a4b3ad90f49f01b44d52faebaa766b01b6d5",
   "strings": 195805,
   "names": 317661,
   "sourceLock": "1fe69d2aae37dda6dd6856cdaa43db9f3deaf2dd94d14615969be0c0bbec805e",
@@ -424,6 +424,7 @@
       "layerVersion": "5.1.1",
       "duplicateVerticesRemoved": 0,
       "features": 11,
+      "holesReassigned": 1,
       "ringsReversed": 6838,
       "sourceRecords": 11,
       "vertices": 446175,
@@ -695,7 +696,7 @@
       "name": "layer:land",
       "offset": 16425091,
       "length": 7194032,
-      "sha256": "4abc1e94f43ae6a492e409fe8a953e2b49ed69ec3d81c83732195d0888edeeb8"
+      "sha256": "aa60a9ec6a8047593d34ceb21760e1befd06ffe13ecb69b07117ab04dd9e574f"
     },
     {
       "name": "layer:coastline",

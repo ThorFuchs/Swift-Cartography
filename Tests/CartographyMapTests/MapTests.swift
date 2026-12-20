@@ -50,7 +50,7 @@ struct DeclarationTests {
 
     @Test func presetRulesAreEnforced() throws {
         #expect(throws: MapError.self) { try Presets.expand(MapRequest(preset: PresetRef(id: "S07", version: 1), frame: frame())) }
-        #expect(throws: MapError.unsupported("preset S07 version 2 (admitted: S01, S02, S07, S09, S11 at version 1)")) {
+        #expect(throws: MapError.unsupported("preset S07 version 2 (admitted: S01, S02, S07, S09, S11, S12 at version 1)")) {
             try Presets.expand(MapRequest(preset: PresetRef(id: "S07", version: 2), frame: frame()))
         }
         #expect(throws: MapError.invalid("preset S11 needs an explicit extent and layers")) {

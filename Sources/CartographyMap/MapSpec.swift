@@ -275,9 +275,9 @@ public struct LabelOverride: Sendable, Equatable {
 /// (countries, populated places, elevation points, subject areas, author points with text).
 public struct LayerLabelPolicy: Sendable, Equatable {
     public enum Mode: String, Sendable, Equatable { case inherit, on, off }
-    public enum Field: String, Sendable, Equatable { case name, elevation }
+    public enum Field: String, Sendable, Equatable { case name, elevation, iata }
     public let mode: Mode
-    /// Ordered label tokens; `elevation` needs an admitted elevation value.
+    /// Ordered label tokens; `elevation` needs elevation points, `iata` airports. An absent value is skipped and counted.
     public let fields: [Field]
 
     public init(mode: Mode = .inherit, fields: [Field] = [.name]) throws(MapError) {
@@ -331,7 +331,7 @@ public enum Decoration: Sendable, Equatable {
     case sphereOutline
 }
 
-/// A preset reference: S01, S02, S07, S09 or S11 at version 1 in SC05.
+/// A preset reference: S01, S02, S07, S09, S11 or S12 at version 1.
 public struct PresetRef: Sendable, Equatable {
     public let id: String
     public let version: Int

@@ -1,0 +1,39 @@
+{
+ "schemaVersion": 1,
+ "preset": {
+  "id": "S01",
+  "version": 1
+ },
+ "frame": {
+  "width": 800,
+  "height": 500,
+  "unit": "pt",
+  "padding": 8
+ },
+ "layers": [
+  {
+   "id": "land",
+   "source": {
+    "kind": "catalog",
+    "role": "land"
+   },
+   "portrayal": "area"
+  },
+  {
+   "id": "lakes",
+   "source": {
+    "kind": "catalog",
+    "role": "lakes"
+   },
+   "portrayal": "area"
+  },
+  {
+   "id": "coastlines",
+   "source": {
+    "kind": "catalog",
+    "role": "coastlines"
+   },
+   "portrayal": "line"
+  }
+ ]
+}

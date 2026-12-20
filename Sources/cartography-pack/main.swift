@@ -37,6 +37,26 @@ func seconds(_ body: () throws -> Void) rethrows -> Double {
 
 struct Failure: Error, CustomStringConvertible { let description: String }
 
+/// Even-odd; the first hole vertex not on the shell decides (holes may touch their shell).
+func holeInside(_ hole: [(Double, Double)], _ shell: [(Double, Double)]) -> Bool {
+    for (x, y) in hole.dropLast() {
+        var inside = false, onRing = false
+        var j = shell.count - 1
+        for i in 0..<shell.count {
+            let (xi, yi) = shell[i], (xj, yj) = shell[j]
+            if xi == x && yi == y { onRing = true; break }
+            if (yi > y) != (yj > y) {
+                let xc = (xj - xi) * (y - yi) / (yj - yi) + xi
+                if xc == x { onRing = true; break }
+                if x < xc { inside.toggle() }
+            }
+            j = i
+        }
+        if !onRing { return inside }
+    }
+    return false
+}
+
 func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
     var problems: [String] = []
     let rssBefore = peakResidentBytes()
@@ -50,7 +70,7 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
     var openUncheckedTime = 0.0
     openUncheckedTime = try seconds { _ = try NaturalEarthPack(bytes: bytes, verifyChecksums: false) }
 
-    var featureTotal = 0, vertexTotal = 0
+    var featureTotal = 0, vertexTotal = 0, holesChecked = 0
     var perLayer: [[String: Any]] = []
     var decodeTime = 0.0
     var ids: [FeatureID] = []
@@ -61,6 +81,19 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
         if features.count != info.featureCount { problems.append("\(info.role): \(features.count) features, manifest \(info.featureCount)") }
         if vertices != info.vertexCount { problems.append("\(info.role): \(vertices) vertices, manifest \(info.vertexCount)") }
         if Set(features.map(\.id)).count != features.count { problems.append("\(info.role): identities not unique") }
+        // Every hole lies inside its own shell (planar test in source longitude/latitude, as the builder assigns them).
+        for f in features {
+            guard case .place(let place) = f.geometry else { continue }
+            for polygon in place.polygons {
+                let shell = polygon.rings[0].vertices.map { ($0.longitude.degrees, $0.latitude.degrees) }
+                for hole in polygon.rings.dropFirst() {
+                    holesChecked += 1
+                    if !holeInside(hole.vertices.map { ($0.longitude.degrees, $0.latitude.degrees) }, shell) {
+                        problems.append("\(f.id): a hole lies outside its shell")
+                    }
+                }
+            }
+        }
         featureTotal += features.count
         vertexTotal += vertices
         ids += features.map(\.id)
@@ -102,7 +135,7 @@ func verify(packPath: String, receiptPath: String?) throws -> [String: Any] {
     }
     let result: [String: Any] = [
         "pack": pack.manifest.id, "bytes": bytes.count, "sha256": digest,
-        "features": featureTotal, "vertices": vertexTotal, "nameEntries": names.count, "layers": perLayer,
+        "features": featureTotal, "vertices": vertexTotal, "holesChecked": holesChecked, "nameEntries": names.count, "layers": perLayer,
         "seconds": ["read": readTime, "openVerified": openTime, "openUnverified": openUncheckedTime,
                     "decodeAll": decodeTime, "identityLookups": lookupTime, "nameIndex": nameTime],
         "peakResidentBytes": peakResidentBytes(), "peakResidentBytesBeforeRead": rssBefore,

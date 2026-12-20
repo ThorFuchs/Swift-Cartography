@@ -287,8 +287,10 @@ def build_geometry(shape: dict, role: str, index: int, receipt: Counter):
                 raise BuildError(f"{role}[{index}]: path part collapses below two positions")
             parts.append(chain)
         return ("paths", parts)
-    # Polygon: a clockwise ring starts a polygon, counter-clockwise rings are its holes.
-    polygons = []
+    # Polygon: clockwise rings are shells, counter-clockwise rings are holes. The
+    # shapefile does not promise that a hole follows its shell, so every hole goes
+    # to the smallest shell that contains it (planar test in source longitude/latitude).
+    shells, holes = [], []
     for ring in shape["parts"]:
         chain, removed = dedupe(ring)
         receipt["duplicateVerticesRemoved"] += removed
@@ -297,13 +299,58 @@ def build_geometry(shape: dict, role: str, index: int, receipt: Counter):
         area = shoelace(chain)
         if area == 0:
             raise BuildError(f"{role}[{index}]: zero-area ring")
-        if area < 0:
-            polygons.append([])
-        elif not polygons:
-            raise BuildError(f"{role}[{index}]: hole before any shell")
-        polygons[-1].append(list(reversed(chain)))   # shapefile winding -> interior-left
-        receipt["ringsReversed"] += 1
+        (shells if area < 0 else holes).append((chain, len(shells) - 1))
+    if not shells:
+        raise BuildError(f"{role}[{index}]: holes without a shell")
+    boxes = [ring_bounds(c) for c, _ in shells]
+    polygons = [[list(reversed(c))] for c, _ in shells]   # shapefile winding -> interior-left
+    for hole, preceding in holes:
+        hb = ring_bounds(hole)
+        owners = [i for i, (c, _) in enumerate(shells)
+                  if boxes[i][0] <= hb[0] and hb[2] <= boxes[i][2] and boxes[i][1] <= hb[1] and hb[3] <= boxes[i][3]
+                  and ring_inside(hole, c)]
+        if not owners:
+            raise BuildError(f"{role}[{index}]: hole is inside no shell")
+        owner = min(owners, key=lambda i: abs(shoelace(shells[i][0])))
+        if owner != preceding:
+            receipt["holesReassigned"] += 1
+        polygons[owner].append(list(reversed(hole)))
+    receipt["ringsReversed"] += len(shells) + len(holes)
     return ("polygons", polygons)
+
+
+def ring_bounds(ring) -> tuple[float, float, float, float]:
+    xs = [p[0] for p in ring]
+    ys = [p[1] for p in ring]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def point_in_ring(p, ring) -> bool | None:
+    """Even-odd test; None when p lies on the ring."""
+    x, y = p
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        (xi, yi), (xj, yj) = ring[i], ring[j]
+        if (xi, yi) == (x, y):
+            return None
+        if (yi > y) != (yj > y):
+            xc = (xj - xi) * (y - yi) / (yj - yi) + xi
+            if xc == x:
+                return None
+            if x < xc:
+                inside = not inside
+        j = i
+    return inside
+
+
+def ring_inside(hole, shell) -> bool:
+    """The first hole vertex that is not on the shell decides (holes may touch their shell)."""
+    for p in hole[:-1]:
+        r = point_in_ring(p, shell)
+        if r is not None:
+            return r
+    return False
 
 
 def vertex_count(geometry) -> int:
@@ -719,12 +766,12 @@ def report(receipts: dict[str, dict]) -> str:
                      f"{sum(l.get('vertices', 0) for l in r['layers']):,} | {r['strings']:,} | {r['names']:,} |")
     for p, r in receipts.items():
         lines += ["", f"## {r['id']}", "",
-                  "| Layer | Source records | Features | Vertices | Section bytes | Grouped IDs | Duplicates removed | Rings reversed | Excluded | Evidence |",
-                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+                  "| Layer | Source records | Features | Vertices | Section bytes | Grouped IDs | Duplicates removed | Rings reversed | Holes reassigned | Excluded | Evidence |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for l in r["layers"]:
             lines.append(f"| {l['role']} | {l['sourceRecords']:,} | {l['features']:,} | {l.get('vertices', 0):,} | "
                          f"{l['sectionBytes']:,} | {l.get('groupedIdentities', 0)} | {l.get('duplicateVerticesRemoved', 0)} | "
-                         f"{l.get('ringsReversed', 0):,} | {len(l['excluded'])} | {len(l['evidence'])} |")
+                         f"{l.get('ringsReversed', 0):,} | {l.get('holesReassigned', 0)} | {len(l['excluded'])} | {len(l['evidence'])} |")
     return "\n".join(lines) + "\n"
 
 
