@@ -1,0 +1,3 @@
+{"schemaVersion": 1, "preset": {"id": "S02", "version": 1},
+ "projection": {"kind": "equalEarth", "centralMeridian": 150},
+ "frame": {"width": 960, "height": 500, "unit": "pt", "padding": 16}}

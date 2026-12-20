@@ -1,0 +1,433 @@
+// SPDX-License-Identifier: Apache-2.0
+import CartographyCore
+import CartographyNaturalEarth
+import CartographyProjection
+
+/// An author-supplied feature: scoped id and explicit geometry. No catalog needed.
+public struct AuthorFeature: Sendable {
+    public let id: String
+    public let geometry: GeoGeometry
+    public init(id: String, geometry: GeoGeometry) { self.id = id; self.geometry = geometry }
+}
+
+/// Resolves a MapSpec: binds subject and layers, chooses and fits the projection,
+/// projects and clips every layer, and composes the planar scene.
+///
+/// The resolver owns geographic validity; the SVG adapter only draws the scene.
+public struct MapResolver: Sendable {
+    public let catalog: (any FeatureStore)?
+    public let catalogID: String?
+    public let inputs: [String: [AuthorFeature]]
+
+    public init(catalog: (any FeatureStore)? = nil, catalogID: String? = nil, inputs: [String: [AuthorFeature]] = [:]) {
+        self.catalog = catalog
+        self.catalogID = catalogID
+        self.inputs = inputs
+    }
+
+    public init(pack: NaturalEarthPack, inputs: [String: [AuthorFeature]] = [:]) {
+        self.init(catalog: pack, catalogID: pack.manifest.id, inputs: inputs)
+    }
+
+    /// Store roles behind the declaration's catalog roles (Natural Earth packs).
+    static let storeRoles: [CatalogRole: String] = [
+        .countries: "admin0-countries", .populatedPlaces: "populated-places", .land: "land",
+        .coastlines: "coastline", .rivers: "rivers-lake-centerlines", .lakes: "lakes",
+        .elevationPoints: "elevation-points", .airports: "airports", .ports: "ports",
+    ]
+
+    public func resolve(_ spec: MapSpec) throws(MapError) -> ResolvedMap {
+        guard spec.labels == .off else { throw .unsupported("label placement (labels on) arrives with SC05b") }
+        let theme = try ThemeDefinition.resolve(spec.theme)
+        var diagnostics: [String] = []
+
+        // 1. Subject.
+        let subjectFeatures = try resolveSubject(spec.subject)
+        let subjectIDs = Set(subjectFeatures.map(\.id))
+        let subjectGeometry: GeoGeometry? = switch spec.subject {
+        case .world: nil
+        case .features: .collection(subjectFeatures.map(\.geometry.geoGeometry))
+        case .bounds(let b): try Self.boundsPlace(b)
+        case .geometry(let g): g
+        }
+
+        // 2. Projection: choose, rotate, fit.
+        let (base, kind, automatic) = try chooseProjection(spec, subject: subjectGeometry)
+        let content = PlanarRect(x0: spec.frame.padding, y0: spec.frame.padding,
+                                 x1: spec.frame.width - spec.frame.padding, y1: spec.frame.height - spec.frame.padding)
+        let fitTarget: ProjectableGeometry
+        var window = false
+        switch spec.extent {
+        case .world, .hemisphere:
+            fitTarget = .sphere
+        case .fitSubject:
+            guard let g = subjectGeometry else { throw .invalid("fitSubject without a subject geometry") }
+            fitTarget = ProjectableGeometry(g)
+            window = true
+        case .bounds(let b):
+            fitTarget = ProjectableGeometry(try Self.boundsPlace(b), linearEdges: .asGreatCircle)
+            window = true
+        }
+        if case .hemisphere = spec.extent, !kind.hasPrefix("orthographic") {
+            throw .invalid("a hemisphere extent needs an orthographic projection")
+        }
+        guard var projection = base.fitted(to: content, fitTarget) else {
+            throw .emptyResult("the extent projects to nothing visible")
+        }
+        if window {
+            projection = projection.clipped(to: PlanarRect(width: spec.frame.width, height: spec.frame.height))
+        }
+
+        // 3. Decorations below the layers.
+        var items: [SceneItem] = []
+        for decoration in spec.decorations {
+            switch decoration {
+            case .water:
+                let sphere = projection.projected(.sphere)
+                items.append(SceneItem(kind: .decoration, layer: "decoration:water", feature: nil, isFocus: false,
+                                       area: sphere, outline: PlanarGeometry(), points: [],
+                                       style: ResolvedStyle(fill: theme.water, stroke: .none, strokeWidth: 0, opacity: 1, markerSize: 0)))
+            case .graticule(let lonStep, let latStep):
+                guard lonStep > 0, latStep > 0, lonStep <= 180, latStep <= 90 else { throw .invalid("graticule steps must be in (0, 180] and (0, 90]") }
+                let lines = projection.projected(ProjectableGeometry(try Self.graticule(lonStep, latStep)))
+                items.append(SceneItem(kind: .decoration, layer: "decoration:graticule", feature: nil, isFocus: false,
+                                       area: PlanarGeometry(), outline: lines, points: [], style: theme.graticule))
+            case .sphereOutline:
+                break
+            }
+        }
+
+        // 4. Layers, bottom to top.
+        var receipts: [LayerReceipt] = []
+        for layer in spec.layers {
+            let (features, sourceName, styleBase) = try layerFeatures(layer, theme: theme, subjectFeatures: subjectFeatures,
+                                                                      subjectGeometry: subjectGeometry, diagnostics: &diagnostics)
+            guard let features else {
+                receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: 0, drawn: 0, clippedAway: 0, omitted: true))
+                continue
+            }
+            var drawn = 0, clipped = 0
+            for (fid, geometry, properties) in features {
+                let focus = spec.focus == .highlight && fid.map { subjectIDs.contains($0) } == true
+                var style = styleBase
+                if layer.style.coloring == .politicalClasses {
+                    guard !theme.politicalClasses.isEmpty else { throw .invalid("theme \(spec.theme.id) has no political classes") }
+                    if let c = properties?["cartography.paletteClass.MAPCOLOR7"]?.integerValue, (1...7).contains(c) {
+                        style.fill = theme.politicalClasses[Int(c) - 1]
+                    } else {
+                        diagnostics.append("\(layer.id): \(fid?.rawValue ?? "feature") has no MAPCOLOR7 class; neutral fill")
+                    }
+                }
+                if focus {
+                    style.fill = layer.style.focusFill ?? theme.focusFill
+                    style.stroke = layer.style.focusStroke ?? theme.focusStroke
+                }
+                let item = try portray(geometry, as: layer.portrayal, layer: layer.id, feature: fid, focus: focus,
+                                       style: style, projection: projection)
+                if let item { items.append(item); drawn += 1 } else { clipped += 1 }
+            }
+            receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: features.count, drawn: drawn,
+                                         clippedAway: clipped, omitted: false))
+        }
+        // Highlighted features are drawn again on top so neighbours never cover their outline.
+        if spec.focus == .highlight {
+            let focusItems = items.filter(\.isFocus)
+            items.removeAll(where: \.isFocus)
+            items += focusItems
+        }
+
+        // 5. Decorations above the layers.
+        for decoration in spec.decorations where decoration == .sphereOutline {
+            if window {
+                diagnostics.append("sphereOutline omitted: the view is a window, the Earth's edge is not visible as a whole")
+                continue
+            }
+            let outline = projection.projected(.sphere)
+            items.append(SceneItem(kind: .decoration, layer: "decoration:sphereOutline", feature: nil, isFocus: false,
+                                   area: PlanarGeometry(), outline: PlanarGeometry(lines: outline.polygons.flatMap { $0.map { $0 + [$0[0]] } }),
+                                   points: [], style: theme.sphereOutline))
+        }
+
+        let p = projection
+        let resolvedProjection = ResolvedProjection(
+            kind: kind, rotation: [p.rotation.0, p.rotation.1, p.rotation.2], scale: p.scale,
+            translate: [p.translate.x, p.translate.y],
+            clipAngle: { if case .circle(let a) = p.clipping { return a } else { return nil } }(),
+            clipExtent: p.clipExtent.map { [$0.x0, $0.y0, $0.x1, $0.y1] }, chosenAutomatically: automatic)
+        return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items), projection: resolvedProjection,
+                           subjectFeatures: subjectFeatures.map(\.id), layers: receipts, catalogID: catalogID,
+                           diagnostics: diagnostics)
+    }
+
+    // MARK: Subject
+
+    func resolveSubject(_ subject: Subject) throws(MapError) -> [CatalogFeature] {
+        guard case .features(let refs) = subject else { return [] }
+        var out: [CatalogFeature] = []
+        var seen = Set<FeatureID>()
+        var countries: [CatalogFeature]?
+        for ref in refs {
+            guard ref.kind == "admin0" else { throw .unsupported("feature kind \(ref.kind) (admin0 only in SC05)") }
+            guard let catalog else { throw .missingCatalog(role: "countries") }
+            let feature: CatalogFeature
+            do {
+                if ref.namespace == .featureID {
+                    guard let f = try catalog.feature(FeatureID(ref.value)), f.layer == Self.storeRoles[.countries] else {
+                        throw MapError.featureNotFound(ref)
+                    }
+                    feature = f
+                } else {
+                    if countries == nil { countries = try catalog.features(in: Self.storeRoles[.countries]!) }
+                    let key = switch ref.namespace {
+                    case .iso3166Alpha2: "identifiers.iso3166.ISO_A2"
+                    case .iso3166Alpha3: "identifiers.iso3166.ISO_A3"
+                    default: "identifiers.naturalEarthAdm0A3"
+                    }
+                    let matches = countries!.filter { $0.properties[key]?.stringValue == ref.value }
+                    guard !matches.isEmpty else { throw MapError.featureNotFound(ref) }
+                    guard matches.count == 1 else { throw MapError.ambiguousFeature(ref, matches: matches.count) }
+                    feature = matches[0]
+                }
+            } catch let error as MapError {
+                throw error
+            } catch let error as CatalogError {
+                if case .unknownLayer = error { throw MapError.missingCatalog(role: "countries") }
+                throw MapError.catalog(error.description)
+            } catch {
+                throw MapError.catalog("\(error)")
+            }
+            if seen.insert(feature.id).inserted { out.append(feature) }
+        }
+        return out
+    }
+
+    // MARK: Projection
+
+    func chooseProjection(_ spec: MapSpec, subject: GeoGeometry?) throws(MapError) -> (Projection, String, Bool) {
+        func center() -> (Double, Double) {
+            switch spec.extent {
+            case .bounds(let b): return (b.centerLongitude, (b.south + b.north) / 2)
+            case .hemisphere(let c): return (c.longitude.degrees, c.latitude.degrees)
+            default: break
+            }
+            guard let subject, case .region(let w, let e, let s, let n) = subject.sphericalBounds else { return (0, 0) }
+            var lon = w + (w <= e ? e - w : e - w + 360) / 2
+            if lon > 180 { lon -= 360 }
+            return (lon, (s + n) / 2)
+        }
+        func spans() -> (Double, Double) {
+            switch spec.extent {
+            case .bounds(let b): return (b.longitudeSpan, b.north - b.south)
+            default:
+                guard let subject, case .region(let w, let e, let s, let n) = subject.sphericalBounds else { return (360, 180) }
+                return (w <= e ? e - w : e - w + 360, n - s)
+            }
+        }
+        func orthographic(_ lon: Double, _ lat: Double) -> Projection {
+            Projection(.orthographic).rotated(-lon, -lat)
+        }
+        func check(_ v: Double, _ range: ClosedRange<Double>, _ what: String) throws(MapError) {
+            guard v.isFinite, range.contains(v) else { throw .invalid("\(what) \(v) outside \(range)") }
+        }
+        switch spec.projection {
+        case .equalEarth(let cm):
+            try check(cm, -180...180, "centralMeridian")
+            return (Projection(.equalEarth).rotated(-cm, 0), "equalEarth", false)
+        case .equirectangular(let cm):
+            try check(cm, -180...180, "centralMeridian")
+            return (Projection(.equirectangular).rotated(-cm, 0), "equirectangular", false)
+        case .orthographic(let c):
+            return (orthographic(c.longitude.degrees, c.latitude.degrees), "orthographic", false)
+        case .automatic(.globe):
+            let (lon, lat) = center()
+            return (orthographic(lon, lat), "orthographic", true)
+        case .automatic(.reference):
+            if case .world = spec.extent { return (Projection(.equalEarth), "equalEarth", true) }
+            if case .hemisphere(let c) = spec.extent { return (orthographic(c.longitude.degrees, c.latitude.degrees), "orthographic", true) }
+            let (lon, lat) = center()
+            let (dLon, dLat) = spans()
+            if dLon <= 120, dLat <= 90 { return (orthographic(lon, lat), "orthographic", true) }
+            return (Projection(.equalEarth).rotated(-lon, 0), "equalEarth", true)
+        }
+    }
+
+    // MARK: Layers
+
+    typealias Selected = [(FeatureID?, GeoGeometry, [String: PropertyValue]?)]
+
+    func layerFeatures(_ layer: LayerSpec, theme: ThemeDefinition, subjectFeatures: [CatalogFeature],
+                       subjectGeometry: GeoGeometry?, diagnostics: inout [String]) throws(MapError) -> (Selected?, String, ResolvedStyle) {
+        switch layer.source {
+        case .subject:
+            let base = theme.subject.overridden(by: layer.style)
+            if !subjectFeatures.isEmpty {
+                return (subjectFeatures.map { ($0.id, $0.geometry.geoGeometry, $0.properties) }, "subject", base)
+            }
+            guard let g = subjectGeometry else { throw .invalid("layer \(layer.id): the subject has no geometry") }
+            return ([(nil, g, nil)], "subject", base)
+        case .input(let id):
+            guard let features = inputs[id] else {
+                if layer.requirement == .optional {
+                    diagnostics.append("layer \(layer.id): input \(id) not bound; optional layer omitted")
+                    return (nil, "input:\(id)", theme.subject)
+                }
+                throw .invalid("layer \(layer.id): input \(id) is not bound")
+            }
+            let base = (theme.input[layer.portrayal] ?? theme.subject).overridden(by: layer.style)
+            return (features.map { (FeatureID("input/\(id):\($0.id)"), $0.geometry, nil) }, "input:\(id)", base)
+        case .catalog(let role):
+            let base = theme.roles[role]!.overridden(by: layer.style)
+            let storeRole = Self.storeRoles[role]!
+            guard let catalog, catalog.layerRoles.contains(storeRole) else {
+                if layer.requirement == .optional {
+                    diagnostics.append("layer \(layer.id): role \(role.rawValue) not in the catalog; optional layer omitted")
+                    return (nil, "catalog:\(role.rawValue)", base)
+                }
+                throw .missingCatalog(role: role.rawValue)
+            }
+            var features: [CatalogFeature]
+            if layer.selection == .subjectOnly {
+                features = subjectFeatures.filter { $0.layer == storeRole }
+            } else {
+                do throws(CatalogError) {
+                    features = try catalog.features(in: storeRole)
+                } catch {
+                    throw .catalog(error.description)
+                }
+            }
+            if layer.selection == .subjectOnly, features.isEmpty {
+                throw .emptyResult("layer \(layer.id): no subject feature belongs to role \(role.rawValue)")
+            }
+            return (features.map { ($0.id, $0.geometry.geoGeometry, $0.properties) }, "catalog:\(role.rawValue)", base)
+        }
+    }
+
+    func portray(_ geometry: GeoGeometry, as portrayal: LayerSpec.Portrayal, layer: String, feature: FeatureID?,
+                 focus: Bool, style: ResolvedStyle, projection: Projection) throws(MapError) -> SceneItem? {
+        switch portrayal {
+        case .area:
+            guard Self.isAreal(geometry) else { throw .invalid("layer \(layer): area portrayal needs areal geometry (\(feature?.rawValue ?? "input"))") }
+            let fill = projection.projected(ProjectableGeometry(geometry))
+            guard !fill.polygons.isEmpty else { return nil }
+            let outline = style.stroke == .none ? PlanarGeometry() : projection.projected(ProjectableGeometry(Self.outline(geometry)))
+            return SceneItem(kind: .area, layer: layer, feature: feature, isFocus: focus, area: fill, outline: outline, points: [], style: style)
+        case .line:
+            let lines = projection.projected(ProjectableGeometry(Self.isAreal(geometry) ? Self.outline(geometry) : geometry))
+            guard !lines.lines.isEmpty else { return nil }
+            guard lines.points.isEmpty else { throw .invalid("layer \(layer): line portrayal of point geometry") }
+            return SceneItem(kind: .line, layer: layer, feature: feature, isFocus: focus, area: PlanarGeometry(), outline: lines, points: [], style: style)
+        case .point:
+            guard Self.isPunctual(geometry) else { throw .invalid("layer \(layer): point portrayal needs point geometry") }
+            let projected = projection.projected(ProjectableGeometry(geometry))
+            guard !projected.points.isEmpty else { return nil }
+            return SceneItem(kind: .point, layer: layer, feature: feature, isFocus: focus, area: PlanarGeometry(), outline: PlanarGeometry(), points: projected.points, style: style)
+        }
+    }
+
+    // MARK: Geometry helpers
+
+    static func isAreal(_ g: GeoGeometry) -> Bool {
+        switch g {
+        case .place: true
+        case .collection(let m): !m.isEmpty && m.allSatisfy(isAreal)
+        default: false
+        }
+    }
+
+    static func isPunctual(_ g: GeoGeometry) -> Bool {
+        switch g {
+        case .point, .multiPoint: true
+        case .collection(let m): !m.isEmpty && m.allSatisfy(isPunctual)
+        default: false
+        }
+    }
+
+    /// Every ring of an areal geometry as open paths, for stroking without cut edges.
+    ///
+    /// Source data cut at the antimeridian or closed along a pole (Russia,
+    /// Fiji, Antarctica) has ring edges that run along ±180° or along a pole.
+    /// Those edges bound the data, not the feature, so the ring is split there
+    /// and they are never stroked, wherever the map's own seam lies.
+    static func outline(_ g: GeoGeometry) -> GeoGeometry {
+        switch g {
+        case .place(let place):
+            var paths: [GeoPath] = []
+            for polygon in place.polygons {
+                for ring in polygon.rings {
+                    var run: [GeoCoordinate] = []
+                    func flush() {
+                        if run.count >= 2, let path = try? GeoPath(run, edges: ring.edges) { paths.append(path) }
+                        run = []
+                    }
+                    for (i, v) in ring.vertices.enumerated() {
+                        if i > 0, ring.edges == .coordinateLinear, isSourceCut(ring.vertices[i - 1], v) {
+                            flush()
+                        }
+                        run.append(v)
+                    }
+                    flush()
+                }
+            }
+            return .multiPath(paths)
+        case .collection(let m): return .collection(m.map(outline))
+        default: return g
+        }
+    }
+
+    /// A coordinate-linear edge along the antimeridian (both ends on the same ±180°) or along a pole.
+    static func isSourceCut(_ a: GeoCoordinate, _ b: GeoCoordinate) -> Bool {
+        let la = a.longitude.degrees, lb = b.longitude.degrees
+        if abs(la) == 180, la == lb { return true }
+        return a.isPole && a.latitude == b.latitude
+    }
+
+    /// The bounds as a place (ring sampled every half degree; edges as short great-circle arcs).
+    static func boundsPlace(_ b: BoundsSpec) throws(MapError) -> GeoGeometry {
+        if b.longitudeMode == .allLongitudes, b.south == -90, b.north == 90 { return .place(.earth) }
+        let span = b.longitudeSpan
+        let nLon = max(2, Int((span / 0.5).rounded(.up))), nLat = max(2, Int(((b.north - b.south) / 0.5).rounded(.up)))
+        func wrap(_ lon: Double) -> Double { lon > 180 ? lon - 360 : lon }
+        var ring: [(Double, Double)] = []
+        for i in 0..<nLon { ring.append((wrap(b.west + span * Double(i) / Double(nLon)), b.south)) }
+        for i in 0..<nLat { ring.append((wrap(b.west + span), b.south + (b.north - b.south) * Double(i) / Double(nLat))) }
+        for i in 0..<nLon { ring.append((wrap(b.west + span - span * Double(i) / Double(nLon)), b.north)) }
+        for i in 0..<nLat { ring.append((b.west, b.north - (b.north - b.south) * Double(i) / Double(nLat))) }
+        do throws(GeoError) {
+            let coords = try ring.map { (p: (Double, Double)) throws(GeoError) -> GeoCoordinate in try GeoCoordinate(longitude: p.0, latitude: p.1) }
+            let shell = try GeoRing.closing(coords, edges: .greatCircle)
+            return .place(Place(try GeoPolygon(shell: shell)))
+        } catch {
+            throw .invalid("bounds do not form a valid region: \(error)")
+        }
+    }
+
+    /// Meridians every `lonStep` (from 89° S to 89° N, so they do not converge into a blot at the poles) and parallels every `latStep`.
+    static func graticule(_ lonStep: Double, _ latStep: Double) throws(MapError) -> GeoGeometry {
+        var paths: [GeoPath] = []
+        do throws(GeoError) {
+            var lon = -180.0
+            while lon < 180 {
+                let vs = try stride(from: -89.0, through: 89.0, by: 1).map { (lat: Double) throws(GeoError) -> GeoCoordinate in try GeoCoordinate(longitude: lon, latitude: lat) }
+                paths.append(try GeoPath(vs, edges: .coordinateLinear))
+                lon += lonStep
+            }
+            var lat = -90.0 + latStep
+            while lat < 90 {
+                let vs = try stride(from: -180.0, through: 180.0, by: 1).map { (l: Double) throws(GeoError) -> GeoCoordinate in try GeoCoordinate(longitude: l, latitude: lat) }
+                paths.append(try GeoPath(vs, edges: .coordinateLinear))
+                lat += latStep
+            }
+        } catch {
+            throw .invalid("graticule: \(error)")
+        }
+        return .multiPath(paths)
+    }
+}
+
+extension ResolvedStyle {
+    func overridden(by s: LayerStyle) -> ResolvedStyle {
+        ResolvedStyle(fill: s.fill ?? fill, stroke: s.stroke ?? stroke, strokeWidth: s.strokeWidth ?? strokeWidth,
+                      opacity: s.opacity ?? opacity, markerSize: s.markerSize ?? markerSize)
+    }
+}
+

@@ -1,0 +1,6 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "features", "refs": [{"kind": "admin0", "namespace": "iso3166-1:alpha3", "value": "FJI"}]},
+ "extent": {"kind": "fitSubject"}, "focus": {"mode": "highlight"},
+ "frame": {"width": 640, "height": 480, "unit": "pt", "padding": 24},
+ "layers": [{"id": "countries", "source": {"kind": "catalog", "role": "countries"}, "portrayal": "area"}],
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 1, "latitudeStep": 1}]}

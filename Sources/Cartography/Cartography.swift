@@ -3,6 +3,7 @@
 @_exported import CartographyIO
 @_exported import CartographyProjection
 @_exported import CartographyNaturalEarth
+@_exported import CartographyMap
 import DiagramKit
 
 /// Swift-Cartography: the map engine (map declarations drawn natively).

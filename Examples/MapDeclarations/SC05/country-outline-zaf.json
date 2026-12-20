@@ -1,0 +1,3 @@
+{"schemaVersion": 1, "preset": {"id": "S07", "version": 1},
+ "subject": {"kind": "features", "refs": [{"kind": "admin0", "namespace": "iso3166-1:alpha3", "value": "ZAF"}]},
+ "frame": {"width": 600, "height": 520, "unit": "pt", "padding": 24}}
