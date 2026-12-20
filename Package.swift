@@ -16,6 +16,10 @@ let package = Package(
         .library(name: "CartographyCore", targets: ["CartographyCore", "CartographyIO"]),
         // Native projection kernel (SC02).
         .library(name: "CartographyProjection", targets: ["CartographyProjection"]),
+        // Offline catalog decoder and feature store (SC04). Data-free: the
+        // Standard/Detail resource products follow in SC07.
+        .library(name: "CartographyNaturalEarth", targets: ["CartographyNaturalEarth"]),
+        .executable(name: "cartography-pack", targets: ["cartography-pack"]),
     ],
     dependencies: [
         .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.2.0"),
@@ -27,14 +31,20 @@ let package = Package(
         .target(name: "CartographyIO", dependencies: ["CartographyCore"]),
         // SC02: rotation, antimeridian/horizon/viewport clipping, adaptive resampling, fitting.
         .target(name: "CartographyProjection", dependencies: ["CartographyCore"]),
+        // SC04: pack format decoder (docs/pack-format.md) and provider-neutral feature store.
+        .target(name: "CartographyNaturalEarth", dependencies: ["CartographyCore", "CartographyIO"]),
+        // SC04: verifies a compiled pack against its receipt and measures load cost.
+        .executableTarget(name: "cartography-pack", dependencies: ["CartographyNaturalEarth"]),
         .target(name: "Cartography", dependencies: [
-            "CartographyCore", "CartographyIO", "CartographyProjection",
+            "CartographyCore", "CartographyIO", "CartographyProjection", "CartographyNaturalEarth",
             .product(name: "DiagramKit", package: "Swift-DiagramKit"),
         ]),
         .testTarget(name: "CartographyCoreTests", dependencies: ["CartographyCore"]),
         .testTarget(name: "CartographyIOTests", dependencies: ["CartographyIO", "CartographyCore"],
                     resources: [.copy("Fixtures")]),
         .testTarget(name: "CartographyProjectionTests", dependencies: ["CartographyProjection", "CartographyIO", "CartographyCore"],
+                    resources: [.copy("Fixtures")]),
+        .testTarget(name: "CartographyNaturalEarthTests", dependencies: ["CartographyNaturalEarth", "CartographyIO", "CartographyCore"],
                     resources: [.copy("Fixtures")]),
         .testTarget(name: "CartographyTests", dependencies: ["Cartography"]),
     ],
