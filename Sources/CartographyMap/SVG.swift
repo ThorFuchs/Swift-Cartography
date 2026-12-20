@@ -17,15 +17,18 @@ public struct SVGRenderer: Sendable {
     /// nil draws every projected vertex.
     public var simplification: Double?
 
+    /// A renderer with `digits` decimals and optional simplification.
     public init(digits: Int = 2, simplification: Double? = nil) {
         self.digits = digits
         self.simplification = simplification
     }
 
+    /// The SVG of a resolved map, titled by its preset and attributed to its catalog.
     public func render(_ map: ResolvedMap) -> String {
         render(map.scene, title: map.spec.preset.map { "\($0.id) v\($0.version)" }, attribution: map.catalogID)
     }
 
+    /// The SVG of a scene with an optional title and attribution.
     public func render(_ scene: MapScene, title: String? = nil, attribution: String? = nil) -> String {
         let w = number(scene.frame.width), h = number(scene.frame.height), unit = scene.frame.unit.rawValue
         var out = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(w)\(unit)\" height=\"\(h)\(unit)\" viewBox=\"0 0 \(w) \(h)\">\n"

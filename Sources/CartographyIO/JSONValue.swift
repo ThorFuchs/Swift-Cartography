@@ -39,6 +39,7 @@ public struct JSONNumber: Sendable, Equatable, CustomStringConvertible {
     public let lexeme: String
     public let double: Double
 
+    /// A number from its lexeme and the binary64 value it denotes.
     public init(lexeme: String, double: Double) {
         self.lexeme = lexeme
         self.double = double

@@ -1,0 +1,83 @@
+{
+  "schema": "swift-cartography/dependencies@1",
+  "purpose": "Every resolved package dependency, its licence and what it adds to an app. Checked against Package.resolved by Tools/ReleaseAdmission/check_release.py.",
+  "productsWithDependencies": {
+    "MapDiagrams": [
+      "swift-diagramkit"
+    ]
+  },
+  "productsWithoutDependencies": [
+    "Cartography",
+    "CartographyCore",
+    "CartographyProjection",
+    "CartographyNaturalEarth",
+    "CartographyStandard",
+    "CartographyDetail",
+    "CartographyMap"
+  ],
+  "packages": [
+    {
+      "identity": "swift-color",
+      "location": "https://github.com/ThorFuchs/Swift-Color.git",
+      "version": "0.1.1",
+      "revision": "ecd39842dc2a859a720fcafe2ed3c910b4c0d585",
+      "license": "Apache-2.0",
+      "reachedBy": "via Swift-DesignTokens",
+      "bundledResources": [
+        {
+          "target": "Paint",
+          "bytes": 204020,
+          "content": "fill patterns"
+        }
+      ]
+    },
+    {
+      "identity": "swift-designtokens",
+      "location": "https://github.com/ThorFuchs/Swift-DesignTokens.git",
+      "version": "0.2.1",
+      "revision": "19b8b755a4798510e8ba2df0f8a740abc84860df",
+      "license": "Apache-2.0",
+      "reachedBy": "via Swift-DiagramKit",
+      "bundledResources": [
+        {
+          "target": "DesignTokens",
+          "bytes": 12113,
+          "content": "token defaults (JSON)"
+        }
+      ]
+    },
+    {
+      "identity": "swift-diagramkit",
+      "location": "https://github.com/ThorFuchs/Swift-DiagramKit.git",
+      "version": "0.3.1",
+      "revision": "31e3d56558094a4079643c2fd839eb918867f8e9",
+      "license": "Apache-2.0",
+      "reachedBy": "direct",
+      "bundledResources": []
+    },
+    {
+      "identity": "swift-fonts",
+      "location": "https://github.com/ThorFuchs/Swift-Fonts.git",
+      "version": "0.2.0",
+      "revision": "d7ea8b18820b9f7ec47a8f9b4ada144568e5847a",
+      "license": "Apache-2.0 (font files: SIL OFL 1.1 and others, licence texts bundled)",
+      "reachedBy": "via Swift-Typography",
+      "bundledResources": [
+        {
+          "target": "Fonts",
+          "bytes": 2925828,
+          "content": "font files: Source Sans 3, Cascadia Mono, ornaments"
+        }
+      ]
+    },
+    {
+      "identity": "swift-typography",
+      "location": "https://github.com/ThorFuchs/Swift-Typography.git",
+      "version": "0.1.1",
+      "revision": "cfbc18fd96823ea9fc1e5c36d4194dfa3b186d28",
+      "license": "Apache-2.0",
+      "reachedBy": "via Swift-DesignTokens",
+      "bundledResources": []
+    }
+  ]
+}

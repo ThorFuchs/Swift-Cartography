@@ -8,10 +8,12 @@ import Foundation
 public struct PlanarRect: Sendable, Equatable {
     public var x0: Double, y0: Double, x1: Double, y1: Double
 
+    /// A rectangle from two corners.
     public init(x0: Double, y0: Double, x1: Double, y1: Double) {
         self.x0 = x0; self.y0 = y0; self.x1 = x1; self.y1 = y1
     }
 
+    /// The rectangle from the origin to `width` × `height`.
     public init(width: Double, height: Double) { self.init(x0: 0, y0: 0, x1: width, y1: height) }
 
     public var width: Double { x1 - x0 }

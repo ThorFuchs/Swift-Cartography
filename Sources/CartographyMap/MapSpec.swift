@@ -7,12 +7,14 @@ import CartographyCore
 
 /// Output frame: finite positive size, one unit, uniform padding in that unit.
 public struct MapFrame: Sendable, Equatable {
+    /// The frame unit, written into the SVG size.
     public enum Unit: String, Sendable, Equatable { case pt, px }
     public let width: Double
     public let height: Double
     public let unit: Unit
     public let padding: Double
 
+    /// A frame; throws when the size is not positive or the padding leaves no content area.
     public init(width: Double, height: Double, unit: Unit = .pt, padding: Double = 0) throws(MapError) {
         guard width.isFinite, height.isFinite, width > 0, height > 0 else { throw .invalid("frame size must be finite and positive") }
         guard padding.isFinite, padding >= 0, 2 * padding < min(width, height) else { throw .invalid("frame padding must leave a positive content area") }
@@ -26,6 +28,7 @@ public struct MapFrame: Sendable, Equatable {
 /// A typed reference to a catalog feature: exact identity or a qualified alias.
 /// Aliases resolve against admitted identifiers only; no name matching.
 public struct FeatureRef: Sendable, Hashable, CustomStringConvertible {
+    /// The identifier system a reference uses.
     public enum Namespace: String, Sendable, Hashable, CaseIterable {
         /// The stable catalog identity, e.g. `natural-earth/admin0:1159320379`.
         case featureID
@@ -40,13 +43,16 @@ public struct FeatureRef: Sendable, Hashable, CustomStringConvertible {
     public let namespace: Namespace
     public let value: String
 
+    /// A reference to the feature of `kind` whose `namespace` value is `value`.
     public init(kind: String = "admin0", namespace: Namespace, value: String) {
         self.kind = kind
         self.namespace = namespace
         self.value = value
     }
 
+    /// A country by ISO 3166-1 alpha-2 code.
     public static func admin0(iso3166Alpha2 code: String) -> FeatureRef { FeatureRef(namespace: .iso3166Alpha2, value: code) }
+    /// A country by ISO 3166-1 alpha-3 code (Natural Earth leaves some at -99; use ``Namespace/naturalEarthAdm0A3`` then).
     public static func admin0(iso3166Alpha3 code: String) -> FeatureRef { FeatureRef(namespace: .iso3166Alpha3, value: code) }
 
     public var description: String { "\(kind) \(namespace.rawValue)=\(value)" }
@@ -54,10 +60,12 @@ public struct FeatureRef: Sendable, Hashable, CustomStringConvertible {
 
 /// An explicit geographic interval. `crossesAntimeridian` must be declared, never guessed.
 public struct BoundsSpec: Sendable, Equatable {
+    /// How the longitude interval is read.
     public enum LongitudeMode: String, Sendable, Equatable { case normal, crossesAntimeridian, allLongitudes }
     public let west: Double, south: Double, east: Double, north: Double
     public let longitudeMode: LongitudeMode
 
+    /// An interval in degrees; throws on values out of range or a west/east order that contradicts `longitudeMode`.
     public init(west: Double, south: Double, east: Double, north: Double, longitudeMode: LongitudeMode = .normal) throws(MapError) {
         for v in [west, south, east, north] where !v.isFinite { throw .invalid("bounds must be finite") }
         guard (-180...180).contains(west), (-180...180).contains(east) else { throw .invalid("bounds longitude outside [-180, 180]") }
@@ -119,6 +127,7 @@ public enum ProjectionRequest: Sendable, Equatable {
     case azimuthalEqualArea(center: GeoCoordinate)
 }
 
+/// A projection chosen by purpose instead of by name.
 public enum ProjectionGoal: String, Sendable, Equatable {
     /// World: Equal Earth. Regional: orthographic centred on the view when it spans at most
     /// 120° of longitude and 90° of latitude, else Equal Earth centred on the view.
@@ -138,6 +147,7 @@ public enum Paint: Sendable, Equatable, CustomStringConvertible {
     case none
     case rgb(UInt8, UInt8, UInt8)
 
+    /// A paint from `#RRGGBB` or `none`.
     public init(hex: String) throws(MapError) {
         if hex == "none" { self = .none; return }
         let digits = Array(hex.utf8)
@@ -166,8 +176,10 @@ public struct LayerStyle: Sendable, Equatable {
     /// `politicalClasses`: fill countries by Natural Earth's adjacency colour classes (MAPCOLOR7), not by data.
     public var coloring: Coloring?
 
+    /// How country areas are filled.
     public enum Coloring: String, Sendable, Equatable { case neutral, politicalClasses }
 
+    /// A style; `nil` members take the theme's value.
     public init(fill: Paint? = nil, stroke: Paint? = nil, strokeWidth: Double? = nil, opacity: Double? = nil,
                 markerSize: Double? = nil, focusFill: Paint? = nil, focusStroke: Paint? = nil, coloring: Coloring? = nil) {
         self.fill = fill
@@ -190,13 +202,17 @@ public enum CatalogRole: String, Sendable, Equatable, CaseIterable {
 
 /// One composition unit (declarations.md §5).
 public struct LayerSpec: Sendable {
+    /// Where a layer's features come from.
     public enum Source: Sendable, Equatable {
         case catalog(CatalogRole)
         case subject
         case input(String)
     }
+    /// Which catalog features a layer keeps.
     public enum Selection: String, Sendable, Equatable { case all, subjectOnly }
+    /// Whether a layer without features is an error or a diagnostic.
     public enum Requirement: String, Sendable, Equatable { case required, optional }
+    /// How features are drawn.
     public enum Portrayal: String, Sendable, Equatable { case area, line, point }
 
     public let id: String
@@ -207,6 +223,7 @@ public struct LayerSpec: Sendable {
     public let style: LayerStyle
     public let labels: LayerLabelPolicy
 
+    /// A layer; throws on an empty id or a selection the source cannot honour.
     public init(id: String, source: Source, selection: Selection = .all, requirement: Requirement = .required,
                 portrayal: Portrayal, style: LayerStyle = .inherit, labels: LayerLabelPolicy = .inherit) throws(MapError) {
         guard !id.isEmpty else { throw .invalid("layer id must not be empty") }
@@ -225,16 +242,19 @@ public struct LayerSpec: Sendable {
 public struct ThemeRef: Sendable, Equatable {
     public let id: String
     public let version: Int
+    /// A theme reference.
     public init(id: String, version: Int) { self.id = id; self.version = version }
     public static let reference = ThemeRef(id: "reference", version: 1)
     public static let politicalAtlas = ThemeRef(id: "politicalAtlas", version: 1)
 }
 
+/// Whether the map draws labels.
 public enum LabelMode: String, Sendable, Equatable { case on, off }
 
 /// The map's label policy (declarations.md §6). Locale selects names only; it never
 /// selects boundaries, worldview or geometry.
 public struct LabelPolicy: Sendable, Equatable {
+    /// How many labels the placement admits by rank.
     public enum Density: String, Sendable, Equatable, CaseIterable { case low, normal, high }
 
     public let mode: LabelMode
@@ -248,6 +268,7 @@ public struct LabelPolicy: Sendable, Equatable {
     /// Author-supplied label text for catalog features; wins over every catalog name.
     public let overrides: [LabelOverride]
 
+    /// A policy; throws on malformed language tags, padding outside 0–20 or repeated overrides.
     public init(mode: LabelMode = .on, locale: String? = nil, fallbackLocales: [String] = [], density: Density = .normal,
                 padding: Double = 2, overrides: [LabelOverride] = []) throws(MapError) {
         if mode == .off, locale != nil || !fallbackLocales.isEmpty || !overrides.isEmpty {
@@ -268,6 +289,7 @@ public struct LabelPolicy: Sendable, Equatable {
     }
 
     public static let off = try! LabelPolicy(mode: .off)
+    /// Labels on, with the given languages and density.
     public static func on(locale: String? = nil, fallbackLocales: [String] = [], density: Density = .normal) throws(MapError) -> LabelPolicy {
         try LabelPolicy(mode: .on, locale: locale, fallbackLocales: fallbackLocales, density: density)
     }
@@ -277,6 +299,7 @@ public struct LabelPolicy: Sendable, Equatable {
 public struct LabelOverride: Sendable, Equatable {
     public let ref: FeatureRef
     public let text: String
+    /// An override; throws when `text` is empty or only whitespace.
     public init(ref: FeatureRef, text: String) throws(MapError) {
         guard !text.isEmpty, !text.allSatisfy(\.isWhitespace) else { throw .invalid("label override for \(ref) is empty") }
         self.ref = ref
@@ -287,12 +310,15 @@ public struct LabelOverride: Sendable, Equatable {
 /// Per-layer label choice. `inherit` labels the roles that have a label class in SC05b
 /// (countries, populated places, elevation points, subject areas, author points with text).
 public struct LayerLabelPolicy: Sendable, Equatable {
+    /// Whether the layer follows the map's label policy.
     public enum Mode: String, Sendable, Equatable { case inherit, on, off }
+    /// A token of the label text.
     public enum Field: String, Sendable, Equatable { case name, elevation, iata }
     public let mode: Mode
     /// Ordered label tokens; `elevation` needs elevation points, `iata` airports. An absent value is skipped and counted.
     public let fields: [Field]
 
+    /// A layer policy; `fields` start with `name` and do not repeat.
     public init(mode: Mode = .inherit, fields: [Field] = [.name]) throws(MapError) {
         guard !fields.isEmpty else { throw .invalid("label fields must not be empty") }
         guard fields.first == .name else { throw .invalid("label fields start with name") }
@@ -307,6 +333,7 @@ public struct LayerLabelPolicy: Sendable, Equatable {
 
 /// Minimal BCP 47 syntax (language[-script][-region]) and name-key matching.
 public enum LanguageTag {
+    /// Whether `tag` has the form language[-script][-region] (2–3 letter language).
     public static func isWellFormed(_ tag: String) -> Bool {
         let parts = tag.split(separator: "-", omittingEmptySubsequences: false)
         guard let lang = parts.first, (2...3).contains(lang.count), lang.allSatisfy({ $0.isASCII && $0.isLetter }) else { return false }
@@ -347,12 +374,14 @@ public enum Decoration: Sendable, Equatable {
     case locatorInset(corner: InsetCorner, diameter: Double, margin: Double)
 }
 
+/// The frame corner of a locator inset.
 public enum InsetCorner: String, Sendable, Equatable, CaseIterable { case topLeft, topRight, bottomLeft, bottomRight }
 
 /// A preset reference: S01, S02, S07, S09, S11 or S12 at version 1.
 public struct PresetRef: Sendable, Equatable {
     public let id: String
     public let version: Int
+    /// A preset reference.
     public init(id: String, version: Int) { self.id = id; self.version = version }
 }
 
@@ -370,6 +399,7 @@ public struct MapRequest: Sendable {
     public var labels: LabelPolicy?
     public var decorations: [Decoration]?
 
+    /// A request; only `frame` is required.
     public init(preset: PresetRef? = nil, subject: Subject? = nil, extent: Extent? = nil, focus: FocusMode? = nil,
                 projection: ProjectionRequest? = nil, layers: [LayerSpec]? = nil, frame: MapFrame,
                 theme: ThemeRef? = nil, labels: LabelPolicy? = nil, decorations: [Decoration]? = nil) {

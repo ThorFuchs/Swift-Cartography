@@ -78,6 +78,7 @@ public struct GeoCoordinate: Sendable, Hashable, CustomStringConvertible {
     public let longitude: Longitude
     public let latitude: Latitude
 
+    /// A coordinate from already validated longitude and latitude values.
     public init(_ longitude: Longitude, _ latitude: Latitude) {
         self.longitude = longitude
         self.latitude = latitude
@@ -120,15 +121,19 @@ public struct GeoCoordinate: Sendable, Hashable, CustomStringConvertible {
 public struct Vector3: Sendable, Equatable {
     public var x: Double, y: Double, z: Double
 
+    /// A vector from its Cartesian components.
     public init(x: Double, y: Double, z: Double) {
         self.x = x; self.y = y; self.z = z
     }
 
+    /// The dot product.
     public func dot(_ o: Vector3) -> Double { x * o.x + y * o.y + z * o.z }
+    /// The cross product `self × o`.
     public func cross(_ o: Vector3) -> Vector3 {
         Vector3(x: y * o.z - z * o.y, y: z * o.x - x * o.z, z: x * o.y - y * o.x)
     }
     public var length: Double { (x * x + y * y + z * z).squareRoot() }
+    /// The vector multiplied by `s`.
     public func scaled(_ s: Double) -> Vector3 { Vector3(x: x * s, y: y * s, z: z * s) }
     public static func + (a: Vector3, b: Vector3) -> Vector3 { Vector3(x: a.x + b.x, y: a.y + b.y, z: a.z + b.z) }
     public static func - (a: Vector3, b: Vector3) -> Vector3 { Vector3(x: a.x - b.x, y: a.y - b.y, z: a.z - b.z) }

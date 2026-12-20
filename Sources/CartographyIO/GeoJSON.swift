@@ -3,6 +3,7 @@ import CartographyCore
 
 /// A decoded GeoJSON document (RFC 7946).
 public struct GeoJSONDocument: Sendable {
+    /// The document's top-level object.
     public enum Content: Sendable {
         case geometry(GeoGeometry)
         case feature(GeoJSONFeature)
@@ -19,6 +20,7 @@ public struct GeoJSONDocument: Sendable {
 /// A GeoJSON Feature. `geometry == nil` is an absent (null) geometry, which
 /// differs from an empty one.
 public struct GeoJSONFeature: Sendable {
+    /// A feature `id`: a string or an exact JSON number.
     public enum ID: Sendable, Equatable {
         case string(String)
         case number(JSONNumber)
@@ -29,6 +31,7 @@ public struct GeoJSONFeature: Sendable {
     /// The `properties` member: an object, or `nil` for JSON null.
     public var properties: JSONValue?
 
+    /// A feature; `geometry == nil` writes `"geometry": null`.
     public init(id: ID? = nil, geometry: GeoGeometry?, properties: JSONValue? = nil) {
         self.id = id
         self.geometry = geometry
@@ -38,6 +41,7 @@ public struct GeoJSONFeature: Sendable {
 
 /// Something the decoder accepted but reports (never a silent change).
 public struct GeoJSONDiagnostic: Sendable, Equatable, CustomStringConvertible {
+    /// What the decoder did or noticed.
     public enum Kind: Sendable, Equatable {
         /// A third (altitude) or further position element was dropped.
         case altitudeDropped
@@ -57,6 +61,7 @@ public struct GeoJSONDiagnostic: Sendable, Equatable, CustomStringConvertible {
 
 /// Why a GeoJSON document was rejected.
 public struct GeoJSONError: Error, Sendable, Equatable, CustomStringConvertible {
+    /// The cause of the rejection.
     public enum Reason: Sendable, Equatable {
         case syntax(JSONSyntaxError)
         case geometry(GeoError)
@@ -86,6 +91,7 @@ public struct GeoJSONError: Error, Sendable, Equatable, CustomStringConvertible 
 /// position (first ring is the shell). Nothing is repaired; every accepted
 /// change is listed in `GeoJSONDocument.diagnostics`.
 public struct GeoJSONDecoder: Sendable {
+    /// What to do with positions that carry altitude.
     public enum AltitudePolicy: Sendable, Equatable {
         /// Drop altitude and report `.altitudeDropped` (default).
         case drop
@@ -93,6 +99,7 @@ public struct GeoJSONDecoder: Sendable {
         case reject
     }
 
+    /// How ring winding is treated.
     public enum WindingPolicy: Sendable, Equatable {
         /// RFC 7946 §3.1.6: accept either winding and orient each
         /// coordinate-linear ring by its role, reporting reversals (default).
@@ -112,8 +119,10 @@ public struct GeoJSONDecoder: Sendable {
     public var winding: WindingPolicy = .orientByRole
     public var limits: GeometryLimits = .standard
 
+    /// A decoder with the default policies.
     public init() {}
 
+    /// Decodes UTF-8 bytes (strict JSON, RFC 8259).
     public func decode(_ bytes: some Sequence<UInt8>) throws(GeoJSONError) -> GeoJSONDocument {
         if edges == .greatCircle, winding == .orientByRole || winding == .requireRFC7946 {
             throw GeoJSONError(reason: .invalidOptions("great-circle rings need an explicit interior side"), path: "")
@@ -130,6 +139,7 @@ public struct GeoJSONDecoder: Sendable {
         return GeoJSONDocument(content: content, bbox: bbox, diagnostics: context.diagnostics)
     }
 
+    /// Decodes a string.
     public func decode(_ text: String) throws(GeoJSONError) -> GeoJSONDocument {
         try decode(Array(text.utf8))
     }
@@ -385,16 +395,20 @@ public struct GeoJSONDecoder: Sendable {
 /// numbers. Only coordinate-linear geometry is written, because GeoJSON has no
 /// great-circle edges; the whole Earth has no GeoJSON form either.
 public struct GeoJSONEncoder: Sendable {
+    /// An encoder.
     public init() {}
 
+    /// A GeoJSON geometry object.
     public func encode(_ geometry: GeoGeometry) throws(GeoJSONError) -> String {
         try value(geometry, "").serialized
     }
 
+    /// A GeoJSON Feature object.
     public func encode(_ feature: GeoJSONFeature) throws(GeoJSONError) -> String {
         try value(feature, "").serialized
     }
 
+    /// A GeoJSON FeatureCollection object.
     public func encode(features: [GeoJSONFeature]) throws(GeoJSONError) -> String {
         var items: [JSONValue] = []
         for (i, f) in features.enumerated() { items.append(try value(f, "/features/\(i)")) }

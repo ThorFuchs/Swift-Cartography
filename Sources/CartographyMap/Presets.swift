@@ -10,6 +10,7 @@ public enum Presets {
     /// Preset ids admitted so far, all at version 1 (S12 since SC06).
     public static let admitted = ["S01", "S02", "S07", "S09", "S11", "S12"]
 
+    /// Expands a request into a complete specification; throws on unknown presets or invalid combinations.
     public static func expand(_ request: MapRequest) throws(MapError) -> MapSpec {
         guard request.schemaVersion == 1 else { throw .unsupported("schemaVersion \(request.schemaVersion)") }
         let base = try defaults(for: request.preset)

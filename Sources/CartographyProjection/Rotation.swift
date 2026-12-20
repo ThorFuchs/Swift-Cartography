@@ -29,6 +29,7 @@ public struct SphereRotation: Sendable, Equatable {
 
     public static let identity = SphereRotation(lambda: 0, phi: 0)
 
+    /// Rotates (λ, φ) in radians.
     public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
         var (l, p) = (lambda, phi)
         if self.lambda != 0 { l = Self.wrap(l + self.lambda) } else if self.phi == 0 && gamma == 0 { l = Self.wrap(l) }
@@ -36,6 +37,7 @@ public struct SphereRotation: Sendable, Equatable {
         return (l, p)
     }
 
+    /// Undoes ``forward(_:_:)``.
     public func inverse(_ lambda: Double, _ phi: Double) -> (Double, Double) {
         var (l, p) = (lambda, phi)
         if self.phi != 0 || gamma != 0 { (l, p) = phiGammaInverse(l, p) }

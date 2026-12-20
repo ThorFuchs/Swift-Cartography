@@ -94,6 +94,20 @@ jobs:
       - run: swift --version
       - run: swift test --jobs 2
       - run: swift build -c release --jobs 2
+      - name: Python for the API audit (not in the Swift image)
+        run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+      - name: Public API matches API/*.api and every type, initializer and method is documented (SC08)
+        run: python3 Tools/APIAudit/api_audit.py --check
+
+  release-admission:
+    name: SC08 release admission (version, dependencies, products, notices)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 Tools/ReleaseAdmission/check_release.py
 
   apple:
     name: Apple / Xcode 27.2

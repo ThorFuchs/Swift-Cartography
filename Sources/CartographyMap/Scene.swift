@@ -9,6 +9,7 @@ import CartographyProjection
 /// (`outline`, the rings projected as lines) separately, so a cut at the
 /// antimeridian, the horizon or the frame never appears as a stroked edge.
 public struct SceneItem: Sendable {
+    /// The item's geometry class.
     public enum Kind: String, Sendable { case area, line, point, decoration }
     public let kind: Kind
     /// Layer id, or `decoration:<name>`.
@@ -28,6 +29,7 @@ public struct MapScene: Sendable {
     /// Labels drawn above every item, in placement order.
     public let labels: [PlacedLabel]
 
+    /// A scene from items and placed labels.
     public init(frame: MapFrame, items: [SceneItem], labels: [PlacedLabel] = []) {
         self.frame = frame
         self.items = items
