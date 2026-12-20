@@ -52,7 +52,7 @@ let package = Package(
         // SC05: MapRequest/MapSpec, presets, resolver, planar scene, SVG adapter.
         .target(name: "CartographyMap", dependencies: ["CartographyCore", "CartographyIO", "CartographyProjection", "CartographyNaturalEarth"]),
         // SC04: verifies a compiled pack against its receipt and measures load cost.
-        .executableTarget(name: "cartography-pack", dependencies: ["CartographyNaturalEarth"]),
+        .executableTarget(name: "cartography-pack", dependencies: ["CartographyCore", "CartographyNaturalEarth"]),
         // SC05: renders a MapRequest JSON against a pack to SVG.
         .executableTarget(name: "cartography-map", dependencies: ["CartographyMap", "CartographyNaturalEarth",
                                                                   "CartographyStandard", "CartographyDetail"]),

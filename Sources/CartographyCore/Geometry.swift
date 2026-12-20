@@ -112,8 +112,10 @@ public struct GeoRing: Sendable, Equatable {
 /// position (shell first), never from winding; decoders convert their source
 /// convention explicitly (see `GeoPolygon.orienting`).
 ///
-/// Not checked yet (SC01 HOLD): self-intersection, hole containment and
-/// hole overlap. These need the bounded algorithms of a later wave.
+/// Construction checks orientation, not topology: self-intersection, crossing
+/// rings and hole containment are checked on request with
+/// ``topologyIssues(limit:)`` or ``validateTopology()``, so that admitted
+/// source data with known defects can still be read and reported.
 public struct GeoPolygon: Sendable, Equatable {
     public let shell: GeoRing
     public let holes: [GeoRing]

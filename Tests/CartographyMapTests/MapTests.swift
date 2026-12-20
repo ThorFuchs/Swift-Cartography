@@ -200,6 +200,20 @@ struct ResolutionTests {
         #expect(pacific.catalogID == nil)
     }
 
+    @Test func selfIntersectingAuthorAreaIsRejected() throws {
+        let bowtie = try GeoRing.closing([(0.0, 0.0), (4, 0), (0, 2), (2, 4)].map { try GeoCoordinate(longitude: $0.0, latitude: $0.1) },
+                                         edges: .coordinateLinear)
+        let resolver = MapResolver(inputs: ["areas": [AuthorFeature(id: "bad", geometry: .place(Place(try GeoPolygon(shell: bowtie))))]])
+        let layers = [try LayerSpec(id: "areas", source: .input("areas"), portrayal: .area)]
+        do {
+            _ = try resolve(MapRequest(subject: .world, extent: .world, layers: layers, frame: frame(600, 400)), resolver)
+            Issue.record("bowtie drawn")
+        } catch {
+            #expect("\(error)".contains("input areas feature bad"))
+            #expect("\(error)".contains("intersects itself"))
+        }
+    }
+
     @Test func windowsClipToTheFrameAndOmitTheSphereOutline() throws {
         let bounds = try BoundsSpec(west: 170, south: -25, east: -170, north: -10, longitudeMode: .crossesAntimeridian)
         let countries = try LayerSpec(id: "countries", source: .catalog(.countries), portrayal: .area)

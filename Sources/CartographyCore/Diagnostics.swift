@@ -29,6 +29,8 @@ public enum GeoError: Error, Sendable, Equatable, CustomStringConvertible {
     case emptyParts
     /// A configured bound on vertices, parts or nesting was exceeded.
     case limitExceeded(GeometryLimits.Bound, limit: Int)
+    /// An areal geometry is not simple or its rings are not nested properly (see ``TopologyIssue``).
+    case invalidTopology(TopologyIssue)
 
     public var description: String {
         switch self {
@@ -44,6 +46,7 @@ public enum GeoError: Error, Sendable, Equatable, CustomStringConvertible {
         case .mixedEdgeInterpolation: "parts use different edge models"
         case .emptyParts: "a multi-part geometry needs at least one part"
         case .limitExceeded(let bound, let limit): "\(bound) exceeds the limit of \(limit)"
+        case .invalidTopology(let issue): "invalid topology: \(issue)"
         }
     }
 }

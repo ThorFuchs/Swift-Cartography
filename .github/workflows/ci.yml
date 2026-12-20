@@ -47,12 +47,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift build -c release --product cartography-pack --jobs 2
-      - name: Every feature of the bundled packs decodes and validates; receipts, identities and names agree
+      - name: Every feature of the bundled packs decodes and validates; receipts, identities, names and recorded topology findings agree
         run: |
           for target in Standard:standard-50m Detail:detail-10m; do
             "$(swift build -c release --show-bin-path)/cartography-pack" verify \
               "Sources/Cartography${target%%:*}/Resources/natural-earth-v5.1.2-${target#*:}.scpack" \
-              --receipt "Data/PackManifests/natural-earth-v5.1.2-${target#*:}.json"
+              --receipt "Data/PackManifests/natural-earth-v5.1.2-${target#*:}.json" \
+              --topology "Data/TopologyFindings/natural-earth-v5.1.2-${target#*:}.json"
           done
 
   consumers:
