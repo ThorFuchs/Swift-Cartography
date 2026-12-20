@@ -2,7 +2,7 @@
 
 Native, offline-first static cartography for authored documents, analytical graphics and presentations.
 
-**Status (2026-12-20): SC01 domain, SC02 projection kernel, SC03 source admission, SC04 offline catalog, SC05 map composition, SC05b labels and SC06 (detail comparison, more projections, locator insets) implemented.** The Swift package has the geographic domain (`CartographyCore`), a strict GeoJSON adapter (`CartographyIO`) and a native projection kernel (`CartographyProjection`) and the offline catalog decoder (`CartographyNaturalEarth`); the nine-layer Natural Earth roster is pinned, audited, mapped field by field and compiled reproducibly into Standard (50m) and Detail (10m) packs. `CartographyMap` turns declarative map requests into a planar scene and deterministic SVG. Labels are placed deterministically in any of the 26 Natural Earth languages with fallbacks. Packs are not shipped as resources yet (SC07). Evidence: [SC01](Reports/SC01-domain.md), [SC02](Reports/SC02-projection.md), [SC03 inventory](Reports/SC03-natural-earth-inventory.md), [SC03 admission](Reports/SC03-admission.md), [SC04](Reports/SC04-offline-catalog.md), [SC05](Reports/SC05-map-composition.md), [SC05b](Reports/SC05b-labels.md), [SC06](Reports/SC06-detail-comparison.md), [SC06 part 2](Reports/SC06-projections-insets.md).
+**Status (2026-12-20): SC01 domain, SC02 projection kernel, SC03 source admission, SC04 offline catalog, SC05 map composition, SC05b labels, SC06 (detail comparison, more projections, locator insets) and SC07 distribution implemented.** The Swift package has the geographic domain (`CartographyCore`), a strict GeoJSON adapter (`CartographyIO`) and a native projection kernel (`CartographyProjection`) and the offline catalog decoder (`CartographyNaturalEarth`); the nine-layer Natural Earth roster is pinned, audited, mapped field by field and compiled reproducibly into Standard (50m) and Detail (10m) packs. `CartographyMap` turns declarative map requests into a planar scene and deterministic SVG. Labels are placed deterministically in any of the 26 Natural Earth languages with fallbacks. The packs ship as two separate SwiftPM resource products, `CartographyStandard` and `CartographyDetail` (SC07). Evidence: [SC01](Reports/SC01-domain.md), [SC02](Reports/SC02-projection.md), [SC03 inventory](Reports/SC03-natural-earth-inventory.md), [SC03 admission](Reports/SC03-admission.md), [SC04](Reports/SC04-offline-catalog.md), [SC05](Reports/SC05-map-composition.md), [SC05b](Reports/SC05b-labels.md), [SC06](Reports/SC06-detail-comparison.md), [SC06 part 2](Reports/SC06-projections-insets.md), [SC07](Reports/SC07-distribution.md).
 
 ## Architecture baseline
 
@@ -31,7 +31,8 @@ Pure cartography: political/reference and physical vector maps, country silhouet
 - **SC05b — done:** label policy and per-layer labels, multilingual names with fallback, pinned Fira Sans metrics, deterministic collision-free placement with suppression receipts ([report](Reports/SC05b-labels.md)).
 - **SC06 part 1 — done:** Standard vs Detail comparison in six regions at three sizes, optional level of detail in SVG, physical preset S12, airport labels with IATA codes; fixed a misassigned hole in the Detail pack ([report](Reports/SC06-detail-comparison.md)).
 - **SC06 part 2 — done:** Natural Earth I, Albers and azimuthal equal-area (D3 differential), automatic equal-area choice, locator globe inset ([report](Reports/SC06-projections-insets.md)).
-- **Next:** SC07 (packs as resources, release readiness). See the [wave plan](docs/qualification.md).
+- **SC07 — done:** `CartographyStandard` and `CartographyDetail` resource products with pinned packs, consumer isolation checks, release workflow that attaches packs and receipts ([report](Reports/SC07-distribution.md)).
+- **Next:** SC08 release admission (API audit, version policy, first release). See the [wave plan](docs/qualification.md).
 
 Regenerate or verify the inventory with `python3 Tools/NaturalEarthInventory/inventory.py [--check]` (standard library only; fetches the pinned files from the provider's GitHub repository).
 
@@ -51,4 +52,21 @@ Swift-Fonts → Swift-Typography ─┐
 | --- | --- | --- |
 | `CartographyCore` | `CartographyCore`, `CartographyIO` | nothing |
 | `CartographyProjection` | `CartographyProjection` | `CartographyCore` |
-| `Cartography` | umbrella, re-exports all three | Swift-DiagramKit |
+| `CartographyNaturalEarth` | pack decoder and feature store, no data | `CartographyCore`, `CartographyIO` |
+| `CartographyMap` | declarations, resolver, scene, SVG | the modules above |
+| `CartographyStandard` | Natural Earth 1:50m world pack as a resource (7.5 MiB) | `CartographyNaturalEarth` |
+| `CartographyDetail` | Natural Earth 1:10m world pack as a resource (41.3 MiB) | `CartographyNaturalEarth` |
+| `Cartography` | umbrella over the code modules, no data | Swift-DiagramKit |
+
+Link one data product, or none if you bring your own geography. Each embeds only its own pack, is checked against a compiled-in size and SHA-256 on every load, and never fetches anything:
+
+```swift
+import CartographyMap
+import CartographyStandard   // or CartographyDetail
+
+let pack = try CartographyStandard.pack()          // keep it; immutable and Sendable
+let spec = try Presets.expand(try MapWire.decodeRequest(requestJSON))
+let svg = SVGRenderer().render(try MapResolver(pack: pack).resolve(spec))
+```
+
+The command-line tool accepts the bundled packs by name: `cartography-map render request.json --pack standard`.

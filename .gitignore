@@ -62,3 +62,4 @@ fastlane/screenshots/**/*.png
 fastlane/test_output
 
 __pycache__/
+Examples/Consumers/*/Package.resolved

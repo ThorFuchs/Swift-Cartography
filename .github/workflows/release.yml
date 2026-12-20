@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Tags a release from the VERSION file and publishes the data packs.
+#
+# To release, open a pull request that changes VERSION to the new version
+# (for example 0.1.0) and merge it. On the push to main this workflow reads
+# VERSION and, if no tag of that name exists yet, checks that the bundled packs
+# match their receipts, creates the tag on the merge commit together with a
+# GitHub release with generated notes, and attaches the Standard and Detail
+# packs and their receipts as release assets (SC07). Re-running it, or a push
+# that leaves VERSION unchanged, does nothing. The library version is
+# independent of the pack ids, which name the data snapshot.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create tag and release from VERSION
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=VERSION::'$version' is not a semantic version (MAJOR.MINOR.PATCH)"
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$version" >/dev/null 2>&1; then
+            echo "Tag $version already exists; nothing to do."
+            exit 0
+          fi
+          assets=()
+          for target in Standard:standard-50m Detail:detail-10m; do
+            id="natural-earth-v5.1.2-${target#*:}"
+            dir="Sources/Cartography${target%%:*}/Resources"
+            expected="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha256'])" "Data/PackManifests/$id.json")"
+            actual="$(sha256sum "$dir/$id.scpack" | cut -d' ' -f1)"
+            if [[ "$expected" != "$actual" ]]; then
+              echo "::error file=$dir/$id.scpack::SHA-256 $actual differs from the receipt ($expected)"
+              exit 1
+            fi
+            assets+=("$dir/$id.scpack" "Data/PackManifests/$id.json")
+          done
+          prerelease=()
+          [[ "$version" == *-* ]] && prerelease=(--prerelease)
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes "${prerelease[@]}" "${assets[@]}"
+          echo "Created tag and release $version at $GITHUB_SHA with ${#assets[@]} assets."

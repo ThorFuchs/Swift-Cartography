@@ -36,36 +36,36 @@ jobs:
         run: |
           python3 -m pip install --quiet "fonttools==4.69.1"
           python3 Tools/LabelMetrics/label_metrics.py --check
-      - name: Packs build twice byte for byte and match their receipts (SC04)
+      - name: Packs build twice byte for byte and match their receipts and resource targets (SC04, SC07)
         run: python3 Tools/NaturalEarthPack/build_pack.py --check --cache "$RUNNER_TEMP/natural-earth" --out "$RUNNER_TEMP/packs"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: natural-earth-packs
-          path: |
-            ${{ runner.temp }}/packs/natural-earth-v5.1.2-standard-50m.scpack
-            ${{ runner.temp }}/packs/natural-earth-v5.1.2-detail-10m.scpack
-          retention-days: 7
 
   packs:
     name: SC04 decode and verify Standard and Detail packs
-    needs: source-inventory
     runs-on: ubuntu-latest
     container: swift:6.4.3-bookworm
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: natural-earth-packs
-          path: packs
       - run: swift build -c release --product cartography-pack --jobs 2
-      - name: Every feature decodes and validates; receipts, identities and names agree
+      - name: Every feature of the bundled packs decodes and validates; receipts, identities and names agree
         run: |
-          for profile in standard-50m detail-10m; do
+          for target in Standard:standard-50m Detail:detail-10m; do
             "$(swift build -c release --show-bin-path)/cartography-pack" verify \
-              "packs/natural-earth-v5.1.2-$profile.scpack" \
-              --receipt "Data/PackManifests/natural-earth-v5.1.2-$profile.json" | tee "verify-$profile.json"
+              "Sources/Cartography${target%%:*}/Resources/natural-earth-v5.1.2-${target#*:}.scpack" \
+              --receipt "Data/PackManifests/natural-earth-v5.1.2-${target#*:}.json"
           done
+
+  consumers:
+    name: SC07 consumer isolation (Standard-only, Detail-only, code-only)
+    runs-on: ubuntu-latest
+    container: swift:6.4.3-bookworm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python for the checker (not in the Swift image)
+        run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+      - name: Each product embeds exactly its own pack
+        run: python3 Tools/Consumers/check_consumers.py --jobs 2
 
   d3-reference:
     name: SC02 D3-Geo differential reference
@@ -98,13 +98,15 @@ jobs:
   apple:
     name: Apple / Xcode 27.2
     runs-on: xcode-27
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift test --jobs 2
+      - name: Consumer isolation on Apple (bundles, not resources directories)
+        run: python3 Tools/Consumers/check_consumers.py --jobs 2
       - name: Build iOS simulator
         run: >-
           xcodebuild build -scheme Swift-Cartography-Package
