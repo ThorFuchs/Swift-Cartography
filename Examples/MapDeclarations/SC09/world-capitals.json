@@ -1,0 +1,5 @@
+{"schemaVersion": 1, "preset": {"id": "S03", "version": 1},
+ "frame": {"width": 900, "height": 480, "unit": "pt", "padding": 8},
+ "labels": {"mode": "on", "density": "low"},
+ "decorations": [{"kind": "water"}, {"kind": "graticule", "longitudeStep": 30, "latitudeStep": 30}, {"kind": "sphereOutline"},
+                 {"kind": "legend", "corner": "bottomLeft"}]}

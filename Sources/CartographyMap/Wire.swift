@@ -172,8 +172,13 @@ public enum MapWire {
         case "hemisphere":
             let o = try object(v, path, allowed: ["kind", "center"])
             return .hemisphere(center: try coordinate(try required(o["center"], path + ".center"), path + ".center"))
+        case "twinHemispheres":
+            let o = try object(v, path, allowed: ["kind", "dividingMeridian"])
+            let m = try o["dividingMeridian"].map { (d: JSONValue) throws(MapError) -> Double in try number(d, path + ".dividingMeridian") } ?? -20
+            guard (-180...180).contains(m) else { throw .wire(path: path + ".dividingMeridian", reason: "must be in [-180, 180]") }
+            return .twinHemispheres(dividingMeridian: m)
         default:
-            throw .unsupported("\(path).kind \(kind) (admitted: world, fitSubject, bounds, hemisphere)")
+            throw .unsupported("\(path).kind \(kind) (admitted: world, fitSubject, bounds, hemisphere, twinHemispheres)")
         }
     }
 
@@ -216,8 +221,21 @@ public enum MapWire {
     }
 
     static func layer(_ v: JSONValue, _ path: String) throws(MapError) -> LayerSpec {
-        let o = try object(v, path, allowed: ["id", "source", "selection", "requirement", "portrayal", "style", "labels", "filter"])
-        if o["filter"] != nil { throw .unsupported("\(path).filter (typed filters are not admitted yet)") }
+        let o = try object(v, path, allowed: ["id", "source", "selection", "requirement", "portrayal", "style", "labels", "filter", "legend"])
+        let filter = try o["filter"].map { (f: JSONValue) throws(MapError) -> LayerFilter in try layerFilter(f, path + ".filter") }
+        var legend = LayerSpec.Legend.automatic
+        if let l = o["legend"] {
+            let lo = try object(l, path + ".legend", allowed: ["mode", "label"])
+            switch try string(lo["mode"], path + ".legend.mode") {
+            case "automatic":
+                if lo["label"] != nil { throw .wire(path: path + ".legend.label", reason: "only with mode label") }
+            case "hidden":
+                if lo["label"] != nil { throw .wire(path: path + ".legend.label", reason: "only with mode label") }
+                legend = .hidden
+            case "label": legend = .label(try string(lo["label"], path + ".legend.label"))
+            case let m: throw .wire(path: path + ".legend.mode", reason: "unknown value \(m)")
+            }
+        }
         let labels = try o["labels"].map { (l: JSONValue) throws(MapError) -> LayerLabelPolicy in try layerLabels(l, path + ".labels") } ?? .inherit
         let so = try object(try required(o["source"], path + ".source"), path + ".source", allowed: nil)
         let sourceKind = try string(so["kind"], path + ".source.kind")
@@ -242,9 +260,67 @@ public enum MapWire {
                 selection: try o["selection"].map { (s: JSONValue) throws(MapError) -> LayerSpec.Selection in try enumValue(s, path + ".selection", LayerSpec.Selection.init(rawValue:)) } ?? .all,
                 requirement: try o["requirement"].map { (s: JSONValue) throws(MapError) -> LayerSpec.Requirement in try enumValue(s, path + ".requirement", LayerSpec.Requirement.init(rawValue:)) } ?? .required,
                 portrayal: try enumValue(o["portrayal"], path + ".portrayal", LayerSpec.Portrayal.init(rawValue:)),
-                style: style, labels: labels)
+                style: style, labels: labels, filter: filter, legend: legend)
         } catch {
             throw .wire(path: path, reason: error.description)
+        }
+    }
+
+    static func layerFilter(_ v: JSONValue, _ path: String) throws(MapError) -> LayerFilter {
+        let op = try string(try object(v, path, allowed: nil)["op"], path + ".op")
+        func strings(_ o: [String: JSONValue], _ key: String) throws(MapError) -> [String] {
+            var out: [String] = []
+            for (i, item) in try array(try required(o[key], path + "." + key), path + "." + key).enumerated() {
+                out.append(try string(item, "\(path).\(key)[\(i)]"))
+            }
+            return out
+        }
+        switch op {
+        case "ids":
+            let o = try object(v, path, allowed: ["op", "refs"])
+            var refs: [FeatureRef] = []
+            for (i, r) in try array(try required(o["refs"], path + ".refs"), path + ".refs").enumerated() {
+                refs.append(try featureRef(r, "\(path).refs[\(i)]"))
+            }
+            return .ids(refs)
+        case "featureClass":
+            return .featureClass(try strings(try object(v, path, allowed: ["op", "values"]), "values"))
+        case "capitalStatus":
+            let o = try object(v, path, allowed: ["op", "values"])
+            var out: [LayerFilter.CapitalStatus] = []
+            for (i, item) in try array(try required(o["values"], path + ".values"), path + ".values").enumerated() {
+                out.append(try enumValue(item, "\(path).values[\(i)]", LayerFilter.CapitalStatus.init(rawValue:)))
+            }
+            return .capitalStatus(out)
+        case "rank":
+            let o = try object(v, path, allowed: ["op", "maxRank", "rankKind"])
+            if let k = o["rankKind"], try string(k, path + ".rankKind") != "normalizedImportance" {
+                throw .wire(path: path + ".rankKind", reason: "only normalizedImportance is admitted")
+            }
+            return .rank(maxRank: try int(try required(o["maxRank"], path + ".maxRank"), path + ".maxRank"))
+        case "adminWithin":
+            let o = try object(v, path, allowed: ["op", "ref", "relation"])
+            if let r = o["relation"], try string(r, path + ".relation") != "direct" {
+                throw .unsupported("\(path).relation other than direct (no admitted admin hierarchy)")
+            }
+            return .adminWithin(try featureRef(try required(o["ref"], path + ".ref"), path + ".ref"))
+        case "intersectsBounds":
+            let o = try object(v, path, allowed: ["op", "bounds"])
+            return .intersectsBounds(try bounds(try required(o["bounds"], path + ".bounds"), path + ".bounds"))
+        case "and", "or":
+            let o = try object(v, path, allowed: ["op", "terms"])
+            var terms: [LayerFilter] = []
+            let list = try array(try required(o["terms"], path + ".terms"), path + ".terms")
+            guard list.count <= LayerFilter.maxTerms else { throw .wire(path: path + ".terms", reason: "more than \(LayerFilter.maxTerms) terms") }
+            for (i, t) in list.enumerated() { terms.append(try layerFilter(t, "\(path).terms[\(i)]")) }
+            return op == "and" ? .and(terms) : .or(terms)
+        case "not":
+            let o = try object(v, path, allowed: ["op", "term"])
+            return .not(try layerFilter(try required(o["term"], path + ".term"), path + ".term"))
+        case "withinSubject":
+            throw .unsupported("\(path).op withinSubject")
+        default:
+            throw .wire(path: path + ".op", reason: "unknown filter op \(op)")
         }
     }
 
@@ -302,8 +378,16 @@ public enum MapWire {
             let diameter = try o["diameter"].map { (d: JSONValue) throws(MapError) -> Double in try number(d, path + ".diameter") } ?? 120
             let margin = try o["margin"].map { (d: JSONValue) throws(MapError) -> Double in try number(d, path + ".margin") } ?? 10
             return .locatorInset(corner: corner, diameter: diameter, margin: margin)
+        case "legend":
+            let o = try object(v, path, allowed: ["kind", "corner", "title"])
+            let corner = try o["corner"].map { (c: JSONValue) throws(MapError) -> InsetCorner in
+                try enumValue(c, path + ".corner", InsetCorner.init(rawValue:))
+            } ?? .bottomLeft
+            let title = try o["title"].map { (t: JSONValue) throws(MapError) -> String in try string(t, path + ".title") }
+            if let title, title.allSatisfy(\.isWhitespace) { throw .wire(path: path + ".title", reason: "must not be empty") }
+            return .legend(corner: corner, title: title)
         default:
-            throw .unsupported("decoration \(kind) (admitted: water, graticule, sphereOutline, locatorInset)")
+            throw .unsupported("decoration \(kind) (admitted: water, graticule, sphereOutline, locatorInset, legend)")
         }
     }
 

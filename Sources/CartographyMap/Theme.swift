@@ -22,6 +22,9 @@ struct ThemeDefinition: Sendable {
     let focusStroke: Paint
     /// Natural Earth MAPCOLOR7 classes 1...7 (neighbouring map units differ).
     let politicalClasses: [Paint]
+    /// The legend panel and its text.
+    var legendPanel = ResolvedStyle(fill: .rgb(0xFF, 0xFF, 0xFF), stroke: .rgb(0xB4, 0xB0, 0xA6), strokeWidth: 0.5, opacity: 0.92, markerSize: 0)
+    var legendText: Paint = .rgb(0x2B, 0x2B, 0x2B)
 
     static func resolve(_ ref: ThemeRef) throws(MapError) -> ThemeDefinition {
         switch (ref.id, ref.version) {

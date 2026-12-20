@@ -180,6 +180,8 @@ Order is bottom to top for feature marks. Global label placement happens once ov
 
 Use bounded, pure predicates over normalized catalog semantics. No arbitrary property paths, regex, code, unsourced numeric cutoffs or SQL. Draft first operations:
 
+Admitted in SC09 ([report](../Reports/SC09-filters-legend-hemispheres.md)): `ids`, `featureClass`, `capitalStatus` (national, nationalAlternate, regional, none), `rank`, `adminWithin` with `relation: direct`, `intersectsBounds`, `and`, `or`, `not` (at most 6 levels, 64 operations). `withinSubject` and `relation: descendant` stay unsupported.
+
 | op | Properties | Notes |
 | --- | --- | --- |
 | ids | refs:[FeatureRef] | Typed exact ID lookups. |

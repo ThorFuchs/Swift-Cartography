@@ -74,9 +74,13 @@ do {
     if let out = value("--out") { try Data(svg.utf8).write(to: URL(fileURLWithPath: out)) } else if !args.contains("--spec") && !args.contains("--receipt") { print(svg, terminator: "") }
     if args.contains("--spec") { print(try MapWire.canonical(spec)) }
     if args.contains("--receipt") {
-        let p = map.projection
-        print("projection \(p.kind)\(p.chosenAutomatically ? " (automatic)" : "") rotate \(p.rotation) scale \(p.scale) translate \(p.translate)")
-        for l in map.layers { print("layer \(l.id) \(l.source): selected \(l.selected), drawn \(l.drawn), clipped away \(l.clippedAway)\(l.omitted ? ", omitted" : "")") }
+        for p in map.panes.isEmpty ? [map.projection] : map.panes {
+            print("projection \(p.kind)\(p.chosenAutomatically ? " (automatic)" : "") rotate \(p.rotation) scale \(p.scale) translate \(p.translate)")
+        }
+        for l in map.layers {
+            let filter = l.filteredOut + l.filterUnknown > 0 ? ", filtered out \(l.filteredOut), undecided \(l.filterUnknown)" : ""
+            print("layer \(l.id) \(l.source): selected \(l.selected), drawn \(l.drawn), clipped away \(l.clippedAway)\(filter)\(l.omitted ? ", omitted" : "")")
+        }
         if let r = map.labels {
             print("labels locale \(r.locale ?? "original") fallbacks \(r.fallbackLocales) density \(r.density.rawValue) zoom \(r.zoom)")
             for l in r.layers {
