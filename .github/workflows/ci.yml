@@ -32,6 +32,36 @@ jobs:
         run: |
           python3 Tools/NaturalEarthInventory/extract_fixtures.py --cache "$RUNNER_TEMP/natural-earth" > /dev/null
           git diff --exit-code Tests/CartographyIOTests/Fixtures
+      - name: Packs build twice byte for byte and match their receipts (SC04)
+        run: python3 Tools/NaturalEarthPack/build_pack.py --check --cache "$RUNNER_TEMP/natural-earth" --out "$RUNNER_TEMP/packs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natural-earth-packs
+          path: |
+            ${{ runner.temp }}/packs/natural-earth-v5.1.2-standard-50m.scpack
+            ${{ runner.temp }}/packs/natural-earth-v5.1.2-detail-10m.scpack
+          retention-days: 7
+
+  packs:
+    name: SC04 decode and verify Standard and Detail packs
+    needs: source-inventory
+    runs-on: ubuntu-latest
+    container: swift:6.4.3-bookworm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: natural-earth-packs
+          path: packs
+      - run: swift build -c release --product cartography-pack --jobs 2
+      - name: Every feature decodes and validates; receipts, identities and names agree
+        run: |
+          for profile in standard-50m detail-10m; do
+            "$(swift build -c release --show-bin-path)/cartography-pack" verify \
+              "packs/natural-earth-v5.1.2-$profile.scpack" \
+              --receipt "Data/PackManifests/natural-earth-v5.1.2-$profile.json" | tee "verify-$profile.json"
+          done
 
   d3-reference:
     name: SC02 D3-Geo differential reference

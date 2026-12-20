@@ -7,7 +7,7 @@ Every source field of the nine-layer roster, at 50m and 10m, has exactly one dis
 | Layer | Source fields | Runtime | Evidence | Drop | Findings decided | Open |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | admin0-countries | 168 | 133 | 25 | 10 | 0 | 0 |
-| populated-places | 137 | 90 | 7 | 40 | 0 | 0 |
+| populated-places | 137 | 90 | 7 | 40 | 3 | 0 |
 | land | 3 | 3 | 0 | 0 | 0 | 0 |
 | coastline | 3 | 3 | 0 | 0 | 1 | 0 |
 | rivers-lake-centerlines | 38 | 35 | 3 | 0 | 3 | 0 |
@@ -18,12 +18,15 @@ Every source field of the nine-layer roster, at 50m and 10m, has exactly one dis
 
 ## Decisions on findings
 
+- **populated-places 50m** — numericOverflow GEONAMESID: 3: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **populated-places 10m** — numericOverflow GEONAMESID: 29: Values stored as asterisks (field too narrow) are absent at runtime; record indices listed in the pack receipt.
+- **populated-places 10m** — numericOverflow LABELRANK: 1: Guntur's LABELRANK is stored as asterisks; absent at runtime, listed in the pack receipt.
 - **coastline 10m** — consecutiveDuplicateVertices: 243: Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.
 - **rivers-lake-centerlines 50m** — nullShapes: 1: Exclude the record; listed in the pack receipt.
 - **rivers-lake-centerlines 50m** — identity ne_id: 10 duplicated values: Records sharing ne_id are pieces of one river (they differ only in name_alt, note, dissolve or featurecla). Import groups them into one feature with several path parts in record order. featurecla stays per part (river vs lake centreline); names.variants.name_alt takes the first record's value and differing values of later pieces go to evidence.
 - **rivers-lake-centerlines 10m** — identity ne_id: 10 duplicated values: Records sharing ne_id are pieces of one river (they differ only in name_alt, note, dissolve or featurecla). Import groups them into one feature with several path parts in record order. featurecla stays per part (river vs lake centreline); names.variants.name_alt takes the first record's value and differing values of later pieces go to evidence.
 - **lakes 50m** — consecutiveDuplicateVertices: 1164: Removed on import (see geometry.consecutiveDuplicateVertices), counted in the receipt.
-- **lakes 50m** — identity ne_id: 6 duplicated values: Records sharing ne_id are pieces of one lake with different scalerank. Import groups them into one multipolygon feature; runtime scalerank is the smallest (most important) value. Lake 1159124029 has two spellings (Ft. Peck Lake / Fort Peck Lake): the record with the smallest scalerank gives names.label, the other becomes an alias.
+- **lakes 50m** — identity ne_id: 6 duplicated values: Records sharing ne_id are pieces of one lake with different scalerank. Import groups them into one multipolygon feature; runtime scalerank is the smallest (most important) value. Lake 1159124029 has two spellings (Ft. Peck Lake / Fort Peck Lake): the record with the smallest scalerank gives names.label, the other becomes an alias. Other differing values of later pieces go to evidence in the pack receipt.
 - **lakes 10m** — consecutiveDuplicateVertices: 36: Removed on import, counted in the receipt.
 
 ## Geometry and identity policy

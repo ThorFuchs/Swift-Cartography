@@ -66,7 +66,7 @@ def main():
         start = header_len + index * record_len + 1
         values, pos = {}, start
         for name, length in fields:
-            values[name] = blobs["dbf"][pos:pos + length].decode("utf-8").strip()
+            values[name] = blobs["dbf"][pos:pos + length].decode("utf-8").rstrip("\0").strip()
             pos += length
         if values["ADM0_A3"] not in SELECTION:
             continue

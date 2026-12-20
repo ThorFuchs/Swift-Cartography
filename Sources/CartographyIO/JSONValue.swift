@@ -320,3 +320,34 @@ extension JSONValue {
         out += "\""
     }
 }
+
+extension JSONValue {
+    /// Parses one strict RFC 8259 document (see the type's notes on what is rejected).
+    public init(parsing bytes: some Sequence<UInt8>, maxDepth: Int = 128) throws(JSONSyntaxError) {
+        self = try JSONReader.parse(Array(bytes), maxDepth: maxDepth)
+    }
+
+    /// The elements of an array value.
+    public var arrayValue: [JSONValue]? {
+        if case .array(let items) = self { return items }
+        return nil
+    }
+
+    /// The text of a string value.
+    public var stringValue: String? {
+        if case .string(let s) = self { return s }
+        return nil
+    }
+
+    /// The exact integer of a number value without fraction or exponent, if it fits in `Int`.
+    public var integerValue: Int? {
+        guard case .number(let n) = self, !n.lexeme.contains(where: { ".eE".contains($0) }) else { return nil }
+        return Int(n.lexeme)
+    }
+
+    /// The binary64 value of a number.
+    public var doubleValue: Double? {
+        if case .number(let n) = self { return n.double }
+        return nil
+    }
+}
