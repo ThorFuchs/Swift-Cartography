@@ -8,6 +8,16 @@ import CartographyIO
 /// (rejected by the JSON reader), wrong types and non-finite numbers are errors
 /// that name their JSON path. `null` is never a reset.
 public enum MapWire {
+    /// Decodes an already parsed request (for documents that embed a MapRequest).
+    public static func decodeRequest(json: JSONValue) throws(MapError) -> MapRequest {
+        try request(json, "$")
+    }
+
+    /// Decodes already parsed author inputs (`{"<input id>": [{id, geometry, label?}]}`) at `path`.
+    public static func decodeInputs(json: JSONValue, path: String = "$") throws(MapError) -> [String: [AuthorFeature]] {
+        try inputs(json, path)
+    }
+
     public static func decodeRequest(_ bytes: some Sequence<UInt8>) throws(MapError) -> MapRequest {
         let json: JSONValue
         do {
@@ -374,12 +384,16 @@ extension MapWire {
     public static func decodeInputs(_ bytes: some Sequence<UInt8>) throws(MapError) -> [String: [AuthorFeature]] {
         let json: JSONValue
         do { json = try JSONValue(parsing: bytes) } catch { throw .wire(path: "$", reason: error.description) }
+        return try inputs(json, "$")
+    }
+
+    static func inputs(_ json: JSONValue, _ root: String) throws(MapError) -> [String: [AuthorFeature]] {
         var out: [String: [AuthorFeature]] = [:]
-        for (id, list) in try object(json, "$", allowed: nil) {
+        for (id, list) in try object(json, root, allowed: nil) {
             var features: [AuthorFeature] = []
             var ids = Set<String>()
-            for (i, item) in try array(list, "$.\(id)").enumerated() {
-                let path = "$.\(id)[\(i)]"
+            for (i, item) in try array(list, "\(root).\(id)").enumerated() {
+                let path = "\(root).\(id)[\(i)]"
                 let o = try object(item, path, allowed: ["id", "geometry", "label"])
                 let fid = try string(o["id"], path + ".id")
                 guard ids.insert(fid).inserted else { throw .wire(path: path + ".id", reason: "repeated id \(fid)") }

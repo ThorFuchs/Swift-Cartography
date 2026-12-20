@@ -22,6 +22,8 @@ let package = Package(
         // an app links the one it needs (Standard 7.5 MiB, Detail 41.3 MiB).
         .library(name: "CartographyStandard", targets: ["CartographyStandard"]),
         .library(name: "CartographyDetail", targets: ["CartographyDetail"]),
+        // The Swift-DiagramKit engine: language `map`, files `*.map.json`, Standard pack bundled.
+        .library(name: "MapDiagrams", targets: ["MapDiagrams"]),
         // Map declarations, resolver, planar scene and SVG (SC05).
         .library(name: "CartographyMap", targets: ["CartographyMap"]),
         .executable(name: "cartography-pack", targets: ["cartography-pack"]),
@@ -53,6 +55,10 @@ let package = Package(
         // SC05: renders a MapRequest JSON against a pack to SVG.
         .executableTarget(name: "cartography-map", dependencies: ["CartographyMap", "CartographyNaturalEarth",
                                                                   "CartographyStandard", "CartographyDetail"]),
+        .target(name: "MapDiagrams", dependencies: [
+            "CartographyIO", "CartographyMap", "CartographyNaturalEarth", "CartographyStandard",
+            .product(name: "DiagramKit", package: "Swift-DiagramKit"),
+        ]),
         .target(name: "Cartography", dependencies: [
             "CartographyCore", "CartographyIO", "CartographyProjection", "CartographyNaturalEarth", "CartographyMap",
             .product(name: "DiagramKit", package: "Swift-DiagramKit"),
@@ -67,6 +73,8 @@ let package = Package(
         .testTarget(name: "CartographyMapTests", dependencies: ["CartographyMap", "CartographyNaturalEarth", "CartographyIO", "CartographyCore"],
                     resources: [.copy("Fixtures")]),
         .testTarget(name: "CartographyTests", dependencies: ["Cartography"]),
+        .testTarget(name: "MapDiagramsTests", dependencies: ["MapDiagrams", "CartographyDetail", "CartographyMap",
+                                                             .product(name: "DiagramKit", package: "Swift-DiagramKit")]),
         .testTarget(name: "CartographyResourceTests", dependencies: ["CartographyStandard", "CartographyDetail"]),
     ],
     swiftLanguageModes: [.v6]

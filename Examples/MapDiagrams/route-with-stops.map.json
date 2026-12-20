@@ -1,0 +1,17 @@
+{"schemaVersion": 1, "preset": {"id": "S11", "version": 1},
+ "subject": {"kind": "bounds", "bounds": {"west": -10, "south": 35, "east": 30, "north": 60, "longitudeMode": "normal"}},
+ "extent": {"kind": "bounds", "bounds": {"west": -10, "south": 35, "east": 30, "north": 60, "longitudeMode": "normal"}},
+ "layers": [
+  {"id": "land", "source": {"kind": "catalog", "role": "land"}, "portrayal": "area"},
+  {"id": "route", "source": {"kind": "input", "id": "route"}, "portrayal": "line"},
+  {"id": "stops", "source": {"kind": "input", "id": "stops"}, "portrayal": "point"}
+ ],
+ "labels": {"mode": "on"},
+ "decorations": [{"kind": "water"}, {"kind": "locatorInset", "corner": "bottomRight", "diameter": 100}],
+ "inputs": {
+  "route": [{"id": "r", "geometry": {"type": "path", "edge": "greatCircle", "coordinates": [[-9.14, 38.72], [2.35, 48.86], [13.40, 52.52], [21.01, 52.23]]}}],
+  "stops": [{"id": "lisbon", "geometry": {"type": "point", "coordinate": [-9.14, 38.72]}, "label": "Lisbon"},
+            {"id": "paris", "geometry": {"type": "point", "coordinate": [2.35, 48.86]}, "label": "Paris"},
+            {"id": "berlin", "geometry": {"type": "point", "coordinate": [13.40, 52.52]}, "label": "Berlin"},
+            {"id": "warsaw", "geometry": {"type": "point", "coordinate": [21.01, 52.23]}, "label": "Warsaw"}]
+ }}
