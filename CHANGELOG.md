@@ -1,0 +1,63 @@
+# Changelog
+
+Releases are tagged from `VERSION` when a pull request that changes it is
+merged; each release attaches the Standard and Detail packs with their
+receipts. The waves are planned in [docs/qualification.md](docs/qualification.md).
+
+## 0.4.0 (2026-12-20)
+
+### Added
+
+- SC09 (#18): typed three-valued layer filters, a legend decoration, the
+  twin-hemisphere extent and the presets S03, S04, S08 and S19.
+- SC09 part 2 (#19): boundary companion layers (`admin0-boundary-lines`,
+  `admin0-disputed-boundary-lines`) and region filters by continent, UN region
+  and subregion.
+
+### Changed
+
+- New pack ids with the suffix `-r2`, because the packs now carry the region
+  attributes and boundary layers.
+
+## 0.3.0 (2026-12-20)
+
+### Added
+
+- SC08 (#15): release admission. API listings per module (`API/*.api`), the
+  support policy in `docs/support.md`, and a release gate that checks
+  `VERSION`, the engine version, the resolved dependencies and the notices.
+- SC01b (#16): planar and spherical topology checks. `GeoJSONDecoder`
+  rejects broken author geometry by default, and `cartography-pack verify
+  --topology` checks the packs against the recorded Natural Earth findings.
+
+### Changed
+
+- Author polygons that fail the topology checks are now rejected instead of
+  drawn.
+
+## 0.2.0 (2026-12-20)
+
+### Added
+
+- `MapDiagrams` (#13): Swift-DiagramKit engine for maps, language `map`
+  (`*.map.json`), SVG everywhere and PDF on Apple platforms.
+
+## 0.1.0 (2026-12-20)
+
+First release.
+
+### Added
+
+- SC01 (#4): geographic domain and GeoJSON, with the Natural Earth inventory
+  (SC03).
+- SC02 (#5): projection kernel modelled on d3-geo 3.1.2, and SC03 field-map
+  admission.
+- SC04 (#6): offline pack format `pack@1`, builder, Swift decoder and feature
+  store.
+- SC05 (#7) and SC05b (#8): map declarations, presets, resolver, scene and
+  SVG; label policy, multilingual names, pinned metrics and placement.
+- SC06 (#9, #10): detail comparison, level of detail, preset S12, airport
+  labels, and the Natural Earth I, Albers, azimuthal equal-area and locator
+  inset projections.
+- SC07 (#11): the resource products `CartographyStandard` (1:50m) and
+  `CartographyDetail` (1:10m) with pinned packs.
