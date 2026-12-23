@@ -30,8 +30,8 @@ let package = Package(
         .executable(name: "cartography-map", targets: ["cartography-map"]),
     ],
     dependencies: [
-        // Pre-1.0 minor releases may break API, so the engine accepts patch releases only (docs/support.md).
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", .upToNextMinor(from: "0.3.1")),
+        // Any release up to the next major version (docs/support.md).
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.3.1"),
     ],
     targets: [
         // SC01: coordinates, finite geometry, bounds, diagnostics. Pure Swift.

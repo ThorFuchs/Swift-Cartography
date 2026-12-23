@@ -27,7 +27,7 @@ Swift 6.4 toolchain or newer is required.
 | `CartographyMap` | map declarations, resolver, scene, SVG | none | none |
 | `CartographyStandard` | the Natural Earth 1:50m pack | 7.9 MiB | none |
 | `CartographyDetail` | the Natural Earth 1:10m pack | 42.8 MiB | none |
-| `MapDiagrams` | maps in Swift-DiagramKit (language `map`) | Standard pack | Swift-DiagramKit 0.3.x |
+| `MapDiagrams` | maps in Swift-DiagramKit (language `map`) | Standard pack | Swift-DiagramKit 0.3.1 or later |
 | `Cartography` | umbrella over the code modules | none | none |
 
 Nothing is downloaded at build or run time: the packs are SwiftPM resources,
@@ -39,9 +39,9 @@ Swift-DiagramKit an app also links Swift-DesignTokens, Swift-Typography,
 Swift-Color and Swift-Fonts, which add about 3.0 MiB of resources (mostly font
 files). The exact pins, licences and resource sizes are in
 [`Data/ReleaseAdmission/dependencies.json`](../Data/ReleaseAdmission/dependencies.json).
-Swift-DiagramKit is constrained to `.upToNextMinor(from: "0.3.1")`: before 1.0
-a minor release may break API, so a new DiagramKit minor needs a Cartography
-patch release that widens the range after its tests pass.
+Swift-DiagramKit is required `from: "0.3.1"`, up to the next major version, so
+its minor and patch releases need no Cartography release. If one breaks the
+adapter, a Cartography patch release fixes it.
 
 ## What is stable
 
