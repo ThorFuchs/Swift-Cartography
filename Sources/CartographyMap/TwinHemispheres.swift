@@ -39,7 +39,7 @@ extension MapResolver {
             let projection: ProjectionRequest = goal == .equalArea ? .azimuthalEqualArea(center: center) : .orthographic(center: center)
             let pane = MapSpec(schemaVersion: spec.schemaVersion, preset: spec.preset, subject: spec.subject, extent: .hemisphere(center: center),
                                focus: spec.focus, projection: projection, layers: spec.layers, frame: paneFrame, theme: spec.theme,
-                               labels: spec.labels, decorations: paneDecorations)
+                               labels: spec.labels, decorations: paneDecorations, data: nil)
             panes.append(try resolve(pane))
         }
         let dx = spec.frame.width / 2
@@ -113,7 +113,7 @@ extension MapResolver {
         let projections = [automatic(west.projection, shift: 0), automatic(east.projection, shift: dx)]
         return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items, labels: labels + legendLabels),
                            projection: projections[0], panes: projections, subjectFeatures: west.subjectFeatures, layers: receipts,
-                           catalogID: catalogID, labels: labelReceipt, diagnostics: diagnostics)
+                           catalogID: catalogID, labels: labelReceipt, data: nil, diagnostics: diagnostics)
     }
 
     static func mergedLabels(_ w: LabelReceipt, _ e: LabelReceipt?, repeated: [String: Int], covered: [String: Int],

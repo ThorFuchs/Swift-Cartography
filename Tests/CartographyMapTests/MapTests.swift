@@ -69,7 +69,7 @@ struct DeclarationTests {
         #expect(throws: MapError.wire(path: "$.theme", reason: "null is not a value (omit the member instead)")) { try decode(#"{"schemaVersion":1,\#(f),"theme":null}"#) }
         #expect(throws: MapError.wire(path: "$.schemaVersion", reason: "unsupported schema version 2")) { try decode(#"{"schemaVersion":2,\#(f)}"#) }
         #expect(throws: MapError.self) { try decode(#"{"schemaVersion":1,"schemaVersion":1,\#(f)}"#) }   // duplicate key
-        #expect(throws: MapError.unsupported("projection lambertConformalConic (admitted: equalEarth, equirectangular, orthographic, naturalEarth1, albers, azimuthalEqualArea, automatic)")) {
+        #expect(throws: MapError.unsupported("projection lambertConformalConic (admitted: equalEarth, equirectangular, orthographic, naturalEarth1, albers, azimuthalEqualArea, azimuthalEquidistant, automatic)")) {
             try decode(#"{"schemaVersion":1,\#(f),"projection":{"kind":"lambertConformalConic"}}"#)
         }
         #expect(throws: MapError.wire(path: "$.extent.bounds", reason: "invalid declaration: normal bounds need west < east; declare crossesAntimeridian explicitly")) {
@@ -136,7 +136,7 @@ struct ResolutionTests {
 
     @Test func labelsAndUnadmittedCombinationsAreErrorsNotSilentFallbacks() throws {
         let hemisphere = Extent.hemisphere(center: try GeoCoordinate(longitude: 0, latitude: 0))
-        #expect(throws: MapError.invalid("a hemisphere extent needs an azimuthal projection (orthographic or azimuthalEqualArea)")) {
+        #expect(throws: MapError.invalid("a hemisphere extent needs an azimuthal projection (orthographic, azimuthalEqualArea or azimuthalEquidistant)")) {
             try resolve(MapRequest(subject: .world, extent: hemisphere, projection: .equalEarth(centralMeridian: 0), layers: [], frame: frame()))
         }
         let places = try LayerSpec(id: "p", source: .catalog(.populatedPlaces), portrayal: .area)

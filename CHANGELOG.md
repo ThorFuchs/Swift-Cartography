@@ -4,6 +4,29 @@ Releases are tagged from `VERSION` when a pull request that changes it is
 merged; each release attaches the Standard and Detail packs with their
 receipts. The waves are planned in [docs/qualification.md](docs/qualification.md).
 
+## Unreleased
+
+### Added
+
+- Data maps: `MapRequest.data` draws one table of observations over the map, in
+  thirteen types: `choropleth`, `bivariateChoropleth`, `densityContours`,
+  `hexbin`, `boundingBoxes`, `gridContours`, `gridRaster`, `voronoi`,
+  `valuedRoute`, `vectorArrows`, `spikes`, `proportionalSymbols` and
+  `distanceRings`, with colour scales, legends and a receipt
+  ([docs/data-maps.md](docs/data-maps.md)). This lifts the limit SC-D13.
+- Projection `azimuthalEquidistant`, checked against d3-geo, and the extent
+  `fitData`.
+
+### Changed
+
+- `Extent`, `ProjectionRequest` and `Projection.Profile` have new cases, so an
+  exhaustive `switch` over them needs an update.
+
+### Fixed
+
+- Bounds that touch a pole without covering all longitudes no longer fail with
+  a repeated position.
+
 ## 0.4.0 (2026-12-20)
 
 ### Added

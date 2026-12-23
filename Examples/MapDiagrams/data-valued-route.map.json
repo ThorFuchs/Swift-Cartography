@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "data": {
+    "type": "valuedRoute",
+    "rows": [
+      {"route": "west", "order": 0, "lon": -9.14, "lat": 38.72, "value": 12},
+      {"route": "west", "order": 1, "lon": -27.2, "lat": 38.7, "value": 18},
+      {"route": "west", "order": 2, "lon": -64.8, "lat": 32.3, "value": 31},
+      {"route": "west", "order": 3, "lon": -74, "lat": 40.7, "value": 31},
+      {"route": "south", "order": 0, "lon": -9.14, "lat": 38.72, "value": 8},
+      {"route": "south", "order": 1, "lon": -17.5, "lat": 14.7, "value": 22},
+      {"route": "south", "order": 2, "lon": -38.5, "lat": -12.97, "value": 27},
+      {"route": "south", "order": 3, "lon": -43.2, "lat": -22.9, "value": 27}
+    ],
+    "legend": {"title": "Example speed", "unit": "kn"}
+  }
+}

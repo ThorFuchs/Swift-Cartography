@@ -86,6 +86,17 @@ struct ProjectionTests {
         }
     }
 
+    @Test func azimuthalEquidistantKeepsDistancesFromItsCentre() throws {
+        let p = Projection(.azimuthalEquidistant).rotated(-10, -40).scaled(100)
+        let centre = try #require(p.project(c(10, 40)))
+        for (lon, lat) in [(10.0, 41.0), (40, 40), (-70, -20), (170, 10)] {
+            let q = try #require(p.project(c(lon, lat)))
+            let r = Double.pi / 180
+            let cosine = sin(40 * r) * sin(lat * r) + cos(40 * r) * cos(lat * r) * cos((lon - 10) * r)
+            #expect(abs(hypot(q.x - centre.x, q.y - centre.y) - 100 * acos(cosine)) < 1e-6)
+        }
+    }
+
     @Test func azimuthalEqualAreaShowsTheWholeSphereInADisc() throws {
         // Clip angle 180° − 1e-3: the outline is a circle of radius ≈ 2·scale.
         let p = Projection(.azimuthalEqualArea)

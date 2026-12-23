@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "data": {
+    "type": "spikes",
+    "rows": [
+      {"lon": 139.7, "lat": 35.7, "value": 37, "label": "Tokyo"},
+      {"lon": 77.2, "lat": 28.6, "value": 33, "label": "Delhi"},
+      {"lon": 121.5, "lat": 31.2, "value": 29, "label": "Shanghai"},
+      {"lon": -46.6, "lat": -23.5, "value": 23, "label": "São Paulo"},
+      {"lon": -99.1, "lat": 19.4, "value": 22, "label": "Mexico City"},
+      {"lon": 31.2, "lat": 30, "value": 22, "label": "Cairo"},
+      {"lon": 3.4, "lat": 6.5, "value": 16, "label": "Lagos"},
+      {"lon": -74, "lat": 40.7, "value": 19, "label": "New York"},
+      {"lon": -0.1, "lat": 51.5, "value": 10, "label": "London"},
+      {"lon": 2.35, "lat": 48.9, "value": 11, "label": "Paris"},
+      {"lon": 106.8, "lat": -6.2, "value": 11, "label": "Jakarta"},
+      {"lon": 151.2, "lat": -33.9, "value": 5, "label": "Sydney"},
+      {"lon": 36.8, "lat": -1.3, "value": 5, "label": "Nairobi"}
+    ],
+    "legend": {"title": "Inhabitants, rounded", "unit": "million"}
+  }
+}

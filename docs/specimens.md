@@ -4,6 +4,8 @@ Date: 2026-12-16. Status: conceptual design baseline, not a rendered atlas or im
 
 ## 1. Product boundary
 
+> Since 2026-12-23 Swift-Cartography also draws thirteen types of data maps itself ([data maps](data-maps.md)). The division below describes the original boundary.
+
 A cartographic map is a deliberately generalized representation of geography: what exists where, its shape, names, spatial relationships, and the geographic classes of its features. A map need not display everything. A country silhouette, a city gazetteer, a physical reference map, a port map and a geographic grid are first-class maps of the same kind at the architecture boundary. No raster, satellite imagery, street/navigation data, digital elevation model, terrain shading or online tile service in this product.
 
 Distinguish three levels:

@@ -153,6 +153,27 @@ public struct AzimuthalEqualAreaRaw: RawProjection {
     }
 }
 
+/// Azimuthal equidistant: every distance from the centre is true to scale, and every
+/// direction at the centre is true (rings of equal distance are circles).
+public struct AzimuthalEquidistantRaw: RawProjection {
+    /// The projection.
+    public init() {}
+    public func forward(_ lambda: Double, _ phi: Double) -> (Double, Double) {
+        let cx = cos(lambda), cy = cos(phi)
+        let c = GeoMath.acosSafe(cx * cy)
+        // At the centre d3 multiplies by c itself (0), which gives the same (0, 0).
+        let k = c == 0 ? 0 : c / sin(c)
+        return (k * cy * sin(lambda), k * sin(phi))
+    }
+
+    public func inverse(_ x: Double, _ y: Double) -> (Double, Double)? {
+        let z = (x * x + y * y).squareRoot()
+        guard z <= .pi + 1e-12 else { return nil }
+        let sc = sin(z), cc = cos(z)
+        return (atan2(x * sc, z * cc), GeoMath.asinSafe(z == 0 ? 0 : y * sc / z))
+    }
+}
+
 /// How the sphere is cut before projecting.
 public enum SphericalClipping: Sendable, Equatable {
     /// Cut along the antimeridian of the rotated sphere (cylindrical and pseudocylindrical projections).
@@ -171,6 +192,7 @@ public struct Projection: Sendable {
     public enum Profile: String, Sendable, CaseIterable {
         case equirectangular, equalEarth, orthographic
         case naturalEarth1, conicEqualArea, azimuthalEqualArea
+        case azimuthalEquidistant
     }
 
     public let raw: any RawProjection
@@ -204,6 +226,9 @@ public struct Projection: Sendable {
         case .conicEqualArea: self = Projection.conicEqualArea(parallels: (0, 60))
         case .azimuthalEqualArea:
             self.init(raw: AzimuthalEqualAreaRaw(), scale: 124.75)
+            clipping = .circle(degrees: 180 - 1e-3)
+        case .azimuthalEquidistant:
+            self.init(raw: AzimuthalEquidistantRaw(), scale: 79.4188)
             clipping = .circle(degrees: 180 - 1e-3)
         }
     }

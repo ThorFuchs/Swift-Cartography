@@ -34,6 +34,7 @@ const profiles = {
   naturalEarth1: () => d3.geoNaturalEarth1(),
   conicEqualArea: () => d3.geoConicEqualArea(),
   azimuthalEqualArea: () => d3.geoAzimuthalEqualArea(),
+  azimuthalEquidistant: () => d3.geoAzimuthalEquidistant(),
 };
 
 const cases = [];
@@ -72,6 +73,11 @@ add("ne:fji", "azimuthalEqualArea", { rotate: [-178, 17], precision: 0.1 });
 add("ne:rus", "azimuthalEqualArea", { rotate: [-100, -90], clipExtent: [[200, 50], [760, 450]] });
 add("ne:ata", "azimuthalEqualArea", { rotate: [0, -90], clipAngle: 170 });
 add("sphere", "azimuthalEqualArea", { rotate: [0, -90], clipAngle: 170 });
+for (const g of ["ne:fji", "ne:zaf", "box-with-hole", "points", "meridian-over-pole", "sphere"]) {
+  add(g, "azimuthalEquidistant", { rotate: [-13, -52] });
+}
+add("ne:ata", "azimuthalEquidistant", { rotate: [0, 90], fitExtent: [[10, 10], [490, 490]] });
+add("ne:ata", "azimuthalEquidistant", { rotate: [0, -90], clipAngle: 170 });
 
 function configure(c) {
   const p = profiles[c.profile]();
