@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "extent": {
+    "kind": "bounds",
+    "bounds": {"west": 3, "south": 46, "east": 18, "north": 56, "longitudeMode": "normal"}
+  },
+  "data": {
+    "type": "voronoi",
+    "rows": [
+      {"site": "Berlin", "lon": 13.4, "lat": 52.52},
+      {"site": "Hamburg", "lon": 9.99, "lat": 53.55},
+      {"site": "Munich", "lon": 11.58, "lat": 48.14},
+      {"site": "Cologne", "lon": 6.96, "lat": 50.94},
+      {"site": "Frankfurt", "lon": 8.68, "lat": 50.11},
+      {"site": "Leipzig", "lon": 12.37, "lat": 51.34},
+      {"site": "Stuttgart", "lon": 9.18, "lat": 48.78},
+      {"site": "Hanover", "lon": 9.73, "lat": 52.37},
+      {"site": "Nuremberg", "lon": 11.08, "lat": 49.45}
+    ]
+  }
+}

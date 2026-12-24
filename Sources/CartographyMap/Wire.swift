@@ -31,7 +31,7 @@ public enum MapWire {
 
     static func request(_ v: JSONValue, _ path: String) throws(MapError) -> MapRequest {
         let o = try object(v, path, allowed: ["schemaVersion", "preset", "subject", "extent", "focus", "projection",
-                                              "layers", "frame", "theme", "labels", "decorations"])
+                                              "layers", "frame", "theme", "labels", "decorations", "data"])
         guard let sv = o["schemaVersion"] else { throw .wire(path: path + ".schemaVersion", reason: "required") }
         let schemaVersion = try int(sv, path + ".schemaVersion")
         guard schemaVersion == 1 else { throw .wire(path: path + ".schemaVersion", reason: "unsupported schema version \(schemaVersion)") }
@@ -64,6 +64,7 @@ public enum MapWire {
             for (i, item) in try array(d, path + ".decorations").enumerated() { out.append(try decoration(item, "\(path).decorations[\(i)]")) }
             r.decorations = out
         }
+        if let d = o["data"] { r.data = try data(d, path + ".data") }
         return r
     }
 
@@ -177,8 +178,11 @@ public enum MapWire {
             let m = try o["dividingMeridian"].map { (d: JSONValue) throws(MapError) -> Double in try number(d, path + ".dividingMeridian") } ?? -20
             guard (-180...180).contains(m) else { throw .wire(path: path + ".dividingMeridian", reason: "must be in [-180, 180]") }
             return .twinHemispheres(dividingMeridian: m)
+        case "fitData":
+            _ = try object(v, path, allowed: ["kind"])
+            return .fitData
         default:
-            throw .unsupported("\(path).kind \(kind) (admitted: world, fitSubject, bounds, hemisphere, twinHemispheres)")
+            throw .unsupported("\(path).kind \(kind) (admitted: world, fitSubject, fitData, bounds, hemisphere, twinHemispheres)")
         }
     }
 
@@ -212,11 +216,12 @@ public enum MapWire {
                 parallels = try items.enumerated().map { (i, x) throws(MapError) -> Double in try number(x, "\(path).standardParallels[\(i)]") }
             }
             return .albers(standardParallels: parallels, centralMeridian: cm)
-        case "azimuthalEqualArea":
+        case "azimuthalEqualArea", "azimuthalEquidistant":
             let o = try object(v, path, allowed: ["kind", "center"])
-            return .azimuthalEqualArea(center: try coordinate(try required(o["center"], path + ".center"), path + ".center"))
+            let center = try coordinate(try required(o["center"], path + ".center"), path + ".center")
+            return kind == "azimuthalEqualArea" ? .azimuthalEqualArea(center: center) : .azimuthalEquidistant(center: center)
         default:
-            throw .unsupported("projection \(kind) (admitted: equalEarth, equirectangular, orthographic, naturalEarth1, albers, azimuthalEqualArea, automatic)")
+            throw .unsupported("projection \(kind) (admitted: equalEarth, equirectangular, orthographic, naturalEarth1, albers, azimuthalEqualArea, azimuthalEquidistant, automatic)")
         }
     }
 

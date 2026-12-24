@@ -56,8 +56,15 @@ public struct MapResolver: Sendable {
     ]
 
     /// Resolves `spec` into a planar scene with receipts; throws when a required layer or subject cannot be bound.
-    public func resolve(_ spec: MapSpec) throws(MapError) -> ResolvedMap {
-        if case .twinHemispheres(let meridian) = spec.extent { return try resolveTwin(spec, dividingMeridian: meridian) }
+    public func resolve(_ declared: MapSpec) throws(MapError) -> ResolvedMap {
+        if case .twinHemispheres(let meridian) = declared.extent { return try resolveTwin(declared, dividingMeridian: meridian) }
+        var spec = declared
+        var data: BoundData?, dataFit: GeoGeometry?
+        if let layer = declared.data {
+            let bound = try bind(layer)
+            data = bound
+            (spec, dataFit) = try dataView(declared, bound)
+        }
         let theme = try ThemeDefinition.resolve(spec.theme)
         var diagnostics: [String] = []
 
@@ -87,12 +94,16 @@ public struct MapResolver: Sendable {
         case .bounds(let b):
             fitTarget = ProjectableGeometry(try Self.boundsPlace(b), linearEdges: .asGreatCircle)
             window = true
+        case .fitData:
+            guard let dataFit else { throw .invalid("fitData needs a data layer") }
+            fitTarget = ProjectableGeometry(dataFit)
+            window = true
         }
-        if case .hemisphere = spec.extent, !kind.hasPrefix("orthographic"), kind != "azimuthalEqualArea" {
-            throw .invalid("a hemisphere extent needs an azimuthal projection (orthographic or azimuthalEqualArea)")
+        if case .hemisphere = spec.extent, !["orthographic", "azimuthalEqualArea", "azimuthalEquidistant"].contains(kind) {
+            throw .invalid("a hemisphere extent needs an azimuthal projection (orthographic, azimuthalEqualArea or azimuthalEquidistant)")
         }
-        // An azimuthal equal-area hemisphere shows exactly the half sphere around its centre.
-        let base = if case .hemisphere = spec.extent, kind == "azimuthalEqualArea" { chosen.clipped(.circle(degrees: 90)) } else { chosen }
+        // The other azimuthal hemispheres show exactly the half sphere around their centre.
+        let base = if case .hemisphere = spec.extent, kind != "orthographic" { chosen.clipped(.circle(degrees: 90)) } else { chosen }
         guard var projection = base.fitted(to: content, fitTarget) else {
             throw .emptyResult("the extent projects to nothing visible")
         }
@@ -124,7 +135,14 @@ public struct MapResolver: Sendable {
         var labelSources: [LabelSource] = []
         var receipts: [LayerReceipt] = []
         var legendStyles: [String: ResolvedStyle] = [:]
-        for layer in spec.layers {
+        // Where the data goes: right above the named layer, else areas above the last area layer
+        // (so lines and points stay readable) and symbols above every layer.
+        let dataBase = spec.data.flatMap { d in
+            spec.layers.lastIndex { d.above == nil ? d.content.isSymbolic || $0.portrayal == .area : $0.id == d.above }
+        }
+        var dataIndex = items.count
+        for (layerIndex, layer) in spec.layers.enumerated() {
+            defer { if layerIndex == dataBase { dataIndex = items.count } }
             let labelRole = labelling ? try Self.labelRole(layer, subjectFeatures: subjectFeatures) : nil
             var filterCounts = (rejected: 0, unknown: 0)
             let (features, sourceName, styleBase) = try layerFeatures(layer, theme: theme, subjectFeatures: subjectFeatures,
@@ -185,6 +203,19 @@ public struct MapResolver: Sendable {
             items = ordered
         }
 
+        // 4b. The data layer and its names.
+        var drawing: DataDrawing?
+        if let data {
+            let d = try draw(data, projection: projection, spec: spec, theme: theme)
+            items.insert(contentsOf: d.items, at: dataIndex)
+            if d.receipt.drawn == 0 { diagnostics.append("data: no row lies in the view") }
+            if labelling, !d.labels.isEmpty {
+                let layer = try LayerSpec(id: DataLayer.layerID, source: .input(DataLayer.layerID), portrayal: .point)
+                labelSources.append(LabelSource(layer: layer, role: .inputPoint, features: d.labels))
+            }
+            drawing = d
+        }
+
         // 5. Decorations above the layers.
         for decoration in spec.decorations where decoration == .sphereOutline {
             if window {
@@ -229,6 +260,23 @@ public struct MapResolver: Sendable {
             insetObstacles.append((nil, "label:legend", box))
         }
 
+        // 5d. The data legend, in its corner or the first free one.
+        if let drawing, let builder = drawing.legend, case .shown(let wanted, _, _)? = spec.data?.legend {
+            let taken = spec.decorations.compactMap { switch $0 { case .legend(let c, _), .locatorInset(let c, _, _): c; default: nil } }
+            if let wanted, taken.contains(wanted) { throw .invalid("the data legend shares the \(wanted.rawValue) corner with another legend or inset") }
+            guard let corner = wanted ?? [InsetCorner.bottomLeft, .bottomRight, .topLeft, .topRight].first(where: { !taken.contains($0) }) else {
+                throw .invalid("no corner is free for the data legend")
+            }
+            let (legendItems, texts, box) = try builder.placed(in: corner, frame: spec.frame)
+            items += legendItems
+            legendLabels += texts
+            insetObstacles.append((nil, "label:legend", box))
+        }
+        if let drawing {
+            insetObstacles += drawing.obstacles.map { (nil, drawing.texts.isEmpty ? "data:mark" : "label:data", $0) }
+            legendLabels = drawing.texts + legendLabels
+        }
+
         // 6. One label pass over every labelled layer, above everything else.
         var placed: [PlacedLabel] = []
         var labelReceipt: LabelReceipt?
@@ -254,10 +302,10 @@ public struct MapResolver: Sendable {
             kind: kind, rotation: [p.rotation.0, p.rotation.1, p.rotation.2], scale: p.scale,
             translate: [p.translate.x, p.translate.y],
             clipAngle: { if case .circle(let a) = p.clipping { return a } else { return nil } }(),
-            clipExtent: p.clipExtent.map { [$0.x0, $0.y0, $0.x1, $0.y1] }, chosenAutomatically: automatic)
-        return ResolvedMap(spec: spec, scene: MapScene(frame: spec.frame, items: items, labels: placed + legendLabels), projection: resolvedProjection, panes: [],
+            clipExtent: p.clipExtent.map { [$0.x0, $0.y0, $0.x1, $0.y1] }, chosenAutomatically: automatic || spec.projection != declared.projection)
+        return ResolvedMap(spec: declared, scene: MapScene(frame: spec.frame, items: items, labels: placed + legendLabels), projection: resolvedProjection, panes: [],
                            subjectFeatures: subjectFeatures.map(\.id), layers: receipts, catalogID: catalogID,
-                           labels: labelReceipt, diagnostics: diagnostics)
+                           labels: labelReceipt, data: drawing?.receipt, diagnostics: diagnostics)
     }
 
     // MARK: Labels
@@ -361,7 +409,7 @@ public struct MapResolver: Sendable {
             switch spec.extent {
             case .bounds(let b): s = b.south; n = b.north
             case .hemisphere(let c): s = max(-90, c.latitude.degrees - 90); n = min(90, c.latitude.degrees + 90)
-            case .world, .twinHemispheres: break
+            case .world, .twinHemispheres, .fitData: break
             case .fitSubject:
                 if case .region(_, _, let ss, let nn)? = subject?.sphericalBounds { s = ss; n = nn }
             }
@@ -403,6 +451,9 @@ public struct MapResolver: Sendable {
             return (try conic(parallels, cm), "albers", false)
         case .azimuthalEqualArea(let c):
             return (azimuthal(c.longitude.degrees, c.latitude.degrees), "azimuthalEqualArea", false)
+        case .azimuthalEquidistant(let c):
+            // Clipped like the equal-area one; the rim of a full disc is a single point stretched out.
+            return (Projection(.azimuthalEquidistant).rotated(-c.longitude.degrees, -c.latitude.degrees).clipped(.circle(degrees: 170)), "azimuthalEquidistant", false)
         case .automatic(.equalArea):
             if case .world = spec.extent { return (Projection(.equalEarth), "equalEarth", true) }
             let (lon, _) = center()
@@ -747,11 +798,13 @@ public struct MapResolver: Sendable {
         let span = b.longitudeSpan
         let nLon = max(2, Int((span / 0.5).rounded(.up))), nLat = max(2, Int(((b.north - b.south) / 0.5).rounded(.up)))
         func wrap(_ lon: Double) -> Double { lon > 180 ? lon - 360 : lon }
+        // A pole is one point, not a parallel: it takes the place of the whole edge.
+        let southPole = b.south == -90, northPole = b.north == 90
         var ring: [(Double, Double)] = []
-        for i in 0..<nLon { ring.append((wrap(b.west + span * Double(i) / Double(nLon)), b.south)) }
-        for i in 0..<nLat { ring.append((wrap(b.west + span), b.south + (b.north - b.south) * Double(i) / Double(nLat))) }
-        for i in 0..<nLon { ring.append((wrap(b.west + span - span * Double(i) / Double(nLon)), b.north)) }
-        for i in 0..<nLat { ring.append((b.west, b.north - (b.north - b.south) * Double(i) / Double(nLat))) }
+        for i in 0..<(southPole ? 1 : nLon) { ring.append((wrap(b.west + span * Double(i) / Double(nLon)), b.south)) }
+        for i in (southPole ? 1 : 0)..<nLat { ring.append((wrap(b.west + span), b.south + (b.north - b.south) * Double(i) / Double(nLat))) }
+        for i in 0..<(northPole ? 1 : nLon) { ring.append((wrap(b.west + span - span * Double(i) / Double(nLon)), b.north)) }
+        for i in (northPole ? 1 : 0)..<nLat { ring.append((b.west, b.north - (b.north - b.south) * Double(i) / Double(nLat))) }
         do throws(GeoError) {
             let coords = try ring.map { (p: (Double, Double)) throws(GeoError) -> GeoCoordinate in try GeoCoordinate(longitude: p.0, latitude: p.1) }
             let shell = try GeoRing.closing(coords, edges: .greatCircle)

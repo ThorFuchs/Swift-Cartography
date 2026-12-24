@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "data": {
+    "type": "bivariateChoropleth",
+    "regions": "iso3166-1:alpha3",
+    "names": {"a": "Income", "b": "Age"},
+    "rows": [
+      {"region": "BRA", "a": 0, "b": 0},
+      {"region": "ARG", "a": 1, "b": 0},
+      {"region": "CHL", "a": 2, "b": 0},
+      {"region": "PER", "a": 0, "b": 1},
+      {"region": "COL", "a": 1, "b": 1},
+      {"region": "VEN", "a": 2, "b": 1},
+      {"region": "BOL", "a": 0, "b": 2},
+      {"region": "ECU", "a": 1, "b": 2},
+      {"region": "PRY", "a": 2, "b": 2},
+      {"region": "URY", "a": 0, "b": 0},
+      {"region": "GUY", "a": 1, "b": 0},
+      {"region": "SUR", "a": 2, "b": 0}
+    ]
+  }
+}

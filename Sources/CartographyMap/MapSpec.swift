@@ -110,6 +110,9 @@ public enum Extent: Sendable, Equatable {
     /// and its antimeridian (west hemisphere left). Each half of the frame is one
     /// hemisphere map; the projection must be `automatic`.
     case twinHemispheres(dividingMeridian: Double)
+    /// Around the data layer with some room: the world when the data spans more than 200° of
+    /// longitude. Needs ``MapRequest/data``.
+    case fitData
 }
 
 /// How the subject differs from its context.
@@ -129,6 +132,8 @@ public enum ProjectionRequest: Sendable, Equatable {
     case albers(standardParallels: [Double]?, centralMeridian: Double?)
     /// Lambert azimuthal equal-area centred on `center` (polar and regional maps).
     case azimuthalEqualArea(center: GeoCoordinate)
+    /// Azimuthal equidistant: distances and directions from `center` are true.
+    case azimuthalEquidistant(center: GeoCoordinate)
 }
 
 /// A projection chosen by purpose instead of by name.
@@ -466,11 +471,14 @@ public struct MapRequest: Sendable {
     public var theme: ThemeRef?
     public var labels: LabelPolicy?
     public var decorations: [Decoration]?
+    /// Observations drawn over the layers, with their own legend.
+    public var data: DataLayer?
 
     /// A request; only `frame` is required.
     public init(preset: PresetRef? = nil, subject: Subject? = nil, extent: Extent? = nil, focus: FocusMode? = nil,
                 projection: ProjectionRequest? = nil, layers: [LayerSpec]? = nil, frame: MapFrame,
-                theme: ThemeRef? = nil, labels: LabelPolicy? = nil, decorations: [Decoration]? = nil) {
+                theme: ThemeRef? = nil, labels: LabelPolicy? = nil, decorations: [Decoration]? = nil,
+                data: DataLayer? = nil) {
         self.preset = preset
         self.subject = subject
         self.extent = extent
@@ -481,6 +489,7 @@ public struct MapRequest: Sendable {
         self.theme = theme
         self.labels = labels
         self.decorations = decorations
+        self.data = data
     }
 }
 
@@ -497,6 +506,7 @@ public struct MapSpec: Sendable {
     public let theme: ThemeRef
     public let labels: LabelPolicy
     public let decorations: [Decoration]
+    public let data: DataLayer?
 }
 
 /// Declaration and resolution errors. Nothing is silently substituted.

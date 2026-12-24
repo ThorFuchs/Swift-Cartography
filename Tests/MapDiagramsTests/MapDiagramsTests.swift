@@ -92,11 +92,15 @@ struct MapDiagramsExampleTests {
     static let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent("Examples/MapDiagrams")
 
-    @Test(arguments: ["world-political", "country-locator", "europe-albers", "japan-locator", "physical-alps", "route-with-stops"])
+    @Test(arguments: ["world-political", "country-locator", "europe-albers", "japan-locator", "physical-alps", "route-with-stops",
+                      "data-choropleth", "data-bivariate-choropleth", "data-density-contours", "data-hexbin", "data-bounding-boxes", "data-grid-contours",
+                      "data-grid-raster", "data-voronoi", "data-valued-route", "data-vector-arrows", "data-spikes", "data-proportional-symbols", "data-distance-rings"])
     func validExamplesResolve(name: String) throws {
         let source = try String(contentsOf: Self.directory.appendingPathComponent("\(name).map.json"), encoding: .utf8)
         let map = try MapDiagramEngine.resolve(DiagramRequest(language: .map, source: source))
         #expect(!map.scene.items.isEmpty)
+        #expect((map.data != nil) == name.hasPrefix("data-"))
+        if let data = map.data { #expect(data.clipped == 0) }
     }
 
     @Test func theInvalidExampleFailsWithItsReason() throws {

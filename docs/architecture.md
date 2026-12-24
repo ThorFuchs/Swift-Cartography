@@ -20,7 +20,7 @@ Swift-Cartography is an offline-first, native, static cartography engine for aut
 | SC-D10 | Immutable snapshots and deterministic ingestion/update; no mutable live data during rendering. |
 | SC-D11 | User-selected: the consuming application chooses the geographic resource product at build/integration time. No runtime acquisition, installation dialog or automatic data download in v1. |
 | SC-D12 | Versioned executable qualification before API/data-format stabilization. |
-| SC-D13 | Pure cartography; external observation joins and analytical encodings/legends are owned by consuming diagram engines. Reuse shared transform, IDs, projected geometry and scene. |
+| SC-D13 | Lifted by the owner on 2026-12-23. Originally: pure cartography, with observations and analytical encodings/legends owned by consuming engines. Now one optional data layer per map draws author-stated observations with their legend ([data maps](data-maps.md)); no lookup, estimation or external joins. Other engines can still reuse the transform, IDs, projected geometry and scene. |
 | SC-D14 | Subject, frame/extent, projection, layers, style, labeling and layout are independent axes; versioned specimen presets supply sensible combinations and capability/suitability guidance. |
 | SC-D15 | One typed MapSpec, generated from either a sparse preset-based MapRequest or a full explicit declaration. Geographic datasets are separately bound immutable inputs; normalized role-based layers, tagged projection/extent types and bounded geographic predicates, not observation bindings or arbitrary expressions. Persist effective choices and receipts. |
 

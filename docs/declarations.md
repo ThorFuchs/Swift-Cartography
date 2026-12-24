@@ -4,7 +4,7 @@ Date: 2026-12-16. Status: proposed author-facing input contract, not implemented
 
 ## 1. Design rule: geographic input is not a map
 
-A geographic dataset describes **what exists where**. A map declaration describes **what to show and how to portray it**. A resolved planar scene is **the output** of applying that declaration to a qualified geographic snapshot. The same dataset can produce multiple specimens, and the same declaration can be resolved using either admitted build-selected data product. No mandate to include the map's data as inline JSON. No observations, numeric-value encodings, statistical bins or arbitrary category-to-color mappings in this engine.
+A geographic dataset describes **what exists where**. A map declaration describes **what to show and how to portray it**. A resolved planar scene is **the output** of applying that declaration to a qualified geographic snapshot. The same dataset can produce multiple specimens, and the same declaration can be resolved using either admitted build-selected data product. No mandate to include the map's data as inline JSON. Observations have one place of their own, the `data` member ([data maps](data-maps.md), since 2026-12-23); layers and styles stay free of value encodings.
 
 | Contract | Owns | Does not own |
 | --- | --- | --- |
@@ -129,6 +129,7 @@ FeatureRef wire: {"kind":"admin0","namespace":"iso3166-1:alpha2","value":"DE"} o
 | world | none | Full Earth requested; projection must show declared full domain. |
 | fitSubject | none | Fit all visible qualified subject geometry with frame padding; degenerate point fit requires explicit extent/radius, not divide by zero. Cropping/hidden subject needs diagnostics and explicit clipping intent. |
 | bounds | bounds:GeoBounds | Explicit geographic region; clip/select accordingly within finite qualified profile. Handles antimeridian and full longitude explicitly. No naïve min/max longitude. |
+| fitData | none | Frame the data layer with a margin ([data maps](data-maps.md)); an error without one. |
 | fitLayers | layerIDs:nonempty list | Fit selected geometry of named effective layers; data selection before fit (no circular viewport dependent filters). |
 | hemisphere | center:coordinate | Centered geographic hemisphere; relevant for orthographic; consistency with projection center must be checked. |
 | angularCap | center:coordinate, radiusDegrees | Geographic angular cap under declared computation profile; explicitly limited radius. No claim of exact physical distance. Cap clipping admission required. |
@@ -152,7 +153,7 @@ Use an enum with associated values, not dozens of nullable properties on one rec
 | naturalEarth1, equalEarth, equirectangular | centralMeridian (default 0); admitted model | Full-world profiles; equirectangular for grid/debug/simple view. |
 | orthographic | center: coordinate; optional rollDegrees | Exactly one visible hemisphere; horizon clipping. |
 | albers, lambertConformalConic | center/centralMeridian/originLatitude represented as center coordinate; standardParallels [two degrees]; optional roll if qualified | Valid conic parameters and geographic domain; suitable regional fit, not every extent. SC06 admits `albers` as {standardParallels?, centralMeridian?}: omitted parallels sit one sixth of the view's latitude span inside its edges, an omitted meridian is the view's centre; whole-world extents are rejected; parallels symmetric around the Equator fall back to cylindrical equal-area (as d3). |
-| azimuthalEquidistant | center:coordinate; optional rollDegrees | Distances from origin under admitted spherical model, antipodal limit. |
+| azimuthalEquidistant | center: coordinate | Admitted with the data maps: true distances and directions from the centre on the sphere; clipped at 170° from the centre, at 90° for a hemisphere extent. |
 | azimuthalEqualArea | center: coordinate | Admitted in SC06: Lambert azimuthal equal-area for polar and regional maps; clipped at 170° from the centre (d3's 180° − 1e-3 inverts polygons that enclose the antipode), at 90° for a hemisphere extent. |
 | mercator | centralMeridian, maxAbsLatitude (required) | Explicit finite clipping limit; incompatible with full world extent unless declared clipped bounds. |
 | polarStereographic (later) | pole, centralMeridian, admitted parameters | No support until qualified. |

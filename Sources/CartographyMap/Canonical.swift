@@ -26,6 +26,7 @@ extension MapWire {
             ("decorations", .array(s.decorations.map(decorationValue))),
         ]
         if let p = s.preset { members.append(("preset", obj([("id", .string(p.id)), ("version", num(Double(p.version)))]))) }
+        if let d = s.data { members.append(("data", try dataValue(d))) }
         return obj(members)
     }
 
@@ -74,6 +75,7 @@ extension MapWire {
         case .bounds(let b): obj([("kind", .string("bounds")), ("bounds", boundsValue(b))])
         case .hemisphere(let c): obj([("kind", .string("hemisphere")), ("center", coordinateValue(c))])
         case .twinHemispheres(let m): obj([("kind", .string("twinHemispheres")), ("dividingMeridian", num(m))])
+        case .fitData: obj([("kind", .string("fitData"))])
         }
     }
 
@@ -88,6 +90,7 @@ extension MapWire {
             obj([("kind", .string("albers")), ("standardParallels", parallels.map { .array($0.map(num)) } ?? .null),
                  ("centralMeridian", cm.map(num) ?? .null)])
         case .azimuthalEqualArea(let c): obj([("kind", .string("azimuthalEqualArea")), ("center", coordinateValue(c))])
+        case .azimuthalEquidistant(let c): obj([("kind", .string("azimuthalEquidistant")), ("center", coordinateValue(c))])
         }
     }
 

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "data": {
+    "type": "boundingBoxes",
+    "rows": [
+      {"place": "Iberia", "west": -9.6, "south": 35.9, "east": 3.4, "north": 43.9},
+      {"place": "Italy", "west": 6.6, "south": 36.6, "east": 18.6, "north": 47.1},
+      {"place": "Alps", "west": 5.0, "south": 43.5, "east": 16.5, "north": 48.3},
+      {"place": "British Isles", "west": -10.7, "south": 49.8, "east": 1.8, "north": 60.9}
+    ]
+  }
+}

@@ -74,5 +74,7 @@ public struct ResolvedMap: Sendable {
     public let catalogID: String?
     /// The label pass; nil when labels are off.
     public let labels: LabelReceipt?
+    /// The data layer; nil without one.
+    public let data: DataReceipt?
     public let diagnostics: [String]
 }

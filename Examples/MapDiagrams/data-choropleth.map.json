@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "extent": {
+    "kind": "bounds",
+    "bounds": {"west": -14, "south": 34, "east": 36, "north": 70, "longitudeMode": "normal"}
+  },
+  "data": {
+    "type": "choropleth",
+    "regions": "naturalEarth:adm0A3",
+    "rows": [
+      {"region": "DEU", "value": 24},
+      {"region": "AUT", "value": 31},
+      {"region": "CHE", "value": 38},
+      {"region": "ITA", "value": 18},
+      {"region": "ESP", "value": 22},
+      {"region": "PRT", "value": 15},
+      {"region": "BEL", "value": 26},
+      {"region": "NLD", "value": 41},
+      {"region": "LUX", "value": 29},
+      {"region": "DNK", "value": 47},
+      {"region": "SWE", "value": 44},
+      {"region": "NOR", "value": 52},
+      {"region": "FIN", "value": 39},
+      {"region": "POL", "value": 14},
+      {"region": "CZE", "value": 19},
+      {"region": "SVK", "value": 13},
+      {"region": "HUN", "value": 11},
+      {"region": "SVN", "value": 21},
+      {"region": "HRV", "value": 12},
+      {"region": "GBR", "value": 28},
+      {"region": "IRL", "value": 25},
+      {"region": "GRC", "value": 9},
+      {"region": "BGR", "value": 7},
+      {"region": "ROU", "value": 6},
+      {"region": "EST", "value": 33},
+      {"region": "LVA", "value": 20},
+      {"region": "LTU", "value": 17},
+      {"region": "ISL", "value": 49},
+      {"region": "SRB"},
+      {"region": "BIH"}
+    ],
+    "scale": {"kind": "classes", "breaks": [10, 20, 30, 40]},
+    "legend": {"title": "Example rate", "unit": "%"}
+  }
+}
