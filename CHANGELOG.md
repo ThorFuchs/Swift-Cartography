@@ -4,7 +4,7 @@ Releases are tagged from `VERSION` when a pull request that changes it is
 merged; each release attaches the Standard and Detail packs with their
 receipts. The waves are planned in [docs/qualification.md](docs/qualification.md).
 
-## Unreleased
+## 0.5.0 (2026-12-24)
 
 ### Added
 

@@ -37,7 +37,7 @@ extension DiagramLanguage {
 @MainActor
 public final class MapDiagramEngine: DiagramEngine {
     /// The version of the engine's output; it belongs in every persistent cache key.
-    public nonisolated static let engineVersion = "swift-cartography-0.4.0"
+    public nonisolated static let engineVersion = "swift-cartography-0.5.0"
     public nonisolated static let packageName = "Swift-Cartography"
     /// The longest source the engine accepts, in UTF-8 bytes (author inputs included).
     public nonisolated static let maximumSourceLength = 262_144
