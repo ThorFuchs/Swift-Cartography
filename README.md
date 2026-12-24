@@ -36,7 +36,7 @@ Reference maps: political and physical vector maps, country silhouettes/locators
 - **SC08 — done:** public API listings with a documentation gate, [support and version policy](docs/support.md), dependency and licence receipts, release-candidate gate in CI and before every tag ([report](Reports/SC08-release-admission.md)). Releases 0.1.0, 0.2.0, 0.3.0 (topology checks) and 0.4.0 (filters, legend, hemisphere maps, boundary layers) are published.
 - **SC01b — done:** topology checks (self-intersection, crossing rings, hole and polygon nesting) for both edge models; GeoJSON and map author input are rejected when defective, the packs' ten Natural Earth defects are recorded and guarded in CI ([report](Reports/SC01b-topology.md)).
 - **SC09 — done:** typed layer filters (ids, feature class, capital status, rank, country relation, bounds, and/or/not with three-valued logic), legend decoration, twin-hemisphere world maps, presets S03, S04, S08 and S19; boundary and disputed-boundary lines, region filter, packs rebuilt as `-r2` ([report](Reports/SC09-filters-legend-hemispheres.md)).
-- **Data maps — implemented, unreleased:** one data layer per map with thirteen types, colour scales, legends and an azimuthal equidistant projection ([details](docs/data-maps.md)).
+- **Data maps — done (0.5.0):** one data layer per map with thirteen types, colour scales, legends and an azimuthal equidistant projection ([details](docs/data-maps.md)).
 - **Next:** remaining HOLD items in the SC09 report.
 
 Regenerate or verify the inventory with `python3 Tools/NaturalEarthInventory/inventory.py [--check]` (standard library only; fetches the pinned files from the provider's GitHub repository).
