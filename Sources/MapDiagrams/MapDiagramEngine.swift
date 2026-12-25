@@ -29,9 +29,9 @@ extension DiagramLanguage {
 ///   register ``registrations(pack:catalogID:)`` with `try CartographyDetail.pack()`.
 /// - Maps draw with their declared theme in light and dark appearance alike (no dark theme yet).
 ///   `DiagramRequest/style` draws them in the colours of the document (``CartographyMap/MapColors``):
-///   its background, ink, line colour, accent and palette. Colours that the map sets win; the font stays
-///   Fira Sans, whose widths placed the names, and so does the text size. The request's `idPrefix` is validated; the SVG has
-///   no IDs to prefix.
+///   its background, ink, line colour, accent, palette and fills. Colours that the map sets win; the font stays
+///   Fira Sans, whose widths placed the names, and so does the text size. The request's `idPrefix` keeps the
+///   IDs of gradients and patterns apart when a page shows several maps.
 /// - SVG on every platform. The PDF page is drawn with CoreGraphics and CoreText (labels as
 ///   searchable text in Fira Sans where installed, else the system face with font fallback), so
 ///   ``render(_:)`` needs an Apple platform; elsewhere it reports `DiagramError/engine(_:)` and
