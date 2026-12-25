@@ -113,7 +113,7 @@ extension MapResolver {
     // MARK: Drawing
 
     func draw(_ data: BoundData, projection: Projection, spec: MapSpec, theme: ThemeDefinition) throws(MapError) -> DataDrawing {
-        let content = data.layer.content, rows = content.rowCount
+        let content = data.layer.content, rows = content.rowCount, refined = theme.refinement != nil
         let colors = theme.data, color = data.layer.color ?? colors.accent
         var out = DataDrawing(receipt: DataReceipt(type: content.type, rows: rows, drawn: 0, clipped: 0, missing: 0))
         var legend: DataLegendBuilder?
@@ -135,7 +135,7 @@ extension MapResolver {
         }
         func regions(_ fill: (Int) -> Paint) throws(MapError) {
             for (i, (id, geometry)) in data.regions.enumerated() {
-                let s = style(fill: fill(i), stroke: colors.edge, width: 0.5)
+                let s = style(fill: fill(i), stroke: colors.edge, width: refined ? 0.9 : 0.5)
                 guard let region = try portray(geometry, as: .area, layer: DataLayer.layerID, feature: id, focus: false, style: s, projection: projection) else { continue }
                 out.items.append(region)
                 drawn += 1
@@ -170,7 +170,7 @@ extension MapResolver {
             let shares = (1...levels).map { Double($0) / Double(levels + 1) }
             for (share, color) in zip(shares, steps) {
                 let (area, lines) = field.region(atLeast: share)
-                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: colors.edge, width: 0.4, opacity: 0.85))) }
+                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: refined ? .none : colors.edge, width: refined ? 0 : 0.4, opacity: 0.85))) }
             }
             func percent(_ v: Double) -> String { "\(Int((v * 100).rounded())) %" }
             legend?.levels(steps, first: percent(shares[0]), last: percent(shares[levels - 1]))
@@ -186,7 +186,7 @@ extension MapResolver {
                     return PlanarPoint(x: bin.center.x + sin(a) * radius, y: bin.center.y - cos(a) * radius)
                 }
                 out.items.append(item(.area, area: PlanarGeometry(polygons: [[hexagon]]), lines: [hexagon + [hexagon[0]]],
-                                      style(fill: bound.color(Double(bin.count)), stroke: colors.edge, width: 0.5)))
+                                      style(fill: bound.color(Double(bin.count)), stroke: colors.edge, width: refined ? 1.2 : 0.5)))
             }
             if !bins.isEmpty { legend?.scale(bound, count: true) }
 
@@ -197,12 +197,12 @@ extension MapResolver {
                 guard !area.polygons.isEmpty else { continue }
                 let lines = projection.projected(ProjectableGeometry(Self.outline(place))).lines
                 let paint = data.layer.color ?? (boxes.count <= colors.categorical.count ? colors.categorical[i] : color)
-                out.items.append(item(.area, id, area: area, style(fill: paint, opacity: 0.14)))
+                out.items.append(item(.area, id, area: area, style(fill: paint, opacity: refined ? 0.16 : 0.14)))
                 out.items.append(item(.line, id, lines: lines, style(stroke: paint, width: 1.4)))
                 drawn += 1
                 // The name stands inside the north-western corner.
                 if let corner = try position(Self.coordinate(box.bounds.west, box.bounds.north)) {
-                    name(box.name, id, item(.point, id, points: [PlanarPoint(x: corner.x + 1, y: corner.y + 8)], style()))
+                    name(box.name, id, item(.point, id, points: [refined ? PlanarPoint(x: corner.x + 4, y: corner.y + 14) : PlanarPoint(x: corner.x + 1, y: corner.y + 8)], style()))
                 }
             }
 
@@ -217,7 +217,7 @@ extension MapResolver {
                                     inDomain: { value($0, $1) != nil }, value: { value($0, $1) ?? .nan })
             for (level, color) in zip([-Double.infinity] + breaks, bound.colors) {
                 let (area, lines) = field.region(atLeast: level)
-                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: colors.edge, width: 0.4))) }
+                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: refined ? .none : colors.edge, width: refined ? 0 : 0.4))) }
             }
             drawn = try Self.samples(grid).count { position($0) != nil }
             if !out.items.isEmpty { legend?.scale(bound) }
@@ -249,10 +249,10 @@ extension MapResolver {
                     let x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, d = hypot(x - own.x, y - own.y)
                     return placed.indices.contains { $0 != i && hypot(x - placed[$0].1.x, y - placed[$0].1.y) - d < 1e-6 }
                 }.map { [$0, $1] }
-                out.items.append(item(.area, Self.dataID(site.name), area: PlanarGeometry(polygons: [[cell]]), lines: borders, style(stroke: color, width: 1)))
+                out.items.append(item(.area, Self.dataID(site.name), area: PlanarGeometry(polygons: [[cell]]), lines: borders, style(stroke: color, width: refined ? 1.2 : 1, opacity: refined ? 0.55 : 1)))
             }
             for (site, p) in placed {
-                let id = Self.dataID(site.name), dot = item(.point, id, points: [p], style(fill: color, stroke: colors.edge, width: 0.8, marker: 3))
+                let id = Self.dataID(site.name), dot = item(.point, id, points: [p], refined ? style(fill: color, stroke: colors.edge, width: 1.6, marker: 4.4) : style(fill: color, stroke: colors.edge, width: 0.8, marker: 3))
                 out.items.append(dot)
                 name(site.name, id, dot)
             }
@@ -260,8 +260,10 @@ extension MapResolver {
 
         case .valuedRoute(_, let scale):
             let routes = content.routes
+            var lineColors = colors
+            if refined { lineColors.sequential = theme.refinedLineScale }
             // The last value of a route has no segment, so it does not widen the scale.
-            let bound = try BoundScale(scale, values: routes.flatMap { $0.1.dropLast().map(\.value) }, palette: colors)
+            let bound = try BoundScale(scale, values: routes.flatMap { $0.1.dropLast().map(\.value) }, palette: lineColors)
             var segments: [SceneItem] = []
             for (route, way) in routes {
                 var visible = 0
@@ -271,8 +273,8 @@ extension MapResolver {
                     let lines = projection.projected(ProjectableGeometry(.path(path))).lines
                     guard !lines.isEmpty else { continue }
                     visible += 1
-                    out.items.append(item(.line, Self.dataID(route), lines: lines, style(stroke: colors.edge, width: 4.2)))
-                    segments.append(item(.line, Self.dataID(route), lines: lines, style(stroke: bound.color(a.value), width: 2.6)))
+                    out.items.append(item(.line, Self.dataID(route), lines: lines, style(stroke: colors.edge, width: refined ? 7 : 4.2)))
+                    segments.append(item(.line, Self.dataID(route), lines: lines, style(stroke: bound.color(a.value), width: refined ? 4 : 2.6)))
                 }
                 drawn += visible == 0 ? 0 : visible + 1
             }
@@ -287,13 +289,13 @@ extension MapResolver {
                 let length = most > 0 ? longest * v.magnitude / most : 0
                 out.items.append(item(.point, points: [p], style(fill: color, marker: 1.2)))
                 guard length > 0, let d = try Self.heading(v, projection) else { continue }
-                out.items.append(Self.arrow(at: p, d.x, d.y, length: length, color: color))
+                out.items.append(Self.arrow(at: p, d.x, d.y, length: length, color: color, width: refined ? 1.8 : 1.3))
                 let tip = PlanarPoint(x: p.x + d.x * length, y: p.y + d.y * length)
                 out.obstacles.append(PlanarRect(x0: min(p.x, tip.x), y0: min(p.y, tip.y), x1: max(p.x, tip.x), y1: max(p.y, tip.y)))
             }
             if most > 0, drawn > 0 {
                 let v = NiceNumbers.floor(most), length = longest * v / most
-                legend?.symbols([(v, Self.arrow(at: PlanarPoint(x: 0, y: -4), 1, 0, length: length, color: color), length, 8)])
+                legend?.symbols([(v, Self.arrow(at: PlanarPoint(x: 0, y: -4), 1, 0, length: length, color: color, width: refined ? 1.8 : 1.3), length, 8)])
             }
 
         case .spikes(let sites, let tallest):
@@ -320,8 +322,9 @@ extension MapResolver {
 
         case .proportionalSymbols(let sites, let largest):
             let most = sites.map(\.value).max() ?? 0
-            let look = style(fill: color, stroke: colors.edge, width: 0.8, opacity: 0.75)
-            func radius(_ value: Double) -> Double { most > 0 ? largest * (value / most).squareRoot() : 0 }
+            let look = style(fill: color, stroke: colors.edge, width: refined ? 1.2 : 0.8, opacity: refined ? 0.82 : 0.75)
+            // The refined finish keeps the smallest values visible as dots.
+            func radius(_ value: Double) -> Double { most > 0 && value > 0 ? max(refined ? 2.4 : 0, largest * (value / most).squareRoot()) : 0 }
             // Large circles first, so small ones stay visible.
             let visible = sites.enumerated().compactMap { i, s in position(s.coordinate).map { (i, s, $0) } }.sorted { ($1.1.value, $0.0) < ($0.1.value, $1.0) }
             for (i, s, p) in visible {
@@ -346,8 +349,8 @@ extension MapResolver {
             for ring in rings {
                 let lines = projection.projected(ProjectableGeometry(try Self.ring(around: center.coordinate, kilometres: ring))).lines
                 guard !lines.isEmpty else { continue }
-                out.items.append(item(.line, lines: lines, style(stroke: color, width: 0.9, opacity: 0.8)))
-                let text = "\(NiceNumbers.text(ring)) km", m = TextMeasure.of(text, face: .regular, size: 8.5)
+                out.items.append(item(.line, lines: lines, refined ? style(stroke: theme.labels.ink, width: 0.8, opacity: 0.28) : style(stroke: color, width: 0.9, opacity: 0.8)))
+                let text = "\(NiceNumbers.text(ring)) km", face = theme.face(.regular), size = refined ? 10.5 : 8.5, m = TextMeasure.of(text, face: face, size: size)
                 for bearing in [0.0, 180, 90, 270, 45, 315, 135, 225] {
                     guard let p = position(try Self.destination(center.coordinate, bearing: bearing, kilometres: ring)) else { continue }
                     let box = PlanarRect(x0: p.x - m.width / 2, y0: p.y - (m.ascent + m.descent) / 2, x1: p.x + m.width / 2, y1: p.y + (m.ascent + m.descent) / 2)
@@ -355,7 +358,7 @@ extension MapResolver {
                           !out.obstacles.contains(where: { $0.x0 < box.x1 && box.x0 < $0.x1 && $0.y0 < box.y1 && box.y0 < $0.y1 }) else { continue }
                     out.obstacles.append(box)
                     out.texts.append(PlacedLabel(layer: DataLayer.layerID, feature: nil, text: text, nameKey: "data", position: "ring", x: p.x, y: box.y0 + m.ascent,
-                                                 box: box, family: LabelFontFace.regular.family, weight: LabelFontFace.regular.weight, size: 8.5, fill: color,
+                                                 box: box, family: face.family, weight: face.weight, size: size, fill: theme.refinement?.quiet ?? color,
                                                  halo: colors.edge, haloWidth: 2.5, rightToLeft: false))
                     break
                 }
@@ -364,8 +367,8 @@ extension MapResolver {
                 guard let p = position(site.coordinate) else { continue }
                 drawn += 1
                 let id = Self.dataID(site.name)
-                let dot = item(.point, id, points: [p], i == 0 ? style(fill: color, stroke: colors.edge, width: 1, marker: 4.5)
-                                                              : style(fill: colors.ink, stroke: colors.edge, width: 0.8, marker: 3))
+                let dot = item(.point, id, points: [p], i == 0 ? style(fill: color, stroke: colors.edge, width: refined ? 2 : 1, marker: refined ? 6 : 4.5)
+                                                              : style(fill: colors.ink, stroke: colors.edge, width: refined ? 1.2 : 0.8, marker: 3))
                 out.items.append(dot)
                 name(i == 0 ? site.name : "\(site.name), \(Int(Self.distance(center.coordinate, site.coordinate).rounded())) km", id, dot)
             }
@@ -482,13 +485,13 @@ extension MapResolver {
         return nil
     }
 
-    static func arrow(at p: PlanarPoint, _ dx: Double, _ dy: Double, length: Double, color: Paint) -> SceneItem {
-        let head = min(7, length * 0.6), neck = length - head
+    static func arrow(at p: PlanarPoint, _ dx: Double, _ dy: Double, length: Double, color: Paint, width: Double) -> SceneItem {
+        let head = min(width > 1.5 ? 8 : 7, length * 0.6), neck = length - head
         func at(_ along: Double, _ across: Double) -> PlanarPoint { PlanarPoint(x: p.x + dx * along - dy * across, y: p.y + dy * along + dx * across) }
         return SceneItem(kind: .line, layer: DataLayer.layerID, feature: nil, isFocus: false,
                          area: PlanarGeometry(polygons: [[[at(length, 0), at(neck, head * 0.42), at(neck, -head * 0.42)]]]),
                          outline: PlanarGeometry(lines: [[p, at(neck, 0)]]), points: [],
-                         style: ResolvedStyle(fill: color, stroke: color, strokeWidth: 1.3, opacity: 1, markerSize: 0))
+                         style: ResolvedStyle(fill: color, stroke: color, strokeWidth: width, opacity: 1, markerSize: 0))
     }
 
     /// Counts points in hexagons with a corner at the top (the binning of d3-hexbin), row by row.

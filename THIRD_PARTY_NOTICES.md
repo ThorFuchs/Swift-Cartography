@@ -55,6 +55,16 @@ outline is shipped; SVG and PDF output name the family and the renderer
 supplies it. Fira Sans: Copyright (c) 2012-2015, The Mozilla Foundation and
 Telefonica S.A., licensed under the SIL Open Font License, Version 1.1.
 
+## Inter
+
+Used for label metrics only.
+
+The same file holds the widths of Inter Regular and SemiBold for the refined
+finish, from the variable font pinned in the same lock. No font file or glyph
+outline is shipped. Inter: Copyright 2016 The Inter Project Authors
+(https://github.com/rsms/inter), licensed under the SIL Open Font License,
+Version 1.1.
+
 ## Swift packages
 
 Only `MapDiagrams` has a package dependency (Swift-DiagramKit, Apache-2.0).

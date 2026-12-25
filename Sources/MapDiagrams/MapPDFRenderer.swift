@@ -31,6 +31,10 @@ enum MapPDFRenderer {
         context.scaleBy(x: 1, y: -1)
         context.setLineJoin(.round)
         context.setLineCap(.round)
+        if scene.cornerRadius > 0 {
+            context.addPath(CGPath(roundedRect: box, cornerWidth: scene.cornerRadius, cornerHeight: scene.cornerRadius, transform: nil))
+            context.clip()
+        }
         for item in scene.items {
             context.saveGState()
             context.setAlpha(item.style.opacity)

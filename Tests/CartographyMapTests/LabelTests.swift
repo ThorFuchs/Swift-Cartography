@@ -200,7 +200,8 @@ struct LabelTests {
     @Test func metricsComeFromThePinnedFaces() throws {
         let lock = try JSONValue(parsing: [UInt8](try Data(contentsOf: repository.appendingPathComponent("Data/SourceLocks/label-fonts.json"))))
         let hashes = try #require(lock["faces"]?.arrayValue).compactMap { $0["sha256"]?.stringValue }
-        #expect(hashes == [LabelFontFace.regular.sha256, LabelFontFace.semibold.sha256])
+        #expect(hashes == [LabelFontFace.regular.sha256, LabelFontFace.semibold.sha256,
+                           LabelFontFace.interRegular.sha256, LabelFontFace.interSemibold.sha256])
         let berlin = TextMeasure.of("Berlin", face: .regular, size: 10)
         #expect(berlin.measuredScalars == 6 && berlin.estimatedScalars == 0 && !berlin.rightToLeft)
         let expected = "Berlin".unicodeScalars.map { LabelFontFace.regular.advance($0).em }.reduce(0, +) * 10

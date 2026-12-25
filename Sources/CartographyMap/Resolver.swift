@@ -28,6 +28,8 @@ public struct MapResolver: Sendable {
     public let inputs: [String: [AuthorFeature]]
     /// Colours in place of those of the map's theme; nil keeps the theme. Colours that the map sets win.
     public var colors: MapColors?
+    /// How maps are finished.
+    public var finish = MapFinish.plain
 
     /// A resolver over any feature store; `catalogID` is recorded in receipts and the SVG description.
     public init(catalog: (any FeatureStore)? = nil, catalogID: String? = nil, inputs: [String: [AuthorFeature]] = [:]) {
@@ -44,6 +46,9 @@ public struct MapResolver: Sendable {
     /// The theme `spec` names, in ``colors``.
     func themeDefinition(_ spec: MapSpec) throws(MapError) -> ThemeDefinition {
         let theme = try ThemeDefinition.resolve(spec.theme)
+        if finish == .refined {
+            return theme.refined(by: colors.flatMap { $0.isEmpty ? nil : $0 } ?? .refined, data: spec.data?.content)
+        }
         guard let colors, !colors.isEmpty else { return theme }
         return theme.styled(by: colors, showsData: spec.data != nil)
     }
@@ -161,13 +166,17 @@ public struct MapResolver: Sendable {
             defer { if layerIndex == dataBase { dataIndex = items.count } }
             let labelRole = labelling ? try Self.labelRole(layer, subjectFeatures: subjectFeatures) : nil
             var filterCounts = (rejected: 0, unknown: 0)
-            let (features, sourceName, styleBase) = try layerFeatures(layer, theme: theme, subjectFeatures: subjectFeatures,
+            var (features, sourceName, styleBase) = try layerFeatures(layer, theme: theme, subjectFeatures: subjectFeatures,
                                                                       subjectGeometry: subjectGeometry, diagnostics: &diagnostics,
                                                                       filterCounts: &filterCounts)
             guard let features else {
                 receipts.append(LayerReceipt(id: layer.id, source: sourceName, selected: 0, drawn: 0, clippedAway: 0, omitted: true,
                                              filteredOut: 0, filterUnknown: 0))
                 continue
+            }
+            if theme.refinement != nil, layer.portrayal == .point, layer.style.markerSize != nil {
+                // The ring of a small marker is thinner, or it would be wider than the marker.
+                styleBase.strokeWidth = min(styleBase.strokeWidth, styleBase.markerSize * 0.36)
             }
             legendStyles[layer.id] = styleBase
             var drawn = 0, clipped = 0
@@ -192,6 +201,12 @@ public struct MapResolver: Sendable {
                 }
                 let item = try portray(geometry, as: layer.portrayal, layer: layer.id, feature: fid, focus: focus,
                                        style: style, projection: projection)
+                if theme.refinement != nil, let item, item.kind == .line, case .input = layer.source {
+                    // An author's line stands off from the map, whatever lies below.
+                    var edge = style
+                    (edge.stroke, edge.strokeWidth, edge.dash) = (theme.labels.halo, style.strokeWidth + 2.4, [])
+                    items.append(SceneItem(kind: .line, layer: layer.id, feature: fid, isFocus: focus, area: PlanarGeometry(), outline: item.outline, points: [], style: edge))
+                }
                 if let item { items.append(item); drawn += 1 } else { clipped += 1 }
                 // Only drawn features are label candidates; a feature outside the view is not a suppression.
                 if labelSource != nil, item != nil {
@@ -310,9 +325,14 @@ public struct MapResolver: Sendable {
                 for q in item.points { markers.append((item.feature, item.layer, PlanarRect(x0: q.x - r, y0: q.y - r, x1: q.x + r, y1: q.y + r))) }
             }
             let zoom = log2(projection.scale / (content.width / (2 * Double.pi)))
-            let placer = LabelPlacer(policy: spec.labels, frame: spec.frame, zoom: (zoom * 1000).rounded() / 1000,
-                                     overrides: overrides, projection: projection, paints: theme.labels)
+            var placer = LabelPlacer(policy: spec.labels, frame: spec.frame, zoom: (zoom * 1000).rounded() / 1000,
+                                     overrides: overrides, projection: projection, paints: theme.labels, refinement: theme.refinement)
+            if theme.refinement != nil {
+                let own = Set(spec.layers.compactMap { if case .input = $0.source, $0.portrayal == .line { $0.id } else { nil } } + [DataLayer.layerID])
+                placer.lines = items.filter { $0.kind == .line && own.contains($0.layer) }.flatMap { Self.steps(along: $0.outline.lines) }
+            }
             (placed, labelReceipt) = placer.place(labelSources, obstacles: markers)
+            if theme.refinement != nil, let content = spec.data?.content { placed = Self.contrasted(placed, on: items, content: content) }
         }
 
         let p = projection
@@ -321,12 +341,43 @@ public struct MapResolver: Sendable {
             translate: [p.translate.x, p.translate.y],
             clipAngle: { if case .circle(let a) = p.clipping { return a } else { return nil } }(),
             clipExtent: p.clipExtent.map { [$0.x0, $0.y0, $0.x1, $0.y1] }, chosenAutomatically: automatic || spec.projection != declared.projection)
-        return ResolvedMap(spec: declared, scene: MapScene(frame: spec.frame, items: items, labels: placed + legendLabels), projection: resolvedProjection, panes: [],
+        var scene = MapScene(frame: spec.frame, items: items, labels: placed + legendLabels)
+        if window, let refinement = theme.refinement { scene.cornerRadius = min(refinement.cornerRadius, min(spec.frame.width, spec.frame.height) / 8) }
+        return ResolvedMap(spec: declared, scene: scene, projection: resolvedProjection, panes: [],
                            subjectFeatures: subjectFeatures.map(\.id), layers: receipts, catalogID: catalogID,
                            labels: labelReceipt, data: drawing?.receipt, diagnostics: diagnostics)
     }
 
     // MARK: Labels
+
+    /// Small boxes along lines, 4 units apart.
+    static func steps(along lines: [[PlanarPoint]]) -> [PlanarRect] {
+        lines.flatMap { line in
+            zip(line, line.dropFirst()).flatMap { a, b in
+                let n = max(1, Int((hypot(b.x - a.x, b.y - a.y) / 4).rounded(.up)))
+                return (0...min(n, 4000)).map { i in
+                    let t = Double(i) / Double(n)
+                    return PlanarRect(x0: a.x + (b.x - a.x) * t, y0: a.y + (b.y - a.y) * t, x1: a.x + (b.x - a.x) * t, y1: a.y + (b.y - a.y) * t).inflated(by: 1.5)
+                }
+            }
+        }
+    }
+
+    /// A name that lies in one region of a choropleth is white or dark, whichever reads better, without a halo.
+    static func contrasted(_ labels: [PlacedLabel], on items: [SceneItem], content: DataLayer.Content) -> [PlacedLabel] {
+        switch content {
+        case .choropleth, .bivariateChoropleth: break
+        default: return labels
+        }
+        let regions = items.filter { $0.layer == DataLayer.layerID && !$0.area.polygons.isEmpty }
+        return labels.map { label in
+            let b = label.box, middle = (b.y0 + b.y1) / 2
+            let probes = stride(from: 0.0, through: 1, by: 0.125).map { PlanarPoint(x: b.x0 + (b.x1 - b.x0) * $0, y: middle) }
+            guard let region = regions.last(where: { r in probes.allSatisfy { r.area.polygonBounds(containing: $0) != nil } }) else { return label }
+            let fill = region.style.fill, light = Paint.rgb(0xFF, 0xFF, 0xFF), dark = Paint.rgb(0x1D, 0x1D, 0x1F)
+            return label.painted(fill.contrast(with: light) >= 3.2 ? light : dark)
+        }
+    }
 
     /// The label class of a layer, or nil when it carries no labels.
     /// `inherit` labels the roles with an admitted label class; `on` elsewhere is an error.
@@ -502,10 +553,12 @@ public struct MapResolver: Sendable {
     /// layer's own style, and the texts as placed labels (Fira Sans metrics).
     func legend(corner: InsetCorner, title: String?, entries: [(String, LayerSpec.Portrayal, ResolvedStyle)],
                 frame: MapFrame, theme: ThemeDefinition) throws(MapError) -> ([SceneItem], [PlacedLabel], PlanarRect) {
-        let margin = 10.0, pad = 6.0, gap = 6.0, rowGap = 4.0, swatchWidth = 16.0, swatchHeight = 10.0
-        let textSize = 9.0, titleSize = 10.0
-        let measures = entries.map { TextMeasure.of($0.0, face: .regular, size: textSize) }
-        let titleMeasure = title.map { TextMeasure.of($0, face: .semibold, size: titleSize) }
+        let refined = theme.refinement != nil, regular = theme.face(.regular), semibold = theme.face(.semibold)
+        let margin = refined ? 12.0 : 10, pad = refined ? 10.0 : 6, gap = refined ? 8.0 : 6, rowGap = refined ? 5.0 : 4
+        let swatchWidth = refined ? 14.0 : 16, swatchHeight = refined ? 14.0 : 10
+        let textSize = refined ? 11.0 : 9, titleSize = refined ? 11.0 : 10
+        let measures = entries.map { TextMeasure.of($0.0, face: regular, size: textSize) }
+        let titleMeasure = title.map { TextMeasure.of($0, face: semibold, size: titleSize) }
         let rowHeight = max(swatchHeight, measures.map { $0.ascent + $0.descent }.max() ?? 0)
         let titleHeight = titleMeasure.map { $0.ascent + $0.descent + rowGap } ?? 0
         let width = 2 * pad + max(swatchWidth + gap + (measures.map(\.width).max() ?? 0), titleMeasure?.width ?? 0)
@@ -522,7 +575,8 @@ public struct MapResolver: Sendable {
         func decoration(_ area: PlanarGeometry, _ outline: PlanarGeometry, _ points: [PlanarPoint], _ style: ResolvedStyle) -> SceneItem {
             SceneItem(kind: .decoration, layer: "decoration:legend", feature: nil, isFocus: false, area: area, outline: outline, points: points, style: style)
         }
-        var items = [decoration(PlanarGeometry(polygons: [[rect(box)]]), PlanarGeometry(lines: [rect(box)]), [], theme.legendPanel)]
+        let panel = refined ? box.roundedRing(10) : rect(box)
+        var items = [decoration(PlanarGeometry(polygons: [[panel]]), PlanarGeometry(lines: [rect(box)]), [], theme.legendPanel)]
         var labels: [PlacedLabel] = []
         func text(_ t: String, _ m: TextMeasure, face: LabelFontFace, size: Double, left: Double, top: Double) {
             let b = PlanarRect(x0: left, y0: top, x1: left + m.width, y1: top + m.ascent + m.descent)
@@ -532,7 +586,7 @@ public struct MapResolver: Sendable {
         }
         var y = y0 + pad
         if let title, let titleMeasure {
-            text(title, titleMeasure, face: .semibold, size: titleSize, left: x0 + pad, top: y)
+            text(title, titleMeasure, face: semibold, size: titleSize, left: x0 + pad, top: y)
             y += titleHeight
         }
         for ((label, portrayal, style), m) in zip(entries, measures) {
@@ -540,13 +594,14 @@ public struct MapResolver: Sendable {
             let swatch = PlanarRect(x0: x0 + pad, y0: mid - swatchHeight / 2, x1: x0 + pad + swatchWidth, y1: mid + swatchHeight / 2)
             switch portrayal {
             case .area:
-                items.append(decoration(PlanarGeometry(polygons: [[rect(swatch)]]), PlanarGeometry(lines: [rect(swatch)]), [], style))
+                let ring = refined ? swatch.roundedRing(4) : rect(swatch)
+                items.append(decoration(PlanarGeometry(polygons: [[ring]]), PlanarGeometry(lines: [refined ? ring + [ring[0]] : ring]), [], style))
             case .line:
                 items.append(decoration(PlanarGeometry(), PlanarGeometry(lines: [[PlanarPoint(x: swatch.x0, y: mid), PlanarPoint(x: swatch.x1, y: mid)]]), [], style))
             case .point:
                 items.append(decoration(PlanarGeometry(), PlanarGeometry(), [PlanarPoint(x: (swatch.x0 + swatch.x1) / 2, y: mid)], style))
             }
-            text(label, m, face: .regular, size: textSize, left: swatch.x1 + gap, top: mid - (m.ascent + m.descent) / 2)
+            text(label, m, face: regular, size: textSize, left: swatch.x1 + gap, top: mid - (m.ascent + m.descent) / 2)
             y += rowHeight + rowGap
         }
         return (items, labels, box)
@@ -624,7 +679,7 @@ public struct MapResolver: Sendable {
         let outline = globe.projected(ProjectableGeometry(viewOutline))
         let pts = outline.lines.flatMap { $0 }
         let xs = pts.map(\.x), ys = pts.map(\.y)
-        let focus = theme.focusStroke == .none ? Paint.rgb(0xC0, 0x39, 0x2B) : theme.focusStroke
+        let focus = theme.refinement?.insetMark ?? (theme.focusStroke == .none ? Paint.rgb(0xC0, 0x39, 0x2B) : theme.focusStroke)
         if let minX = xs.min(), let maxX = xs.max(), let minY = ys.min(), let maxY = ys.max(), max(maxX - minX, maxY - minY) >= 4 {
             items.append(SceneItem(kind: .decoration, layer: "inset:locator:extent", feature: nil, isFocus: false,
                                    area: PlanarGeometry(), outline: outline, points: [],
