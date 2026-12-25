@@ -17,16 +17,16 @@ public struct ResolvedStyle: Sendable, Equatable {
 /// A theme definition: semantic role styles, decoration paints and an optional
 /// adjacency palette. Colours are cartographic defaults, not data encodings.
 struct ThemeDefinition: Sendable {
-    let roles: [CatalogRole: ResolvedStyle]
-    let subject: ResolvedStyle
-    let input: [LayerSpec.Portrayal: ResolvedStyle]
-    let water: Paint
-    let graticule: ResolvedStyle
-    let sphereOutline: ResolvedStyle
-    let focusFill: Paint
-    let focusStroke: Paint
+    var roles: [CatalogRole: ResolvedStyle]
+    var subject: ResolvedStyle
+    var input: [LayerSpec.Portrayal: ResolvedStyle]
+    var water: Paint
+    var graticule: ResolvedStyle
+    var sphereOutline: ResolvedStyle
+    var focusFill: Paint
+    var focusStroke: Paint
     /// Natural Earth MAPCOLOR7 classes 1...7 (neighbouring map units differ).
-    let politicalClasses: [Paint]
+    var politicalClasses: [Paint]
     /// Gradients and patterns of the classes and of the focus; areas without one take their colour.
     var classPatterns: [MapFill?] = []
     var focusPattern: MapFill?
@@ -39,6 +39,10 @@ struct ThemeDefinition: Sendable {
     var data = DataPalette()
     /// What the whole frame is filled with below the map; `.none` leaves the page as it is.
     var page: Paint = .none
+    /// Set in the refined finish.
+    var refinement: Refinement?
+    /// The colours of values along a line in the refined finish.
+    var refinedLineScale: [Paint] = []
 
     struct LabelPaints: Sendable {
         var ink: Paint = .rgb(0x2B, 0x2B, 0x2B)

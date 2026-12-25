@@ -20,6 +20,28 @@
       "weight": 600,
       "path": "Vendor/Fonts/sans/firasans/FiraSans-SemiBold.ttf",
       "sha256": "db0321f83eb3e9f527b8af384a1b3fefdc1039cf2b06fd39b3f61492bda9561c"
+    },
+    {
+      "id": "interRegular",
+      "family": "Inter",
+      "weight": 400,
+      "axes": {
+        "opsz": 14,
+        "wght": 400
+      },
+      "path": "Vendor/Fonts/sans/inter/Inter[opsz,wght].ttf",
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "id": "interSemibold",
+      "family": "Inter",
+      "weight": 600,
+      "axes": {
+        "opsz": 14,
+        "wght": 600
+      },
+      "path": "Vendor/Fonts/sans/inter/Inter[opsz,wght].ttf",
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
     }
   ],
   "ranges": [

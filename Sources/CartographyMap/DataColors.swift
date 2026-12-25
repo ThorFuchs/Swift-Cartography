@@ -71,6 +71,12 @@ enum OKLab {
                     byte(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s))
     }
 
+    /// How far two colours are apart in hue and saturation.
+    static func hueDistance(_ a: Paint, _ b: Paint) -> Double {
+        let d = from(a) - from(b)
+        return (d.y * d.y + d.z * d.z).squareRoot()
+    }
+
     static func mix(_ a: Paint, _ b: Paint, _ t: Double) -> Paint {
         if t <= 0 { return a }
         if t >= 1 { return b }

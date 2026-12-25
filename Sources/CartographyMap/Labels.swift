@@ -140,6 +140,9 @@ struct LabelPlacer {
     let overrides: [FeatureID: String]
     let projection: Projection
     var paints = ThemeDefinition.LabelPaints()
+    var refinement: ThemeDefinition.Refinement?
+    /// Lines that a name crosses only where it has no other place.
+    var lines: [PlanarRect] = []
 
     struct Candidate {
         let source: Int
@@ -228,6 +231,8 @@ struct LabelPlacer {
         }
 
         var grid = BoxGrid(cell: 32)
+        var lineGrid = BoxGrid(cell: 32)
+        for box in lines { lineGrid.insert(box, owner: Owner(feature: nil, layer: "line")) }
         for (fid, layer, box) in markers { grid.insert(box, owner: Owner(feature: fid, layer: layer)) }
         let limit = PlanarRect(x0: 1, y0: 1, x1: frame.width - 1, y1: frame.height - 1)
         var placed: [PlacedLabel] = []
@@ -242,7 +247,9 @@ struct LabelPlacer {
             let m = TextMeasure.of(c.text, face: c.labelClass.face, size: c.labelClass.size)
             let h = m.ascent + m.descent
             var chosen: (String, PlanarRect)?
-            for (name, box) in positions(c, width: m.width, height: h) {
+            let places = positions(c, width: m.width, height: h)
+            // First the places off the lines, then every place.
+            for (name, box) in (c.markerRadius == nil || lines.isEmpty ? [] : places.filter { !lineGrid.intersects($0.1, ignoring: nil) }) + places {
                 guard box.x0 >= limit.x0, box.y0 >= limit.y0, box.x1 <= limit.x1, box.y1 <= limit.y1 else { continue }
                 let probe = box.inflated(by: policy.padding)
                 let own = Owner(feature: c.feature.id, layer: layer)
@@ -273,7 +280,7 @@ struct LabelPlacer {
             LayerLabelReceipt(id: s.layer.id, labelClass: s.role.rawValue, candidates: candidateCounts[i], placed: placedBySource[i],
                               suppressed: counts[i], nameKeys: keys[i], fallbacks: fallbacks[i], estimatedWidths: estimated[i], missingFields: missing[i])
         }
-        let fonts = [LabelFontFace.regular, .semibold].map { "\($0.family) \($0.weight) sha256:\($0.sha256)" }
+        let fonts = (refinement == nil ? [LabelFontFace.regular, .semibold] : [.interRegular, .interSemibold]).map { "\($0.family) \($0.weight) sha256:\($0.sha256)" }
         return (placed, LabelReceipt(locale: policy.locale, fallbackLocales: policy.fallbackLocales, density: policy.density,
                                      padding: policy.padding, zoom: zoom, fonts: fonts, layers: layers, suppressedLabels: suppressed))
     }
@@ -332,6 +339,7 @@ struct LabelPlacer {
     }
 
     func labelClass(_ role: LabelRole, _ f: LabelFeature, rank: Double?) -> LabelClass {
+        if let refinement { return refinedClass(role, f, rank: rank, refinement) }
         let ink = paints.ink
         switch role {
         case .subjectArea:
@@ -352,6 +360,25 @@ struct LabelPlacer {
         }
     }
 
+    /// The classes of the refined finish: larger, and white without a halo on the highlighted area.
+    private func refinedClass(_ role: LabelRole, _ f: LabelFeature, rank: Double?, _ refinement: ThemeDefinition.Refinement) -> LabelClass {
+        func name(_ name: String, _ face: LabelFontFace, _ size: Double, _ fill: Paint) -> LabelClass {
+            LabelClass(name: name, face: face, size: size, fill: fill, halo: paints.halo, haloWidth: 2.5)
+        }
+        switch role {
+        case .subjectArea, .country:
+            let rank = rank ?? 10, size = role == .subjectArea ? 13.0 : rank <= 2 ? 12 : rank <= 4 ? 11.5 : 11
+            if f.isFocus { return LabelClass(name: "focus", face: .interSemibold, size: size, fill: refinement.onFocus, halo: .none, haloWidth: 0) }
+            return name(role == .subjectArea ? "subject" : "country", .interSemibold, size, role == .subjectArea ? paints.subject : paints.country)
+        case .place:
+            let capital = f.properties["classification.ADM0CAP"]?.integerValue == 1
+            return name(capital ? "capital" : "place", capital ? .interSemibold : .interRegular, capital ? 11 : 10.5, paints.ink)
+        case .peak: return name("peak", .interRegular, 10.5, paints.peak)
+        case .pointOfInterest: return name("poi", .interRegular, 10.5, paints.pointOfInterest)
+        case .inputPoint: return name("input", .interSemibold, 11.5, paints.input)
+        }
+    }
+
     // MARK: Geometry
 
     func inFrame(_ p: PlanarPoint) -> Bool { p.x >= 0 && p.y >= 0 && p.x <= frame.width && p.y <= frame.height }
@@ -362,7 +389,7 @@ struct LabelPlacer {
         guard let r = c.markerRadius else {
             return [("center", PlanarRect(x0: p.x - w / 2, y0: p.y - h / 2, x1: p.x + w / 2, y1: p.y + h / 2))]
         }
-        let d = r + 1.5, k = d * 0.7071
+        let d = r + (refinement == nil ? 1.5 : 3), k = d * 0.7071
         func rect(_ x0: Double, _ y0: Double) -> PlanarRect { PlanarRect(x0: x0, y0: y0, x1: x0 + w, y1: y0 + h) }
         return [
             ("E", rect(p.x + d, p.y - h / 2)),

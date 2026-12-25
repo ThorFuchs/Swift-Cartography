@@ -3,7 +3,7 @@
 extension DiagramKit::DiagramLanguage: extension DiagramLanguage
 type.property DiagramKit::DiagramLanguage.map: static let map: DiagramLanguage
 class MapDiagramEngine: @MainActor final class MapDiagramEngine
-type.method MapDiagramEngine.artwork(for:pack:): nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?) -> Result<DiagramArtwork, DiagramError>
+type.method MapDiagramEngine.artwork(for:pack:finish:): nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?, finish: MapFinish = .plain) -> Result<DiagramArtwork, DiagramError>
 property MapDiagramEngine.cacheLimit: @MainActor var cacheLimit: Int
 method MapDiagramEngine.cached(_:): @MainActor func cached(_ request: DiagramRequest) -> Result<DiagramArtwork, DiagramError>?
 type.property MapDiagramEngine.defaultSize: nonisolated static let defaultSize: (width: Double, height: Double)
@@ -18,5 +18,5 @@ type.property MapDiagramEngine.registrations: nonisolated static var registratio
 type.method MapDiagramEngine.registrations(pack:): nonisolated static func registrations(pack: NaturalEarthPack) -> [DiagramRegistry.Registration]
 method MapDiagramEngine.render(_:): @MainActor func render(_ request: DiagramRequest) async throws -> DiagramArtwork
 method MapDiagramEngine.reset(): @MainActor func reset()
-type.method MapDiagramEngine.resolve(_:pack:): nonisolated static func resolve(_ request: DiagramRequest, pack: NaturalEarthPack? = nil) throws(DiagramError) -> ResolvedMap
-type.method MapDiagramEngine.svg(for:pack:): nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil) throws(DiagramError) -> String
+type.method MapDiagramEngine.resolve(_:pack:finish:): nonisolated static func resolve(_ request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .plain) throws(DiagramError) -> ResolvedMap
+type.method MapDiagramEngine.svg(for:pack:finish:): nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .plain) throws(DiagramError) -> String

@@ -28,6 +28,8 @@ public struct MapScene: Sendable {
     public let items: [SceneItem]
     /// Labels drawn above every item, in placement order.
     public let labels: [PlacedLabel]
+    /// The radius of the map's corners; what lies beyond them is not drawn.
+    public var cornerRadius = 0.0
 
     /// A scene from items and placed labels.
     public init(frame: MapFrame, items: [SceneItem], labels: [PlacedLabel] = []) {
