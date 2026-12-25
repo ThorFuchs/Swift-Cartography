@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # Branches run through their pull request. A push run beside it would test the same commit twice.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
