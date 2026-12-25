@@ -17,15 +17,21 @@ public struct MapColors: Sendable, Equatable {
     public var accent: Paint?
     /// Categories, in order; also the second colour of diverging and bivariate scales.
     public var palette: [Paint]
+    /// A gradient or pattern for the colour of ``palette`` at the same place, or nil. The classes of a political
+    /// map, author areas and the focus have them; names, lines, markers and the scales of data maps never do.
+    public var fills: [MapFill?]
 
     /// Colours for a map; what is nil or empty follows from the others. `Paint.none` counts as nil.
-    public init(background: Paint? = nil, ink: Paint? = nil, line: Paint? = nil, accent: Paint? = nil, palette: [Paint] = []) {
+    public init(background: Paint? = nil, ink: Paint? = nil, line: Paint? = nil, accent: Paint? = nil, palette: [Paint] = [],
+                fills: [MapFill?] = []) {
         func set(_ p: Paint?) -> Paint? { p == Paint.none ? nil : p }
         self.background = set(background)
         self.ink = set(ink)
         self.line = set(line)
         self.accent = set(accent)
-        self.palette = palette.filter { $0 != .none }
+        let kept = palette.indices.filter { palette[$0] != .none }
+        self.palette = kept.map { palette[$0] }
+        self.fills = kept.map { $0 < fills.count ? fills[$0] : nil }
     }
 
     /// Whether nothing is set.
@@ -119,6 +125,10 @@ extension ThemeDefinition {
         }
         var input = input
         input[.area] = input[.area].map { recolored($0, fill: mix(paper, accent, 0.25), stroke: mark(accent)) }
+        let patterns = colors.fills.map { $0?.isDrawable == true ? $0 : nil }
+        // The accent has the pattern of its place in the palette.
+        let accentPattern = colors.palette.firstIndex(of: accent).flatMap { $0 < patterns.count ? patterns[$0] : nil }
+        input[.area]?.pattern = accentPattern
         input[.line] = input[.line].map { recolored($0, stroke: mark(accent)) }
         input[.point] = input[.point].map { recolored($0, fill: mark(accent), stroke: paper) }
 
@@ -131,6 +141,9 @@ extension ThemeDefinition {
             graticule: recolored(graticule, stroke: mix(water, ink, 0.14)), sphereOutline: recolored(sphereOutline, stroke: coast),
             focusFill: accent, focusStroke: mix(accent, ink, 0.4), politicalClasses: classes)
         theme.page = colors.background ?? .none
+        // Each pattern once; further classes are tints, or two of them would look the same.
+        theme.classPatterns = Array(patterns.prefix(classes.count))
+        theme.focusPattern = accentPattern
         theme.legendPanel = recolored(legendPanel, fill: paper, stroke: mix(paper, ink, 0.25))
         theme.legendText = word(ink)
         theme.labels = LabelPaints(ink: ink, subject: word(mix(ink, paper, 0.08)), country: word(mix(ink, paper, 0.25)), peak: word(mix(ink, paper, 0.15)),

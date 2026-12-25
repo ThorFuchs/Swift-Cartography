@@ -14,6 +14,10 @@ Maps without a style are the same as in 0.5.0, byte for byte.
   ([docs/diagram-engine.md](docs/diagram-engine.md)). Colours that the map itself
   sets win. `MapResolver.colors` takes the same colours as `MapColors` without
   Swift-DiagramKit.
+- `MapColors.fills` gives the classes of a political map, author areas and the focus
+  a gradient or a pattern (`MapFill`, `MapTile`), as vectors in SVG and PDF. Areas
+  whose colour stands for a number stay plain. `SVGRenderer.idPrefix` keeps the ids
+  of several maps in one page apart. `DiagramRequest.style` does not set fills yet.
 
 ## 0.5.0 (2026-12-24)
 

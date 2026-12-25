@@ -152,7 +152,7 @@ public enum ProjectionGoal: String, Sendable, Equatable {
 }
 
 /// A paint: sRGB `#RRGGBB` or none.
-public enum Paint: Sendable, Equatable, CustomStringConvertible {
+public enum Paint: Sendable, Hashable, CustomStringConvertible {
     case none
     case rgb(UInt8, UInt8, UInt8)
 

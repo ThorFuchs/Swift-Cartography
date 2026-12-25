@@ -167,14 +167,14 @@ public final class MapDiagramEngine: DiagramEngine {
 
     /// The map's SVG, on every platform.
     public nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil) throws(DiagramError) -> String {
-        SVGRenderer().render(try resolve(request, pack: pack))
+        SVGRenderer(idPrefix: request.idPrefix ?? "").render(try resolve(request, pack: pack))
     }
 
     /// Draws a request synchronously: SVG and one PDF page.
     public nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?) -> Result<DiagramArtwork, DiagramError> {
         do throws(DiagramError) {
             let map = try resolve(request, pack: pack)
-            let svg = SVGRenderer().render(map)
+            let svg = SVGRenderer(idPrefix: request.idPrefix ?? "").render(map)
             #if canImport(CoreGraphics) && canImport(CoreText)
             guard let pdf = MapPDFRenderer.pdf(map.scene, title: map.spec.preset.map { "\($0.id) v\($0.version)" },
                                                attribution: map.catalogID) else {
