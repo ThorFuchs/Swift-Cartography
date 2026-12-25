@@ -180,12 +180,14 @@ public struct MapResolver: Sendable {
                     guard !theme.politicalClasses.isEmpty else { throw .invalid("theme \(spec.theme.id) has no political classes") }
                     if let c = properties?["cartography.paletteClass.MAPCOLOR7"]?.integerValue, (1...7).contains(c) {
                         style.fill = theme.politicalClasses[Int(c) - 1]
+                        if Int(c) <= theme.classPatterns.count { style.pattern = theme.classPatterns[Int(c) - 1] }
                     } else {
                         diagnostics.append("\(layer.id): \(fid?.rawValue ?? "feature") has no MAPCOLOR7 class; neutral fill")
                     }
                 }
                 if focus {
                     style.fill = layer.style.focusFill ?? theme.focusFill
+                    if layer.style.focusFill == nil { style.pattern = theme.focusPattern }
                     style.stroke = layer.style.focusStroke ?? theme.focusStroke
                 }
                 let item = try portray(geometry, as: layer.portrayal, layer: layer.id, feature: fid, focus: focus,
@@ -856,7 +858,7 @@ public struct MapResolver: Sendable {
 extension ResolvedStyle {
     func overridden(by s: LayerStyle) -> ResolvedStyle {
         ResolvedStyle(fill: s.fill ?? fill, stroke: s.stroke ?? stroke, strokeWidth: s.strokeWidth ?? strokeWidth,
-                      opacity: s.opacity ?? opacity, markerSize: s.markerSize ?? markerSize, dash: dash)
+                      opacity: s.opacity ?? opacity, markerSize: s.markerSize ?? markerSize, dash: dash, pattern: s.fill == nil ? pattern : nil)
     }
 }
 

@@ -2,13 +2,16 @@
 
 /// Draw attributes after theme and layer overrides are applied.
 public struct ResolvedStyle: Sendable, Equatable {
-    public var fill: Paint
+    /// The colour of areas and markers. Setting it removes ``pattern``.
+    public var fill: Paint { didSet { pattern = nil } }
     public var stroke: Paint
     public var strokeWidth: Double
     public var opacity: Double
     public var markerSize: Double
     /// Stroke dash pattern in frame units (dash, gap, ...); empty draws a solid line.
     public var dash: [Double] = []
+    /// What areas are filled with in place of ``fill``, if anything.
+    public internal(set) var pattern: MapFill?
 }
 
 /// A theme definition: semantic role styles, decoration paints and an optional
@@ -24,6 +27,9 @@ struct ThemeDefinition: Sendable {
     let focusStroke: Paint
     /// Natural Earth MAPCOLOR7 classes 1...7 (neighbouring map units differ).
     let politicalClasses: [Paint]
+    /// Gradients and patterns of the classes and of the focus; areas without one take their colour.
+    var classPatterns: [MapFill?] = []
+    var focusPattern: MapFill?
     /// The legend panel and its text.
     var legendPanel = ResolvedStyle(fill: .rgb(0xFF, 0xFF, 0xFF), stroke: .rgb(0xB4, 0xB0, 0xA6), strokeWidth: 0.5, opacity: 0.92, markerSize: 0)
     var legendText: Paint = .rgb(0x2B, 0x2B, 0x2B)
