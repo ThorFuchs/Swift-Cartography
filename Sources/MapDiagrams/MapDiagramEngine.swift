@@ -120,8 +120,8 @@ public final class MapDiagramEngine: DiagramEngine {
     // MARK: Resolution (every platform)
 
     /// Parses, validates and resolves a request against `pack` (nil: the bundled Standard pack),
-    /// synchronously on the calling thread.
-    public nonisolated static func resolve(_ request: DiagramRequest, pack: NaturalEarthPack? = nil) throws(DiagramError) -> ResolvedMap {
+    /// synchronously on the calling thread. `finish` chooses how the map is finished.
+    public nonisolated static func resolve(_ request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .plain) throws(DiagramError) -> ResolvedMap {
         guard request.language == .map else { throw .unsupportedLanguage(request.language) }
         if let prefix = request.idPrefix, !isValidIDPrefix(prefix) {
             throw .invalidOptions("idPrefix must be 1 to 64 ASCII letters, digits, - or _, starting with a letter")
@@ -159,6 +159,7 @@ public final class MapDiagramEngine: DiagramEngine {
             let spec = try Presets.expand(try MapWire.decodeRequest(json: .object(members)))
             var resolver = MapResolver(pack: catalog, inputs: inputs)
             resolver.colors = colors
+            resolver.finish = finish
             return try resolver.resolve(spec)
         } catch {
             throw .parse(DiagramDiagnostic(message: error.description))
@@ -166,14 +167,14 @@ public final class MapDiagramEngine: DiagramEngine {
     }
 
     /// The map's SVG, on every platform.
-    public nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil) throws(DiagramError) -> String {
-        SVGRenderer(idPrefix: request.idPrefix ?? "").render(try resolve(request, pack: pack))
+    public nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .plain) throws(DiagramError) -> String {
+        SVGRenderer(idPrefix: request.idPrefix ?? "").render(try resolve(request, pack: pack, finish: finish))
     }
 
     /// Draws a request synchronously: SVG and one PDF page.
-    public nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?) -> Result<DiagramArtwork, DiagramError> {
+    public nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?, finish: MapFinish = .plain) -> Result<DiagramArtwork, DiagramError> {
         do throws(DiagramError) {
-            let map = try resolve(request, pack: pack)
+            let map = try resolve(request, pack: pack, finish: finish)
             let svg = SVGRenderer(idPrefix: request.idPrefix ?? "").render(map)
             #if canImport(CoreGraphics) && canImport(CoreText)
             guard let pdf = MapPDFRenderer.pdf(map.scene, title: map.spec.preset.map { "\($0.id) v\($0.version)" },

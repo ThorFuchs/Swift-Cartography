@@ -150,8 +150,7 @@ extension ThemeDefinition {
                                    pointOfInterest: word(mix(palette[0], ink, 0.4)), input: word(accent), halo: paper)
 
         // The second colour is the one that differs most from the accent in hue.
-        let hue = OKLab.from(accent)
-        func distance(_ c: Paint) -> Double { let v = OKLab.from(c) - hue; return hypot(v.y, v.z) }
+        func distance(_ c: Paint) -> Double { OKLab.hueDistance(c, accent) }
         let other = colors.palette.max { distance($0) < distance($1) }.flatMap { distance($0) > 0.08 ? $0 : nil } ?? mix(paper, ink, 0.6)
         theme.data = DataPalette(
             // From close to the page to beyond the accent: more is further from the page, in light and dark.

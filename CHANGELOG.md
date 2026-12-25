@@ -19,6 +19,13 @@ Maps without a style are the same as in 0.5.0, byte for byte.
   whose colour stands for a number stay plain. `SVGRenderer.idPrefix` keeps the ids
   of several maps in one page apart. `DiagramStyle.fills` sets them by the names of the
   tile patterns in Swift-Color.
+- `MapResolver.finish = .refined` (`MapFinish`) draws every map in a quieter look: Inter
+  with its own pinned widths, larger names that keep off author lines, water in a soft
+  blue on reference maps and neutral ground below data, a legend without a frame, and
+  rounded corners for a map that fills its frame. `MapColors.refined` and `.refinedDark` are its light and dark
+  colours; any other `MapColors` work too. `MapDiagramEngine.svg(for:pack:finish:)`,
+  `resolve` and `artwork` take the finish, `cartography-map render` has `--refined` and
+  `--dark`. The default stays `.plain` ([docs/declarations.md](docs/declarations.md)).
 
 ## 0.5.0 (2026-12-24)
 

@@ -44,7 +44,10 @@ public struct SVGRenderer: Sendable {
             ids[pattern] = id
             defs += definition(pattern, id: id)
         }
+        let corner = scene.cornerRadius > 0 ? "\(idPrefix)frame" : nil
+        if let corner { defs = "<clipPath id=\"\(corner)\"><rect width=\"\(w)\" height=\"\(h)\" rx=\"\(number(scene.cornerRadius))\"/></clipPath>\n" + defs }
         if !defs.isEmpty { out += "<defs>\n\(defs)</defs>\n" }
+        if let corner { out += "<g clip-path=\"url(#\(corner))\">\n" }
         var currentLayer: String?
         for item in scene.items {
             if item.layer != currentLayer {
@@ -73,7 +76,7 @@ public struct SVGRenderer: Sendable {
         if currentLayer != nil { out += "</g>\n" }
         if !scene.labels.isEmpty {
             let family = scene.labels[0].family
-            out += "<g data-layer=\"labels\" font-family=\"'\(escape(family))', 'Noto Sans', sans-serif\" text-anchor=\"middle\" paint-order=\"stroke\" stroke-linejoin=\"round\">\n"
+            out += "<g data-layer=\"labels\" font-family=\"'\(escape(family))', \(family == "Inter" ? "system-ui" : "'Noto Sans'"), sans-serif\" text-anchor=\"middle\" paint-order=\"stroke\" stroke-linejoin=\"round\">\n"
             for l in scene.labels {
                 let feature = l.feature.map { " data-feature=\"\(escape($0.rawValue))\"" } ?? ""
                 let lang = l.nameKey.hasPrefix("names.localized.") ? " xml:lang=\"\(escape(String(l.nameKey.dropFirst(16))))\"" : ""
@@ -83,6 +86,7 @@ public struct SVGRenderer: Sendable {
             }
             out += "</g>\n"
         }
+        if corner != nil { out += "</g>\n" }
         return out + "</svg>\n"
     }
 

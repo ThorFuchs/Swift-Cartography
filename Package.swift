@@ -3,10 +3,7 @@
 import PackageDescription
 
 // Swift-Cartography is the map engine (map declarations drawn natively).
-// Like every engine it sits above Swift-DiagramKit:
-//
-//   Swift-Fonts → Swift-Typography ─┐
-//                 Swift-Color ──────┴→ Swift-DesignTokens → Swift-DiagramKit → engines → Swift-Diagrams
+// Like every engine it sits above Swift-DiagramKit; the patterns of a style come from Swift-Color.
 let package = Package(
     name: "Swift-Cartography",
     platforms: [.macOS(.v15), .iOS(.v18)],
