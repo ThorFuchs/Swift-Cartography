@@ -86,22 +86,28 @@ enum OKLab {
     }
 }
 
-enum DataPalette {
+/// The colours of data marks and scales that a map does not set itself.
+struct DataPalette: Sendable {
     private static func rgb(_ hex: UInt32) -> Paint { .rgb(UInt8(hex >> 16), UInt8((hex >> 8) & 0xFF), UInt8(hex & 0xFF)) }
 
     /// Light sand to dark aubergine: distinct from the themes' blue water at every step.
-    static let sequential = [rgb(0xFBE3B8), rgb(0xF4B77A), rgb(0xE0805A), rgb(0xB64B5A), rgb(0x7A2A5C), rgb(0x3E1547)]
+    var sequential = [rgb(0xFBE3B8), rgb(0xF4B77A), rgb(0xE0805A), rgb(0xB64B5A), rgb(0x7A2A5C), rgb(0x3E1547)]
     /// Blue through near-white to red-brown.
-    static let diverging = [rgb(0x1F4E79), rgb(0x7FA6C9), rgb(0xF3EFE8), rgb(0xDC9272), rgb(0x96371F)]
-    /// Fixed order for up to eight named items.
-    static let categorical = [rgb(0x1F5F8B), rgb(0xC1502E), rgb(0x3A7D44), rgb(0x7B4B94), rgb(0xB0801A), rgb(0x2A8C8C), rgb(0xB03A68), rgb(0x5C5C5C)]
-    static let accent = rgb(0xB23A48)
-    static let ink = rgb(0x2B2B2B)
-    static let white = rgb(0xFFFFFF)
+    var diverging = [rgb(0x1F4E79), rgb(0x7FA6C9), rgb(0xF3EFE8), rgb(0xDC9272), rgb(0x96371F)]
+    /// Fixed order for named items; eight without a style.
+    var categorical = [rgb(0x1F5F8B), rgb(0xC1502E), rgb(0x3A7D44), rgb(0x7B4B94), rgb(0xB0801A), rgb(0x2A8C8C), rgb(0xB03A68), rgb(0x5C5C5C)]
+    var accent = rgb(0xB23A48)
+    var ink = rgb(0x2B2B2B)
+    /// Edges between marks and the halo of names.
+    var edge = rgb(0xFFFFFF)
+    var missing = ColorScale.defaultMissing
+    /// The corners of ``bivariate(_:)``.
+    var bivariateCorners = (low: rgb(0xE9E6E1), a: rgb(0xD0603F), b: rgb(0x3D86AE), both: rgb(0x46244F))
 
-    /// `classes` × `classes` colours, `[b][a]`: a towards red, b towards blue, both towards dark violet.
-    static func bivariate(_ classes: Int) -> [[Paint]] {
-        let low = rgb(0xE9E6E1), highA = rgb(0xD0603F), highB = rgb(0x3D86AE), both = rgb(0x46244F)
+    /// `classes` × `classes` colours, `[b][a]`: a towards red, b towards blue, both towards dark violet
+    /// (without a style).
+    func bivariate(_ classes: Int) -> [[Paint]] {
+        let (low, highA, highB, both) = bivariateCorners
         let n = Double(classes - 1)
         return (0..<classes).map { b in
             (0..<classes).map { a in OKLab.mix(OKLab.mix(low, highA, Double(a) / n), OKLab.mix(highB, both, Double(a) / n), Double(b) / n) }
@@ -122,8 +128,8 @@ struct BoundScale: Sendable {
 
     /// Binds `scale` to `values`; throws when a value lies outside a declared domain.
     /// `includesZero` starts an automatic sequential domain at zero (counts).
-    init(_ scale: ColorScale, values: [Double], includesZero: Bool = false) throws(MapError) {
-        missing = scale.missing
+    init(_ scale: ColorScale, values: [Double], includesZero: Bool = false, palette: DataPalette = DataPalette()) throws(MapError) {
+        missing = scale.missing == ColorScale.defaultMissing ? palette.missing : scale.missing
         let least = values.min() ?? 0, most = values.max() ?? 1
         func inside(_ d: ClosedRange<Double>) throws(MapError) {
             for v in values where !d.contains(v) {
@@ -141,7 +147,7 @@ struct BoundScale: Sendable {
             if let domain { try inside(domain) }
             let (lo, hi) = domain.map { ($0.lowerBound, $0.upperBound) } ?? widened(includesZero ? min(0, least) : least, most)
             mapping = .continuous(lo: lo, hi: hi, mid: nil)
-            colors = scale.colors.isEmpty ? DataPalette.sequential : scale.colors
+            colors = scale.colors.isEmpty ? palette.sequential : scale.colors
         case .diverging(let mid, let domain):
             if let domain { try inside(domain) }
             if let domain {
@@ -151,11 +157,11 @@ struct BoundScale: Sendable {
                 let (_, r) = widened(0, reach == 0 ? 1 : reach)
                 mapping = .continuous(lo: mid - r, hi: mid + r, mid: mid)
             }
-            colors = scale.colors.isEmpty ? DataPalette.diverging : scale.colors
+            colors = scale.colors.isEmpty ? palette.diverging : scale.colors
         case .classes(let breaks):
             mapping = .classes(breaks)
             let n = breaks.count
-            colors = scale.colors.isEmpty ? (0...n).map { OKLab.sample(DataPalette.sequential, Double($0) / Double(n)) } : scale.colors
+            colors = scale.colors.isEmpty ? (0...n).map { OKLab.sample(palette.sequential, Double($0) / Double(n)) } : scale.colors
         }
     }
 

@@ -13,8 +13,8 @@ Product `MapDiagrams`, type `MapDiagramEngine`, language `map`.
 | Platforms | resolution and SVG everywhere (`MapDiagramEngine.resolve`, `svg(for:)`); `render` draws the PDF with CoreGraphics and CoreText, so on Linux it reports `DiagramError.engine` |
 | SVG | yes; labels are text that names Fira Sans with fallbacks, so it is not outlined |
 | PDF | one page, vector geometry, labels as searchable text (Fira Sans where installed, else the system face; CoreText shapes and falls back per script) |
-| Dark appearance | no: the declared theme draws in both appearances |
-| `DiagramRequest.style` | not applied yet |
+| Dark appearance | no dark theme of its own; a style with a dark `background` draws a dark map |
+| `DiagramRequest.style` | the map in the colours of the document (`MapColors`): `background` is page and land, `ink` names and legends, `lineColor` borders and coastlines, `accent` focus, author features and data marks, `palette` political classes, named areas and the second colour of diverging and bivariate scales. Water takes the blue among them, else a shade of grey; on data maps it is grey when the accent is blue. A layer style, a data colour or scale colours in the map win. Font and text size stay: Fira Sans placed the names |
 | `idPrefix` | validated; the SVG has no IDs |
 | Errors | JSON syntax with line and column; declaration errors name their JSON path (`$.layers[0].source.role: unknown value …`) |
 | Source limit | 262,144 UTF-8 bytes |

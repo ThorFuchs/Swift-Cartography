@@ -101,8 +101,8 @@ struct DataDrawingTests {
         let rows = [RegionValue(square("a", west: 0), value: 0), RegionValue(square("b", west: 6), value: 10), RegionValue(square("c", west: 12), value: nil)]
         let map = try draw(.choropleth(rows, scale: .automatic))
         let fills = Dictionary(uniqueKeysWithValues: map.dataItems.map { ($0.feature!.description, $0.style.fill) })
-        #expect(fills["data:a"] == DataPalette.sequential.first)
-        #expect(fills["data:b"] == DataPalette.sequential.last)
+        #expect(fills["data:a"] == DataPalette().sequential.first)
+        #expect(fills["data:b"] == DataPalette().sequential.last)
         #expect(fills["data:c"] == ColorScale.defaultMissing)
         #expect(map.data == DataReceipt(type: "choropleth", rows: 3, drawn: 3, clipped: 0, missing: 1))
         #expect(map.texts.contains("No data"))
@@ -123,7 +123,7 @@ struct DataDrawingTests {
     @Test func theMidpointOfADivergingScaleHasTheMiddleColour() throws {
         for domain in [nil, -1.0...9.0] {
             let scale = try BoundScale(try ColorScale(.diverging(midpoint: 2, domain: domain)), values: [0, 8])
-            #expect(scale.color(2) == DataPalette.diverging[2])
+            #expect(scale.color(2) == DataPalette().diverging[2])
         }
     }
 
@@ -131,8 +131,8 @@ struct DataDrawingTests {
         func rows(_ codes: [String]) -> [RegionValue] { codes.enumerated().map { RegionValue(.catalog(.admin0(iso3166Alpha3: $1)), value: Double($0)) } }
         let map = try draw(.choropleth(rows(["ZAF", "FJI"]), scale: .automatic))
         #expect(map.data?.drawn == 2)
-        #expect(map.dataItems.first?.style.fill == DataPalette.sequential.first)
-        #expect(map.dataItems.last?.style.fill == DataPalette.sequential.last)
+        #expect(map.dataItems.first?.style.fill == DataPalette().sequential.first)
+        #expect(map.dataItems.last?.style.fill == DataPalette().sequential.last)
         #expect(throws: MapError.self) { try draw(.choropleth(rows(["ZAF", "XXX"]), scale: .automatic)) }
     }
 
@@ -249,7 +249,7 @@ struct DataDrawingTests {
     @Test func aRouteColoursEachSegmentByItsStart() throws {
         let way = [RouteWaypoint(route: "r", order: 2, at(10, 0), value: 5), RouteWaypoint(route: "r", order: 1, at(0, 0), value: 0), RouteWaypoint(route: "r", order: 3, at(20, 5), value: 99)]
         let segments = try draw(.valuedRoute(way, scale: .automatic)).dataItems.filter { $0.style.strokeWidth == 2.6 }
-        #expect(segments.map(\.style.stroke) == [DataPalette.sequential.first!, DataPalette.sequential.last!])
+        #expect(segments.map(\.style.stroke) == [DataPalette().sequential.first!, DataPalette().sequential.last!])
     }
 
     @Test func boundsMayTouchAPoleOrCrossTheAntimeridian() throws {

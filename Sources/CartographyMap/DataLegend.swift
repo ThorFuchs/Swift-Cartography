@@ -105,7 +105,7 @@ struct DataLegendBuilder {
         let top = y + mb.ascent + mb.descent + 2
         for (j, row) in colors.enumerated() {
             for (i, c) in row.enumerated() {
-                area(rect(Double(i) * cell, top + Double(n - 1 - j) * cell, Double(i + 1) * cell, top + Double(n - j) * cell), c, stroke: DataPalette.white)
+                area(rect(Double(i) * cell, top + Double(n - 1 - j) * cell, Double(i + 1) * cell, top + Double(n - j) * cell), c, stroke: theme.data.edge)
             }
         }
         text("→ \(a)", ma, .regular, Self.textSize, x: 0, top: top + side + 2)

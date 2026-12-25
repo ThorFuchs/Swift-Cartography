@@ -4,6 +4,17 @@ Releases are tagged from `VERSION` when a pull request that changes it is
 merged; each release attaches the Standard and Detail packs with their
 receipts. The waves are planned in [docs/qualification.md](docs/qualification.md).
 
+## Unreleased
+
+Maps without a style are the same as in 0.5.0, byte for byte.
+
+### Added
+
+- `DiagramRequest.style` draws a map in the colours of its document, light or dark
+  ([docs/diagram-engine.md](docs/diagram-engine.md)). Colours that the map itself
+  sets win. `MapResolver.colors` takes the same colours as `MapColors` without
+  Swift-DiagramKit.
+
 ## 0.5.0 (2026-12-24)
 
 ### Added

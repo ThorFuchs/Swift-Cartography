@@ -114,7 +114,7 @@ extension MapResolver {
 
     func draw(_ data: BoundData, projection: Projection, spec: MapSpec, theme: ThemeDefinition) throws(MapError) -> DataDrawing {
         let content = data.layer.content, rows = content.rowCount
-        let color = data.layer.color ?? DataPalette.accent
+        let colors = theme.data, color = data.layer.color ?? colors.accent
         var out = DataDrawing(receipt: DataReceipt(type: content.type, rows: rows, drawn: 0, clipped: 0, missing: 0))
         var legend: DataLegendBuilder?
         if case .shown(_, let title, let unit) = data.layer.legend { legend = DataLegendBuilder(title: title ?? Self.defaultTitle(content), unit: unit, theme: theme) }
@@ -135,7 +135,7 @@ extension MapResolver {
         }
         func regions(_ fill: (Int) -> Paint) throws(MapError) {
             for (i, (id, geometry)) in data.regions.enumerated() {
-                let s = style(fill: fill(i), stroke: DataPalette.white, width: 0.5)
+                let s = style(fill: fill(i), stroke: colors.edge, width: 0.5)
                 guard let region = try portray(geometry, as: .area, layer: DataLayer.layerID, feature: id, focus: false, style: s, projection: projection) else { continue }
                 out.items.append(region)
                 drawn += 1
@@ -144,7 +144,7 @@ extension MapResolver {
 
         switch content {
         case .choropleth(let values, let scale):
-            let bound = try BoundScale(scale, values: values.compactMap(\.value))
+            let bound = try BoundScale(scale, values: values.compactMap(\.value), palette: colors)
             try regions { i in
                 guard let v = values[i].value else { missing += 1; return bound.missing }
                 return bound.color(v)
@@ -152,8 +152,8 @@ extension MapResolver {
             if values.contains(where: { $0.value != nil }) { legend?.scale(bound) }
             if values.contains(where: { $0.value == nil }) { legend?.swatch(bound.missing, "No data") }
 
-        case .bivariateChoropleth(let values, let classes, let names, let colors):
-            let palette = colors.isEmpty ? DataPalette.bivariate(classes) : colors
+        case .bivariateChoropleth(let values, let classes, let names, let own):
+            let palette = own.isEmpty ? colors.bivariate(classes) : own
             try regions { palette[values[$0].b][values[$0].a] }
             legend?.matrix(palette, a: names.a, b: names.b)
 
@@ -166,27 +166,27 @@ extension MapResolver {
             let density = PlanarDensity(points.compactMap { position($0, from: open) }, bandwidth: bandwidth, width: width, height: height)
             let step = min(max(2, bandwidth / 6), max(width, height) / 100)
             let field = PlanarField(width: width, height: height, step: step, inDomain: { Self.earth(projection, $0, $1) != nil }, value: density.value)
-            let colors = (0..<levels).map { OKLab.sample(DataPalette.sequential, (Double($0) + 0.5) / Double(levels)) }
+            let steps = (0..<levels).map { OKLab.sample(colors.sequential, (Double($0) + 0.5) / Double(levels)) }
             let shares = (1...levels).map { Double($0) / Double(levels + 1) }
-            for (share, color) in zip(shares, colors) {
+            for (share, color) in zip(shares, steps) {
                 let (area, lines) = field.region(atLeast: share)
-                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: DataPalette.white, width: 0.4, opacity: 0.85))) }
+                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: colors.edge, width: 0.4, opacity: 0.85))) }
             }
             func percent(_ v: Double) -> String { "\(Int((v * 100).rounded())) %" }
-            legend?.levels(colors, first: percent(shares[0]), last: percent(shares[levels - 1]))
+            legend?.levels(steps, first: percent(shares[0]), last: percent(shares[levels - 1]))
 
         case .hexbin(let points, let radius, let scale):
             let visible = points.compactMap { position($0) }
             drawn = visible.count
             let bins = Self.hexagons(visible, radius: radius)
-            let bound = try BoundScale(scale, values: bins.map { Double($0.count) }, includesZero: true)
+            let bound = try BoundScale(scale, values: bins.map { Double($0.count) }, includesZero: true, palette: colors)
             for bin in bins {
                 let hexagon = (0..<6).map { k in
                     let a = Double.pi / 3 * Double(k)
                     return PlanarPoint(x: bin.center.x + sin(a) * radius, y: bin.center.y - cos(a) * radius)
                 }
                 out.items.append(item(.area, area: PlanarGeometry(polygons: [[hexagon]]), lines: [hexagon + [hexagon[0]]],
-                                      style(fill: bound.color(Double(bin.count)), stroke: DataPalette.white, width: 0.5)))
+                                      style(fill: bound.color(Double(bin.count)), stroke: colors.edge, width: 0.5)))
             }
             if !bins.isEmpty { legend?.scale(bound, count: true) }
 
@@ -196,7 +196,7 @@ extension MapResolver {
                 let area = projection.projected(ProjectableGeometry(place))
                 guard !area.polygons.isEmpty else { continue }
                 let lines = projection.projected(ProjectableGeometry(Self.outline(place))).lines
-                let paint = data.layer.color ?? (boxes.count <= DataPalette.categorical.count ? DataPalette.categorical[i] : color)
+                let paint = data.layer.color ?? (boxes.count <= colors.categorical.count ? colors.categorical[i] : color)
                 out.items.append(item(.area, id, area: area, style(fill: paint, opacity: 0.14)))
                 out.items.append(item(.line, id, lines: lines, style(stroke: paint, width: 1.4)))
                 drawn += 1
@@ -207,7 +207,7 @@ extension MapResolver {
             }
 
         case .gridContours(let grid, let scale):
-            let bound = try BoundScale(scale, values: grid.values).banded(grid.values)
+            let bound = try BoundScale(scale, values: grid.values, palette: colors).banded(grid.values)
             guard case .classes(let breaks) = bound.mapping else { break }
             let width = spec.frame.width, height = spec.frame.height
             func value(_ x: Double, _ y: Double) -> Double? {
@@ -217,13 +217,13 @@ extension MapResolver {
                                     inDomain: { value($0, $1) != nil }, value: { value($0, $1) ?? .nan })
             for (level, color) in zip([-Double.infinity] + breaks, bound.colors) {
                 let (area, lines) = field.region(atLeast: level)
-                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: DataPalette.white, width: 0.4))) }
+                if !area.isEmpty { out.items.append(item(.area, area: area, lines: lines, style(fill: color, stroke: colors.edge, width: 0.4))) }
             }
             drawn = try Self.samples(grid).count { position($0) != nil }
             if !out.items.isEmpty { legend?.scale(bound) }
 
         case .gridRaster(let grid, let scale):
-            let bound = try BoundScale(scale, values: grid.values)
+            let bound = try BoundScale(scale, values: grid.values, palette: colors)
             let span = grid.bounds.longitudeSpan, w = span / Double(grid.columns), h = (grid.bounds.north - grid.bounds.south) / Double(grid.rows)
             for (i, v) in grid.values.enumerated() {
                 let column = Double(i % grid.columns), row = Double(i / grid.columns)
@@ -252,7 +252,7 @@ extension MapResolver {
                 out.items.append(item(.area, Self.dataID(site.name), area: PlanarGeometry(polygons: [[cell]]), lines: borders, style(stroke: color, width: 1)))
             }
             for (site, p) in placed {
-                let id = Self.dataID(site.name), dot = item(.point, id, points: [p], style(fill: color, stroke: DataPalette.white, width: 0.8, marker: 3))
+                let id = Self.dataID(site.name), dot = item(.point, id, points: [p], style(fill: color, stroke: colors.edge, width: 0.8, marker: 3))
                 out.items.append(dot)
                 name(site.name, id, dot)
             }
@@ -261,7 +261,7 @@ extension MapResolver {
         case .valuedRoute(_, let scale):
             let routes = content.routes
             // The last value of a route has no segment, so it does not widen the scale.
-            let bound = try BoundScale(scale, values: routes.flatMap { $0.1.dropLast().map(\.value) })
+            let bound = try BoundScale(scale, values: routes.flatMap { $0.1.dropLast().map(\.value) }, palette: colors)
             var segments: [SceneItem] = []
             for (route, way) in routes {
                 var visible = 0
@@ -271,7 +271,7 @@ extension MapResolver {
                     let lines = projection.projected(ProjectableGeometry(.path(path))).lines
                     guard !lines.isEmpty else { continue }
                     visible += 1
-                    out.items.append(item(.line, Self.dataID(route), lines: lines, style(stroke: DataPalette.white, width: 4.2)))
+                    out.items.append(item(.line, Self.dataID(route), lines: lines, style(stroke: colors.edge, width: 4.2)))
                     segments.append(item(.line, Self.dataID(route), lines: lines, style(stroke: bound.color(a.value), width: 2.6)))
                 }
                 drawn += visible == 0 ? 0 : visible + 1
@@ -320,7 +320,7 @@ extension MapResolver {
 
         case .proportionalSymbols(let sites, let largest):
             let most = sites.map(\.value).max() ?? 0
-            let look = style(fill: color, stroke: DataPalette.white, width: 0.8, opacity: 0.75)
+            let look = style(fill: color, stroke: colors.edge, width: 0.8, opacity: 0.75)
             func radius(_ value: Double) -> Double { most > 0 ? largest * (value / most).squareRoot() : 0 }
             // Large circles first, so small ones stay visible.
             let visible = sites.enumerated().compactMap { i, s in position(s.coordinate).map { (i, s, $0) } }.sorted { ($1.1.value, $0.0) < ($0.1.value, $1.0) }
@@ -356,7 +356,7 @@ extension MapResolver {
                     out.obstacles.append(box)
                     out.texts.append(PlacedLabel(layer: DataLayer.layerID, feature: nil, text: text, nameKey: "data", position: "ring", x: p.x, y: box.y0 + m.ascent,
                                                  box: box, family: LabelFontFace.regular.family, weight: LabelFontFace.regular.weight, size: 8.5, fill: color,
-                                                 halo: DataPalette.white, haloWidth: 2.5, rightToLeft: false))
+                                                 halo: colors.edge, haloWidth: 2.5, rightToLeft: false))
                     break
                 }
             }
@@ -364,8 +364,8 @@ extension MapResolver {
                 guard let p = position(site.coordinate) else { continue }
                 drawn += 1
                 let id = Self.dataID(site.name)
-                let dot = item(.point, id, points: [p], i == 0 ? style(fill: color, stroke: DataPalette.white, width: 1, marker: 4.5)
-                                                              : style(fill: DataPalette.ink, stroke: DataPalette.white, width: 0.8, marker: 3))
+                let dot = item(.point, id, points: [p], i == 0 ? style(fill: color, stroke: colors.edge, width: 1, marker: 4.5)
+                                                              : style(fill: colors.ink, stroke: colors.edge, width: 0.8, marker: 3))
                 out.items.append(dot)
                 name(i == 0 ? site.name : "\(site.name), \(Int(Self.distance(center.coordinate, site.coordinate).rounded())) km", id, dot)
             }

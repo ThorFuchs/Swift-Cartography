@@ -68,7 +68,7 @@ extension MapResolver {
         var coveredLabels: [SuppressedLabel] = []
         var legendLabels: [PlacedLabel] = []
         for (corner, title) in legends {
-            let theme = try ThemeDefinition.resolve(spec.theme)
+            let theme = try themeDefinition(spec)
             var entries: [(String, LayerSpec.Portrayal, ResolvedStyle)] = []
             for (i, layer) in spec.layers.enumerated() where west.layers[i].drawn + east.layers[i].drawn > 0 {
                 guard let text = layer.legendText,
