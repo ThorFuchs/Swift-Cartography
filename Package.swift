@@ -31,7 +31,9 @@ let package = Package(
     ],
     dependencies: [
         // Any release up to the next major version (docs/support.md).
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.3.1"),
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.3.5"),
+        // The tile patterns that a document style names.
+        .package(url: "https://github.com/ThorFuchs/Swift-Color.git", from: "0.2.1"),
     ],
     targets: [
         // SC01: coordinates, finite geometry, bounds, diagnostics. Pure Swift.
@@ -59,6 +61,8 @@ let package = Package(
         .target(name: "MapDiagrams", dependencies: [
             "CartographyIO", "CartographyMap", "CartographyNaturalEarth", "CartographyStandard",
             .product(name: "DiagramKit", package: "Swift-DiagramKit"),
+            .product(name: "ColorKit", package: "Swift-Color"),
+            .product(name: "Paint", package: "Swift-Color"),
         ]),
         // Umbrella over the code modules. No data and, since SC08, no DiagramKit (that is MapDiagrams).
         .target(name: "Cartography", dependencies: [

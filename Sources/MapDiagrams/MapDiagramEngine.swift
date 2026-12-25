@@ -200,7 +200,7 @@ public final class MapDiagramEngine: DiagramEngine {
         do { try style.validate() } catch let error as DiagramError { throw error } catch { throw .invalidOptions("\(error)") }
         func paint(_ c: DiagramColor) -> Paint { .rgb(c.red, c.green, c.blue) }
         return MapColors(background: style.background.map(paint), ink: style.ink.map(paint), line: style.lineColor.map(paint),
-                         accent: style.accent.map(paint), palette: style.palette.map(paint))
+                         accent: style.accent.map(paint), palette: style.palette.map(paint), fills: fills(of: style))
     }
 
     /// A JSON syntax error at a byte offset, with 1-based line and UTF-16 column.

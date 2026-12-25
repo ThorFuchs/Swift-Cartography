@@ -40,6 +40,27 @@ struct DocumentStyleTests {
         }
     }
 
+    /// The first class has a pattern, the second a gradient and the third, whose pattern nobody knows, its plain colour.
+    @Test func fillsReachTheClassesOfAPoliticalMap() throws {
+        var style = Self.dark
+        style.fills = [.pattern(DiagramPattern("stripes.diagonal", size: 12)), .gradient(DiagramGradient(angle: 0, colors: style.palette)), .pattern(DiagramPattern("no.such"))]
+        let source = try String(contentsOf: Self.folder.appendingPathComponent("world-political.map.json"), encoding: .utf8)
+        let drawn = try map(source, style), patterns = Set(drawn.scene.items.compactMap(\.style.pattern))
+        #expect(patterns.count == 2)
+        for case .tile(let tile) in patterns { #expect(tile.width == 12 && !tile.shapes.isEmpty && tile.background != .none) }
+        let svg = try MapDiagramEngine.svg(for: DiagramRequest(language: .map, source: source, idPrefix: "a-", style: style))
+        #expect(svg.contains("<pattern id=\"a-fill") && svg.contains("<linearGradient id=\"a-fill"))
+    }
+
+    /// The colour of a choropleth stands for a number.
+    @Test func dataMapsStayPlain() throws {
+        var style = Self.light
+        let source = try String(contentsOf: Self.folder.appendingPathComponent("data-choropleth.map.json"), encoding: .utf8)
+        let plain = try map(source, style).scene.items.map(\.style)
+        style.fills = [.pattern(DiagramPattern("stripes.diagonal")), .pattern(DiagramPattern("dots.fine"))]
+        #expect(try map(source, style).scene.items.map(\.style) == plain)
+    }
+
     @Test func noStyleChangesNothing() throws {
         #expect(try map(MapDiagramsTests.world, DiagramStyle()).scene.items.map(\.style) == map(MapDiagramsTests.world, nil).scene.items.map(\.style))
     }
