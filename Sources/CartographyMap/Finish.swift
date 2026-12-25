@@ -76,7 +76,8 @@ extension ThemeDefinition {
         theme.roles[.land] = area(land, .none, 0)
         theme.roles[.countries] = area(land, classed || content != nil ? paper : border.stroke, classed ? 0.8 : border.strokeWidth)
         theme.roles[.coastlines] = regional ? line(.none, 0) : coast
-        theme.roles[.rivers] = line(waterLine, 0.8)
+        // Rivers cross the land, which on a dark page is lighter than the water.
+        theme.roles[.rivers] = line(content == nil && isDark ? mix(water, blue, 0.75) : waterLine, 0.8)
         theme.roles[.lakes] = area(water, waterLine, 0.4)
         theme.roles[.boundaries] = border
         theme.roles[.disputedBoundaries] = { var s = border; s.dash = [2.5, 2.5]; return s }()
