@@ -26,6 +26,8 @@ public struct MapResolver: Sendable {
     public let catalog: (any FeatureStore)?
     public let catalogID: String?
     public let inputs: [String: [AuthorFeature]]
+    /// Colours in place of those of the map's theme; nil keeps the theme. Colours that the map sets win.
+    public var colors: MapColors?
 
     /// A resolver over any feature store; `catalogID` is recorded in receipts and the SVG description.
     public init(catalog: (any FeatureStore)? = nil, catalogID: String? = nil, inputs: [String: [AuthorFeature]] = [:]) {
@@ -37,6 +39,13 @@ public struct MapResolver: Sendable {
     /// A resolver over a Natural Earth pack.
     public init(pack: NaturalEarthPack, inputs: [String: [AuthorFeature]] = [:]) {
         self.init(catalog: pack, catalogID: pack.manifest.id, inputs: inputs)
+    }
+
+    /// The theme `spec` names, in ``colors``.
+    func themeDefinition(_ spec: MapSpec) throws(MapError) -> ThemeDefinition {
+        let theme = try ThemeDefinition.resolve(spec.theme)
+        guard let colors, !colors.isEmpty else { return theme }
+        return theme.styled(by: colors, showsData: spec.data != nil)
     }
 
     /// Author geometry must be simple: a self-intersecting or misnested area
@@ -65,7 +74,7 @@ public struct MapResolver: Sendable {
             data = bound
             (spec, dataFit) = try dataView(declared, bound)
         }
-        let theme = try ThemeDefinition.resolve(spec.theme)
+        let theme = try themeDefinition(spec)
         var diagnostics: [String] = []
 
         // 1. Subject.
@@ -111,8 +120,15 @@ public struct MapResolver: Sendable {
             projection = projection.clipped(to: PlanarRect(width: spec.frame.width, height: spec.frame.height))
         }
 
-        // 3. Decorations below the layers.
+        // 3. The page of a map with its own colours, then the decorations below the layers.
         var items: [SceneItem] = []
+        if theme.page != .none {
+            let (w, h) = (spec.frame.width, spec.frame.height)
+            let corners = [PlanarPoint(x: 0, y: 0), PlanarPoint(x: w, y: 0), PlanarPoint(x: w, y: h), PlanarPoint(x: 0, y: h)]
+            items.append(SceneItem(kind: .decoration, layer: "decoration:page", feature: nil, isFocus: false,
+                                   area: PlanarGeometry(polygons: [[corners]]), outline: PlanarGeometry(), points: [],
+                                   style: ResolvedStyle(fill: theme.page, stroke: .none, strokeWidth: 0, opacity: 1, markerSize: 0)))
+        }
         for decoration in spec.decorations {
             switch decoration {
             case .water:
@@ -293,7 +309,7 @@ public struct MapResolver: Sendable {
             }
             let zoom = log2(projection.scale / (content.width / (2 * Double.pi)))
             let placer = LabelPlacer(policy: spec.labels, frame: spec.frame, zoom: (zoom * 1000).rounded() / 1000,
-                                     overrides: overrides, projection: projection)
+                                     overrides: overrides, projection: projection, paints: theme.labels)
             (placed, labelReceipt) = placer.place(labelSources, obstacles: markers)
         }
 
@@ -585,7 +601,7 @@ public struct MapResolver: Sendable {
         // A white ring separates the globe from the map beneath.
         items.append(SceneItem(kind: .decoration, layer: "inset:locator:halo", feature: nil, isFocus: false,
                                area: PlanarGeometry(), outline: PlanarGeometry(lines: sphere.polygons.flatMap { $0.map { $0 + [$0[0]] } }),
-                               points: [], style: ResolvedStyle(fill: .none, stroke: .rgb(255, 255, 255), strokeWidth: 3, opacity: 1, markerSize: 0)))
+                               points: [], style: ResolvedStyle(fill: .none, stroke: theme.labels.halo, strokeWidth: 3, opacity: 1, markerSize: 0)))
         items.append(SceneItem(kind: .decoration, layer: "inset:locator:water", feature: nil, isFocus: false,
                                area: sphere, outline: PlanarGeometry(), points: [],
                                style: ResolvedStyle(fill: theme.water, stroke: .none, strokeWidth: 0, opacity: 1, markerSize: 0)))
@@ -615,7 +631,7 @@ public struct MapResolver: Sendable {
             // The view is too small to outline at this size: mark its centre.
             items.append(SceneItem(kind: .point, layer: "inset:locator:extent", feature: nil, isFocus: false,
                                    area: PlanarGeometry(), outline: PlanarGeometry(), points: [p],
-                                   style: ResolvedStyle(fill: focus, stroke: .rgb(255, 255, 255), strokeWidth: 1, opacity: 1, markerSize: 3)))
+                                   style: ResolvedStyle(fill: focus, stroke: theme.labels.halo, strokeWidth: 1, opacity: 1, markerSize: 3)))
         }
         items.append(SceneItem(kind: .decoration, layer: "inset:locator:outline", feature: nil, isFocus: false,
                                area: PlanarGeometry(), outline: PlanarGeometry(lines: sphere.polygons.flatMap { $0.map { $0 + [$0[0]] } }),

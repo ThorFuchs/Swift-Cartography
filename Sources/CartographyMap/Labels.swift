@@ -139,6 +139,7 @@ struct LabelPlacer {
     let zoom: Double
     let overrides: [FeatureID: String]
     let projection: Projection
+    var paints = ThemeDefinition.LabelPaints()
 
     struct Candidate {
         let source: Int
@@ -331,23 +332,23 @@ struct LabelPlacer {
     }
 
     func labelClass(_ role: LabelRole, _ f: LabelFeature, rank: Double?) -> LabelClass {
-        let ink = Paint.rgb(0x2B, 0x2B, 0x2B), white = Paint.rgb(0xFF, 0xFF, 0xFF)
+        let ink = paints.ink
         switch role {
         case .subjectArea:
-            return LabelClass(name: "subject", face: .semibold, size: 12, fill: .rgb(0x3A, 0x33, 0x2B), halo: white, haloWidth: 2.5)
+            return LabelClass(name: "subject", face: .semibold, size: 12, fill: paints.subject, halo: paints.halo, haloWidth: 2.5)
         case .country:
             let size: Double = switch rank ?? 10 { case ...2: 11; case ...4: 10; default: 9 }
-            return LabelClass(name: "country", face: .semibold, size: size, fill: .rgb(0x5A, 0x52, 0x48), halo: white, haloWidth: 2)
+            return LabelClass(name: "country", face: .semibold, size: size, fill: paints.country, halo: paints.halo, haloWidth: 2)
         case .place:
             let capital = f.properties["classification.ADM0CAP"]?.integerValue == 1
-            return capital ? LabelClass(name: "capital", face: .semibold, size: 9, fill: ink, halo: white, haloWidth: 2)
-                           : LabelClass(name: "place", face: .regular, size: 8.5, fill: ink, halo: white, haloWidth: 2)
+            return capital ? LabelClass(name: "capital", face: .semibold, size: 9, fill: ink, halo: paints.halo, haloWidth: 2)
+                           : LabelClass(name: "place", face: .regular, size: 8.5, fill: ink, halo: paints.halo, haloWidth: 2)
         case .peak:
-            return LabelClass(name: "peak", face: .regular, size: 8, fill: .rgb(0x5A, 0x3B, 0x1E), halo: white, haloWidth: 2)
+            return LabelClass(name: "peak", face: .regular, size: 8, fill: paints.peak, halo: paints.halo, haloWidth: 2)
         case .pointOfInterest:
-            return LabelClass(name: "poi", face: .regular, size: 8, fill: .rgb(0x33, 0x3A, 0x5C), halo: white, haloWidth: 2)
+            return LabelClass(name: "poi", face: .regular, size: 8, fill: paints.pointOfInterest, halo: paints.halo, haloWidth: 2)
         case .inputPoint:
-            return LabelClass(name: "input", face: .semibold, size: 9.5, fill: .rgb(0x8A, 0x1F, 0x2D), halo: white, haloWidth: 2)
+            return LabelClass(name: "input", face: .semibold, size: 9.5, fill: paints.input, halo: paints.halo, haloWidth: 2)
         }
     }
 

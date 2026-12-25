@@ -27,6 +27,22 @@ struct ThemeDefinition: Sendable {
     /// The legend panel and its text.
     var legendPanel = ResolvedStyle(fill: .rgb(0xFF, 0xFF, 0xFF), stroke: .rgb(0xB4, 0xB0, 0xA6), strokeWidth: 0.5, opacity: 0.92, markerSize: 0)
     var legendText: Paint = .rgb(0x2B, 0x2B, 0x2B)
+    /// The colours of map names and of the rings around them, markers and insets.
+    var labels = LabelPaints()
+    /// The colours of data marks and scales.
+    var data = DataPalette()
+    /// What the whole frame is filled with below the map; `.none` leaves the page as it is.
+    var page: Paint = .none
+
+    struct LabelPaints: Sendable {
+        var ink: Paint = .rgb(0x2B, 0x2B, 0x2B)
+        var subject: Paint = .rgb(0x3A, 0x33, 0x2B)
+        var country: Paint = .rgb(0x5A, 0x52, 0x48)
+        var peak: Paint = .rgb(0x5A, 0x3B, 0x1E)
+        var pointOfInterest: Paint = .rgb(0x33, 0x3A, 0x5C)
+        var input: Paint = .rgb(0x8A, 0x1F, 0x2D)
+        var halo: Paint = .rgb(0xFF, 0xFF, 0xFF)
+    }
 
     static func resolve(_ ref: ThemeRef) throws(MapError) -> ThemeDefinition {
         switch (ref.id, ref.version) {

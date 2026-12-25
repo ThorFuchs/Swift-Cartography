@@ -27,8 +27,10 @@ extension DiagramLanguage {
 ///   800 × 500 points.
 /// - Data: the Natural Earth Standard pack (1:50m) that this product links. For the Detail pack,
 ///   register ``registrations(pack:catalogID:)`` with `try CartographyDetail.pack()`.
-/// - Maps draw with their declared theme in light and dark appearance alike (no dark theme yet);
-///   `DiagramRequest/style` is not applied. The request's `idPrefix` is validated; the SVG has
+/// - Maps draw with their declared theme in light and dark appearance alike (no dark theme yet).
+///   `DiagramRequest/style` draws them in the colours of the document (``CartographyMap/MapColors``):
+///   its background, ink, line colour, accent and palette. Colours that the map sets win; the font stays
+///   Fira Sans, whose widths placed the names, and so does the text size. The request's `idPrefix` is validated; the SVG has
 ///   no IDs to prefix.
 /// - SVG on every platform. The PDF page is drawn with CoreGraphics and CoreText (labels as
 ///   searchable text in Fira Sans where installed, else the system face with font fallback), so
@@ -37,7 +39,7 @@ extension DiagramLanguage {
 @MainActor
 public final class MapDiagramEngine: DiagramEngine {
     /// The version of the engine's output; it belongs in every persistent cache key.
-    public nonisolated static let engineVersion = "swift-cartography-0.5.0"
+    public nonisolated static let engineVersion = "swift-cartography-0.6.0"
     public nonisolated static let packageName = "Swift-Cartography"
     /// The longest source the engine accepts, in UTF-8 bytes (author inputs included).
     public nonisolated static let maximumSourceLength = 262_144
@@ -138,6 +140,7 @@ public final class MapDiagramEngine: DiagramEngine {
         } catch {
             throw .parse(diagnostic(error.message, byteOffset: error.offset, in: request.source))
         }
+        let colors = try colors(of: request.style)
         guard case .object(var members) = json else { throw .parse(DiagramDiagnostic(message: "$: a map document is a JSON object")) }
         let catalog: NaturalEarthPack
         if let pack { catalog = pack } else { catalog = try standardPack.get() }
@@ -154,7 +157,9 @@ public final class MapDiagramEngine: DiagramEngine {
                                                               (key: "unit", value: .string("pt"))])))
             }
             let spec = try Presets.expand(try MapWire.decodeRequest(json: .object(members)))
-            return try MapResolver(pack: catalog, inputs: inputs).resolve(spec)
+            var resolver = MapResolver(pack: catalog, inputs: inputs)
+            resolver.colors = colors
+            return try resolver.resolve(spec)
         } catch {
             throw .parse(DiagramDiagnostic(message: error.description))
         }
@@ -188,6 +193,15 @@ public final class MapDiagramEngine: DiagramEngine {
     }
 
     // MARK: Helpers
+
+    /// The colours of a document style. A colour with alpha counts as the opaque one: a map has no transparent paints.
+    nonisolated static func colors(of style: DiagramStyle?) throws(DiagramError) -> MapColors? {
+        guard let style, !style.isEmpty else { return nil }
+        do { try style.validate() } catch let error as DiagramError { throw error } catch { throw .invalidOptions("\(error)") }
+        func paint(_ c: DiagramColor) -> Paint { .rgb(c.red, c.green, c.blue) }
+        return MapColors(background: style.background.map(paint), ink: style.ink.map(paint), line: style.lineColor.map(paint),
+                         accent: style.accent.map(paint), palette: style.palette.map(paint))
+    }
 
     /// A JSON syntax error at a byte offset, with 1-based line and UTF-16 column.
     nonisolated static func diagnostic(_ message: String, byteOffset: Int, in source: String) -> DiagramDiagnostic {
