@@ -47,7 +47,7 @@ struct ExtendedTests {
 
     @Test func comparisonOfACatalogWithItselfHasNoDeviation() throws {
         let spec = try Presets.expand(try MapWire.decodeRequest(try example("compare-world", wave: "SC06")))
-        let r = MapResolver(pack: fixturePack)
+        let r = plainResolver(pack: fixturePack)
         let c = try DetailComparison.compare(spec, standard: r, detail: r, outlineLayers: ["coastlines"])
         #expect(c.deviationMax == 0 && c.beyondTolerance == 0)
         #expect(c.standard.vertices == c.detail.vertices && c.standard.svgBytes == c.detail.svgBytes)
@@ -57,7 +57,7 @@ struct ExtendedTests {
     @Test func iataFieldIsAppendedOnlyForAirports() throws {
         let airports = try LayerSpec(id: "a", source: .catalog(.airports), portrayal: .point,
                                      labels: try LayerLabelPolicy(mode: .on, fields: [.name, .iata]))
-        let map = try MapResolver(pack: fixturePack).resolve(try Presets.expand(MapRequest(subject: .world, extent: .world, layers: [airports],
+        let map = try plainResolver(pack: fixturePack).resolve(try Presets.expand(MapRequest(subject: .world, extent: .world, layers: [airports],
                                                                                          frame: frame(960, 500), labels: try .on())))
         let receipt = try #require(map.labels?.layers.first)
         let coded = map.scene.labels.filter { $0.text.hasSuffix(")") }
@@ -65,7 +65,7 @@ struct ExtendedTests {
         #expect(coded.allSatisfy { $0.text.range(of: #" \([A-Z0-9]{3}\)$"#, options: .regularExpression) != nil })
         let ports = try LayerSpec(id: "p", source: .catalog(.ports), portrayal: .point, labels: try LayerLabelPolicy(mode: .on, fields: [.name, .iata]))
         #expect(throws: MapError.invalid("layer p: the iata label field needs airports")) {
-            try MapResolver(pack: fixturePack).resolve(try Presets.expand(MapRequest(subject: .world, extent: .world, layers: [ports],
+            try plainResolver(pack: fixturePack).resolve(try Presets.expand(MapRequest(subject: .world, extent: .world, layers: [ports],
                                                                                      frame: frame(), labels: try .on())))
         }
     }

@@ -9,6 +9,19 @@ import Testing
 
 let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
+/// A resolver of the plain finish, whose drawings the goldens and most tests hold.
+func plainResolver(pack: NaturalEarthPack, inputs: [String: [AuthorFeature]] = [:]) -> MapResolver {
+    var resolver = MapResolver(pack: pack, inputs: inputs)
+    resolver.finish = .plain
+    return resolver
+}
+
+func plainResolver(inputs: [String: [AuthorFeature]] = [:]) -> MapResolver {
+    var resolver = MapResolver(inputs: inputs)
+    resolver.finish = .plain
+    return resolver
+}
+
 let fixturePack: NaturalEarthPack = {
     let url = repository.appendingPathComponent("Tests/CartographyNaturalEarthTests/Fixtures/natural-earth-v5.1.2-fixture-50m-r2.scpack")
     return try! NaturalEarthPack(bytes: [UInt8](try! Data(contentsOf: url)))
@@ -83,7 +96,7 @@ struct DeclarationTests {
 
 @Suite("SC05 resolution")
 struct ResolutionTests {
-    let resolver = MapResolver(pack: fixturePack)
+    let resolver = plainResolver(pack: fixturePack)
 
     func resolve(_ request: MapRequest, _ r: MapResolver? = nil) throws -> ResolvedMap {
         try (r ?? resolver).resolve(try Presets.expand(request))
@@ -123,7 +136,7 @@ struct ResolutionTests {
     }
 
     @Test func requiredAndOptionalLayersAreDistinguished() throws {
-        let bare = MapResolver()
+        let bare = plainResolver()
         let required = try LayerSpec(id: "land", source: .catalog(.land), portrayal: .area)
         #expect(throws: MapError.missingCatalog(role: "land")) {
             try resolve(MapRequest(subject: .world, extent: .world, layers: [required], frame: frame()), bare)
@@ -187,7 +200,7 @@ struct ResolutionTests {
     @Test func greatCircleRouteAcrossTheSeamSplitsIntoTwoLines() throws {
         let route = try GeoPath([try GeoCoordinate(longitude: 151.209, latitude: -33.868), try GeoCoordinate(longitude: -70.669, latitude: -33.449)], edges: .greatCircle)
         let stop = GeoGeometry.point(GeoPoint(try GeoCoordinate(longitude: 151.209, latitude: -33.868)))
-        let resolver = MapResolver(inputs: ["route": [AuthorFeature(id: "syd-scl", geometry: .path(route))],
+        let resolver = plainResolver(inputs: ["route": [AuthorFeature(id: "syd-scl", geometry: .path(route))],
                                             "stops": [AuthorFeature(id: "syd", geometry: stop)]])
         let layers = [try LayerSpec(id: "route", source: .input("route"), portrayal: .line),
                       try LayerSpec(id: "stops", source: .input("stops"), portrayal: .point)]
@@ -203,7 +216,7 @@ struct ResolutionTests {
     @Test func selfIntersectingAuthorAreaIsRejected() throws {
         let bowtie = try GeoRing.closing([(0.0, 0.0), (4, 0), (0, 2), (2, 4)].map { try GeoCoordinate(longitude: $0.0, latitude: $0.1) },
                                          edges: .coordinateLinear)
-        let resolver = MapResolver(inputs: ["areas": [AuthorFeature(id: "bad", geometry: .place(Place(try GeoPolygon(shell: bowtie))))]])
+        let resolver = plainResolver(inputs: ["areas": [AuthorFeature(id: "bad", geometry: .place(Place(try GeoPolygon(shell: bowtie))))]])
         let layers = [try LayerSpec(id: "areas", source: .input("areas"), portrayal: .area)]
         do {
             _ = try resolve(MapRequest(subject: .world, extent: .world, layers: layers, frame: frame(600, 400)), resolver)
@@ -233,8 +246,8 @@ struct ResolutionTests {
 struct SVGTests {
     @Test func renderingIsDeterministicAndWellFormed() throws {
         let spec = try Presets.expand(try MapWire.decodeRequest(try example("country-locator-zaf")))
-        let a = SVGRenderer().render(try MapResolver(pack: fixturePack).resolve(spec))
-        let b = SVGRenderer().render(try MapResolver(pack: fixturePack).resolve(spec))
+        let a = SVGRenderer().render(try plainResolver(pack: fixturePack).resolve(spec))
+        let b = SVGRenderer().render(try plainResolver(pack: fixturePack).resolve(spec))
         #expect(a == b)
         #expect(a.hasPrefix("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"520pt\" height=\"520pt\" viewBox=\"0 0 520 520\">"))
         #expect(!a.contains("nan") && !a.contains("inf"))
@@ -258,7 +271,7 @@ struct SVGTests {
         let inputURL = repository.appendingPathComponent("Examples/MapDeclarations/\(wave)/\(name).inputs.json")
         if FileManager.default.fileExists(atPath: inputURL.path) { inputs = try MapWire.decodeInputs([UInt8](try Data(contentsOf: inputURL))) }
         let spec = try Presets.expand(try MapWire.decodeRequest(try example(name, wave: wave)))
-        let svg = SVGRenderer().render(try MapResolver(pack: fixturePack, inputs: inputs).resolve(spec))
+        let svg = SVGRenderer().render(try plainResolver(pack: fixturePack, inputs: inputs).resolve(spec))
         let url = Bundle.module.url(forResource: "Fixtures/\(name).fixture", withExtension: "svg")!
         let golden = try String(contentsOf: url, encoding: .utf8)
         let (a, na) = tokens(svg), (b, nb) = tokens(golden)

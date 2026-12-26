@@ -21,7 +21,7 @@ struct LabelTests {
         let b = try BoundsSpec(west: 14, south: -35.5, east: 34, north: -21)
         let request = MapRequest(preset: PresetRef(id: "S11", version: 1), subject: .bounds(b), extent: .bounds(b),
                                  layers: try layers ?? self.layers(), frame: frame(640, 520, padding: 0), labels: labels)
-        return try MapResolver(pack: fixturePack).resolve(try Presets.expand(request))
+        return try plainResolver(pack: fixturePack).resolve(try Presets.expand(request))
     }
 
     @Test(arguments: ["southern-africa-de", "russia-ar", "world-peaks", "labelled-route", "world-political-de"])
@@ -140,7 +140,7 @@ struct LabelTests {
         func world(_ density: LabelPolicy.Density) throws -> ResolvedMap {
             let request = MapRequest(preset: PresetRef(id: "S02", version: 1), layers: try layers(), frame: frame(960, 500, padding: 8),
                                      labels: try .on(locale: "de", density: density))
-            return try MapResolver(pack: fixturePack).resolve(try Presets.expand(request))
+            return try plainResolver(pack: fixturePack).resolve(try Presets.expand(request))
         }
         let low = try world(.low), high = try world(.high)
         #expect(SVGRenderer().render(MapScene(frame: low.scene.frame, items: low.scene.items)) ==
@@ -155,20 +155,20 @@ struct LabelTests {
         let b = try BoundsSpec(west: 14, south: -35.5, east: 34, north: -21)
         let base = MapRequest(preset: PresetRef(id: "S11", version: 1), subject: .bounds(b), extent: .bounds(b),
                               layers: try layers(places: false), frame: small, labels: try .on())
-        let plain = try MapResolver(pack: fixturePack).resolve(try Presets.expand(base))
+        let plain = try plainResolver(pack: fixturePack).resolve(try Presets.expand(base))
         #expect(plain.labels!.suppressedLabels.contains { $0.text == "Lesotho" && $0.reason == .doesNotFit })
         var focused = base
         focused.subject = .features([.admin0(iso3166Alpha3: "LSO")])
         focused.focus = .highlight
-        let map = try MapResolver(pack: fixturePack).resolve(try Presets.expand(focused))
+        let map = try plainResolver(pack: fixturePack).resolve(try Presets.expand(focused))
         #expect(map.scene.labels.contains { $0.text == "Lesotho" })
     }
 
     @Test func elevationAndAuthorLabels() throws {
-        let peaks = try MapResolver(pack: fixturePack).resolve(try Presets.expand(try MapWire.decodeRequest(try example("world-peaks", wave: "SC05b"))))
+        let peaks = try plainResolver(pack: fixturePack).resolve(try Presets.expand(try MapWire.decodeRequest(try example("world-peaks", wave: "SC05b"))))
         #expect(peaks.scene.labels.contains { $0.text == "Mount Everest 8848 m" })
         let inputs = try MapWire.decodeInputs([UInt8](try Data(contentsOf: repository.appendingPathComponent("Examples/MapDeclarations/SC05b/labelled-route.inputs.json"))))
-        let route = try MapResolver(pack: fixturePack, inputs: inputs).resolve(try Presets.expand(try MapWire.decodeRequest(try example("labelled-route", wave: "SC05b"))))
+        let route = try plainResolver(pack: fixturePack, inputs: inputs).resolve(try Presets.expand(try MapWire.decodeRequest(try example("labelled-route", wave: "SC05b"))))
         #expect(Set(route.scene.labels.map(\.text)) == ["Frankfurt am Main", "Singapur", "Sydney", "Santiago de Chile"])
         #expect(route.scene.labels.allSatisfy { $0.nameKey == "input" })
     }
@@ -194,7 +194,7 @@ struct LabelTests {
         #expect(throws: MapError.self) { try wire("{\"mode\":\"on\",\"locale\":null}") }
         let missing = try Presets.expand(MapRequest(preset: PresetRef(id: "S01", version: 1), frame: frame(),
                                                     labels: try LabelPolicy(overrides: [try LabelOverride(ref: .admin0(iso3166Alpha3: "XXX"), text: "x")])))
-        #expect(throws: MapError.featureNotFound(.admin0(iso3166Alpha3: "XXX"))) { try MapResolver(pack: fixturePack).resolve(missing) }
+        #expect(throws: MapError.featureNotFound(.admin0(iso3166Alpha3: "XXX"))) { try plainResolver(pack: fixturePack).resolve(missing) }
     }
 
     @Test func metricsComeFromThePinnedFaces() throws {

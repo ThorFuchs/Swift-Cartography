@@ -9,7 +9,7 @@ import Testing
 
 @Suite("SC09 legend, hemispheres and filter presets")
 struct PowerwaveTests {
-    let resolver = MapResolver(pack: fixturePack)
+    let resolver = plainResolver(pack: fixturePack)
 
     func resolveExample(_ name: String) throws -> ResolvedMap {
         try resolver.resolve(try Presets.expand(try MapWire.decodeRequest(try example(name, wave: "SC09"))))
