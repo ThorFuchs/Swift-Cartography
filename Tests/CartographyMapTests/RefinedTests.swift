@@ -27,11 +27,21 @@ struct RefinedTests {
         return #"{"schemaVersion": 1, "subject": {"kind": "world"}, \#(window), \#(countries), "labels": {"mode": "on"}, "decorations": [{"kind": "water"}], "data": {"type": "proportionalSymbols", "rows": [\#(rows)], "legend": {"title": "Guests", "unit": "thousand"}}}"#
     }
 
-    @Test func plainIsTheDefaultAndKeepsItsDrawing() throws {
+    @Test func theFinishCanBeChosen() throws {
         let json = Self.symbols([10, 20, 5])
         let svg = SVGRenderer().render(try Self.resolve(json, .plain))
-        #expect(MapResolver().finish == .plain)
+        #expect(MapResolver().finish == .refined)
         #expect(svg.contains("Fira Sans") && !svg.contains("clipPath") && !svg.contains("Inter"))
+    }
+
+    /// Names are larger than in the plain finish, and South Africa surrounds Lesotho.
+    @Test func theHighlightedAreaKeepsItsNameOnASmallMap() throws {
+        let bounds = try BoundsSpec(west: 14, south: -35.5, east: 34, north: -21)
+        let layer = try LayerSpec(id: "countries", source: .catalog(.countries), portrayal: .area)
+        let map = try MapResolver(pack: fixturePack).resolve(try Presets.expand(MapRequest(
+            subject: .features([.admin0(iso3166Alpha3: "LSO")]), extent: .bounds(bounds), focus: .highlight, layers: [layer],
+            frame: try MapFrame(width: 260, height: 220, unit: .pt, padding: 0), labels: try .on())))
+        #expect(map.scene.labels.contains { $0.text == "Lesotho" })
     }
 
     @Test func dataStandsOnNeutralGround() throws {

@@ -29,7 +29,7 @@ public struct MapResolver: Sendable {
     /// Colours in place of those of the map's theme; nil keeps the theme. Colours that the map sets win.
     public var colors: MapColors?
     /// How maps are finished.
-    public var finish = MapFinish.plain
+    public var finish = MapFinish.refined
 
     /// A resolver over any feature store; `catalogID` is recorded in receipts and the SVG description.
     public init(catalog: (any FeatureStore)? = nil, catalogID: String? = nil, inputs: [String: [AuthorFeature]] = [:]) {

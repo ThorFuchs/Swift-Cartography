@@ -23,7 +23,7 @@ struct ProjectionInsetTests {
     func resolveEqualArea(_ b: BoundsSpec?, frame f: MapFrame = frame(), decorations: [Decoration] = []) throws -> ResolvedMap {
         let request = MapRequest(subject: b.map { .bounds($0) } ?? .world, extent: b.map { .bounds($0) } ?? .world,
                                  projection: .automatic(goal: .equalArea), layers: [], frame: f, decorations: decorations)
-        return try MapResolver(pack: fixturePack).resolve(try Presets.expand(request))
+        return try plainResolver(pack: fixturePack).resolve(try Presets.expand(request))
     }
 
     @Test func equalAreaGoalChoosesByExtent() throws {
@@ -49,7 +49,7 @@ struct ProjectionInsetTests {
     @Test func conicParallelsDefaultToOneSixthInsideTheView() throws {
         let spec = try Presets.expand(MapRequest(subject: .bounds(bounds(-12, 34, 35, 61)), extent: .bounds(bounds(-12, 34, 35, 61)),
                                                  projection: .albers(standardParallels: nil, centralMeridian: nil), layers: [], frame: frame()))
-        let (p, kind, automatic) = try MapResolver().chooseProjection(spec, subject: nil)
+        let (p, kind, automatic) = try plainResolver().chooseProjection(spec, subject: nil)
         #expect(kind == "albers" && !automatic)
         let raw = try #require(p.raw as? ConicEqualAreaRaw)
         let expected = try #require(ConicEqualAreaRaw(38.5 * .pi / 180, 56.5 * .pi / 180))
@@ -61,15 +61,15 @@ struct ProjectionInsetTests {
 
     @Test func projectionRulesAreEnforced() throws {
         #expect(throws: MapError.invalid("a conic projection cannot show the whole world; use a regional extent")) {
-            try MapResolver().resolve(try Presets.expand(MapRequest(subject: .world, extent: .world,
+            try plainResolver().resolve(try Presets.expand(MapRequest(subject: .world, extent: .world,
                                                                     projection: .albers(standardParallels: [20, 50], centralMeridian: 0),
                                                                     layers: [], frame: frame())))
         }
         #expect(throws: MapError.self) {
-            try MapResolver().resolve(try Presets.expand(MapRequest(subject: .world, extent: .hemisphere(center: try GeoCoordinate(longitude: 0, latitude: 0)),
+            try plainResolver().resolve(try Presets.expand(MapRequest(subject: .world, extent: .hemisphere(center: try GeoCoordinate(longitude: 0, latitude: 0)),
                                                                     projection: .naturalEarth1(centralMeridian: 0), layers: [], frame: frame())))
         }
-        let hemisphere = try MapResolver().resolve(try Presets.expand(MapRequest(
+        let hemisphere = try plainResolver().resolve(try Presets.expand(MapRequest(
             subject: .world, extent: .hemisphere(center: try GeoCoordinate(longitude: -60, latitude: -15)),
             projection: .azimuthalEqualArea(center: try GeoCoordinate(longitude: -60, latitude: -15)), layers: [], frame: frame(400, 400))))
         #expect(hemisphere.projection.clipAngle == 90)
@@ -86,7 +86,7 @@ struct ProjectionInsetTests {
         let request = MapRequest(subject: .bounds(bounds(-180, 55, 180, 90, .allLongitudes)),
                                  extent: .bounds(bounds(-180, 55, 180, 90, .allLongitudes)),
                                  projection: .automatic(goal: .equalArea), layers: [countries], frame: frame(500, 500, padding: 0))
-        let map = try MapResolver(pack: fixturePack).resolve(try Presets.expand(request))
+        let map = try plainResolver(pack: fixturePack).resolve(try Presets.expand(request))
         let centre = PlanarPoint(x: 250, y: 250)
         // Only Russia of the fixture countries reaches the view; nothing covers the pole.
         #expect(map.scene.items.filter { $0.kind == .area }.compactMap(\.feature).allSatisfy { !$0.rawValue.isEmpty })
@@ -103,7 +103,7 @@ struct ProjectionInsetTests {
                                  layers: [try LayerSpec(id: "countries", source: .catalog(.countries), portrayal: .area)], frame: frame(600, 500, padding: 10),
                                  labels: try .on())
         request.decorations = [.water, .locatorInset(corner: .topLeft, diameter: 100, margin: 10)]
-        let map = try MapResolver(pack: fixturePack).resolve(try Presets.expand(request))
+        let map = try plainResolver(pack: fixturePack).resolve(try Presets.expand(request))
         let inset = map.scene.items.filter { $0.layer.hasPrefix("inset:locator:") }
         #expect(inset.map(\.layer) == ["inset:locator:halo", "inset:locator:water", "inset:locator:land",
                                        "inset:locator:extent", "inset:locator:outline"])

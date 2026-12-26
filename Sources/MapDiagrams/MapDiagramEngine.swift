@@ -121,7 +121,7 @@ public final class MapDiagramEngine: DiagramEngine {
 
     /// Parses, validates and resolves a request against `pack` (nil: the bundled Standard pack),
     /// synchronously on the calling thread. `finish` chooses how the map is finished.
-    public nonisolated static func resolve(_ request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .plain) throws(DiagramError) -> ResolvedMap {
+    public nonisolated static func resolve(_ request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .refined) throws(DiagramError) -> ResolvedMap {
         guard request.language == .map else { throw .unsupportedLanguage(request.language) }
         if let prefix = request.idPrefix, !isValidIDPrefix(prefix) {
             throw .invalidOptions("idPrefix must be 1 to 64 ASCII letters, digits, - or _, starting with a letter")
@@ -167,12 +167,12 @@ public final class MapDiagramEngine: DiagramEngine {
     }
 
     /// The map's SVG, on every platform.
-    public nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .plain) throws(DiagramError) -> String {
+    public nonisolated static func svg(for request: DiagramRequest, pack: NaturalEarthPack? = nil, finish: MapFinish = .refined) throws(DiagramError) -> String {
         SVGRenderer(idPrefix: request.idPrefix ?? "").render(try resolve(request, pack: pack, finish: finish))
     }
 
     /// Draws a request synchronously: SVG and one PDF page.
-    public nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?, finish: MapFinish = .plain) -> Result<DiagramArtwork, DiagramError> {
+    public nonisolated static func artwork(for request: DiagramRequest, pack: NaturalEarthPack?, finish: MapFinish = .refined) -> Result<DiagramArtwork, DiagramError> {
         do throws(DiagramError) {
             let map = try resolve(request, pack: pack, finish: finish)
             let svg = SVGRenderer(idPrefix: request.idPrefix ?? "").render(map)

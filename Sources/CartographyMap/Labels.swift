@@ -188,7 +188,8 @@ struct LabelPlacer {
                 guard let item = f.item else { suppress(.outsideView, name.text); continue }
                 let cls = labelClass(source.role, f, rank: rank)
                 let measure = TextMeasure.of(name.text, face: cls.face, size: cls.size)
-                var sortKey = [Double(source.role.tier)]
+                // Names are larger in the refined finish, so the highlighted area takes its place before its neighbours.
+                var sortKey = [refinement != nil && f.isFocus ? 0 : Double(source.role.tier)]
                 switch source.role {
                 case .country:
                     sortKey += [rank ?? 10, f.properties["cartography.MIN_LABEL"]?.doubleValue ?? 10]

@@ -21,7 +21,7 @@ private func draw(_ content: DataLayer.Content, above: String? = nil, legend: Da
                   projection: ProjectionRequest? = nil, layers: [LayerSpec]? = [], decorations: [Decoration]? = nil) throws -> ResolvedMap {
     let request = MapRequest(extent: extent, projection: projection, layers: layers, frame: frame(), decorations: decorations,
                              data: try DataLayer(content, above: above, legend: legend))
-    return try MapResolver(pack: fixturePack).resolve(try Presets.expand(request))
+    return try plainResolver(pack: fixturePack).resolve(try Presets.expand(request))
 }
 
 private extension ResolvedMap {

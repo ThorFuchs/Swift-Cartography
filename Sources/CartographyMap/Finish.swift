@@ -4,11 +4,11 @@ import Foundation
 
 /// How a map is finished. What it shows, and where, is the same.
 public enum MapFinish: String, Hashable, Sendable, CaseIterable {
-    /// Fira Sans, fine dark outlines and a framed legend, in the colours of the map's theme. The default.
+    /// Fira Sans, fine dark outlines and a framed legend, in the colours of the map's theme.
     case plain
     /// Inter, quiet land without dark outlines, larger names, a soft legend and rounded corners of the map.
     /// Data maps stand on neutral ground, so that only the data has colour. Without ``MapResolver/colors`` the
-    /// map is drawn in ``MapColors/refined``.
+    /// map is drawn in ``MapColors/refined``. The default.
     case refined
 }
 

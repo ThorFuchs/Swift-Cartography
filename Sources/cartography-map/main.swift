@@ -2,7 +2,7 @@
 //
 // cartography-map: resolves a MapRequest JSON against a pack and writes SVG.
 //
-//   cartography-map render <request.json> --pack <standard|detail|pack.scpack> [--inputs <inputs.json>] [--out <file.svg>] [--simplify <units>] [--refined] [--dark] [--spec] [--receipt]
+//   cartography-map render <request.json> --pack <standard|detail|pack.scpack> [--inputs <inputs.json>] [--out <file.svg>] [--simplify <units>] [--plain] [--dark] [--spec] [--receipt]
 //
 // --spec prints the canonical expanded MapSpec, --receipt the resolution receipt (projection, layers, diagnostics).
 import CartographyMap
@@ -61,7 +61,7 @@ if args.first == "compare" {
     exit(0)
 }
 guard args.first == "render", args.count >= 2, let packPath = value("--pack") else {
-    FileHandle.standardError.write(Data("usage: cartography-map render <request.json> --pack <standard|detail|pack.scpack> [--out file.svg] [--refined] [--dark] [--spec] [--receipt]\n".utf8))
+    FileHandle.standardError.write(Data("usage: cartography-map render <request.json> --pack <standard|detail|pack.scpack> [--out file.svg] [--plain] [--dark] [--spec] [--receipt]\n".utf8))
     exit(64)
 }
 do {
@@ -70,7 +70,7 @@ do {
     let pack = try openPack(packPath)
     let inputs = try value("--inputs").map { try MapWire.decodeInputs([UInt8](try Data(contentsOf: URL(fileURLWithPath: $0)))) } ?? [:]
     var resolver = MapResolver(pack: pack, inputs: inputs)
-    if args.contains("--refined") { resolver.finish = .refined }
+    if args.contains("--plain") { resolver.finish = .plain }
     if args.contains("--dark") { resolver.colors = .refinedDark }
     let map = try resolver.resolve(spec)
     let svg = SVGRenderer(simplification: value("--simplify").flatMap(Double.init)).render(map)

@@ -8,7 +8,7 @@ import Testing
 
 @Suite("Typed layer filters")
 struct FilterTests {
-    let resolver = MapResolver(pack: fixturePack)
+    let resolver = plainResolver(pack: fixturePack)
 
     func places(_ filter: LayerFilter?, role: CatalogRole = .populatedPlaces, portrayal: LayerSpec.Portrayal = .point) throws -> LayerReceipt {
         let layer = try LayerSpec(id: "l", source: .catalog(role), portrayal: portrayal, filter: filter)

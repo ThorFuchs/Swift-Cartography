@@ -4,6 +4,14 @@ Releases are tagged from `VERSION` when a pull request that changes it is
 merged; each release attaches the Standard and Detail packs with their
 receipts. The waves are planned in [docs/qualification.md](docs/qualification.md).
 
+## Unreleased
+
+### Changed
+
+- **Changed look:** the refined finish is the default of `MapResolver`, `MapDiagramEngine` and `cartography-map render`.
+  `finish = .plain` (`--plain`) draws maps as in 0.6, byte for byte.
+- In the refined finish the name of a highlighted area takes its place before the names of its neighbours.
+
 ## 0.6.0 (2026-12-26)
 
 Maps without a style are the same as in 0.5.0, byte for byte.
