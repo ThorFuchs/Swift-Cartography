@@ -17,7 +17,8 @@ Maps without a style are the same as in 0.5.0, byte for byte.
 - `MapColors.fills` gives the classes of a political map, author areas and the focus
   a gradient or a pattern (`MapFill`, `MapTile`), as vectors in SVG and PDF. Areas
   whose colour stands for a number stay plain. `SVGRenderer.idPrefix` keeps the ids
-  of several maps in one page apart. `DiagramRequest.style` does not set fills yet.
+  of several maps in one page apart. `DiagramStyle.fills` sets them by the names of the
+  tile patterns in Swift-Color.
 - `MapResolver.finish = .refined` (`MapFinish`) draws every map in a quieter look: Inter
   with its own pinned widths, larger names that keep off author lines, water in a soft
   blue on reference maps and neutral ground below data, a legend without a frame, and

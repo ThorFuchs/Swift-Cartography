@@ -29,9 +29,9 @@ extension DiagramLanguage {
 ///   register ``registrations(pack:catalogID:)`` with `try CartographyDetail.pack()`.
 /// - Maps draw with their declared theme in light and dark appearance alike (no dark theme yet).
 ///   `DiagramRequest/style` draws them in the colours of the document (``CartographyMap/MapColors``):
-///   its background, ink, line colour, accent and palette. Colours that the map sets win; the font stays
-///   Fira Sans, whose widths placed the names, and so does the text size. The request's `idPrefix` is validated; the SVG has
-///   no IDs to prefix.
+///   its background, ink, line colour, accent, palette and fills. Colours that the map sets win; the font stays
+///   Fira Sans, whose widths placed the names, and so does the text size. The request's `idPrefix` keeps the
+///   IDs of gradients and patterns apart when a page shows several maps.
 /// - SVG on every platform. The PDF page is drawn with CoreGraphics and CoreText (labels as
 ///   searchable text in Fira Sans where installed, else the system face with font fallback), so
 ///   ``render(_:)`` needs an Apple platform; elsewhere it reports `DiagramError/engine(_:)` and
@@ -201,7 +201,7 @@ public final class MapDiagramEngine: DiagramEngine {
         do { try style.validate() } catch let error as DiagramError { throw error } catch { throw .invalidOptions("\(error)") }
         func paint(_ c: DiagramColor) -> Paint { .rgb(c.red, c.green, c.blue) }
         return MapColors(background: style.background.map(paint), ink: style.ink.map(paint), line: style.lineColor.map(paint),
-                         accent: style.accent.map(paint), palette: style.palette.map(paint))
+                         accent: style.accent.map(paint), palette: style.palette.map(paint), fills: fills(of: style))
     }
 
     /// A JSON syntax error at a byte offset, with 1-based line and UTF-16 column.

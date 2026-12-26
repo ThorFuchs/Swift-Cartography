@@ -67,10 +67,8 @@ Version 1.1.
 
 ## Swift packages
 
-Only `MapDiagrams` has a package dependency (Swift-DiagramKit, Apache-2.0).
-Through it an app also links Swift-DesignTokens, Swift-Typography, Swift-Color
-and Swift-Fonts (all Apache-2.0); Swift-Fonts bundles font files under their
-own licences (SIL OFL 1.1 and others, with the licence texts beside them). The
+Only `MapDiagrams` has package dependencies (Swift-DiagramKit and Swift-Color,
+both Apache-2.0). The
 pinned versions, licences and bundled resources are listed in
 `Data/ReleaseAdmission/dependencies.json` and checked in CI. Every other
 product has no dependency outside this package.

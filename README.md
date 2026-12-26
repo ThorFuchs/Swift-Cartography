@@ -46,12 +46,8 @@ Data source: [Natural Earth](https://www.naturalearthdata.com/), public-domain s
 ## Swift package
 
 `Cartography` is the Swift package of this engine. Like every engine it sits above
-[Swift-DiagramKit](https://github.com/ThorFuchs/Swift-DiagramKit):
-
-```
-Swift-Fonts → Swift-Typography ─┐
-              Swift-Color ──────┴→ Swift-DesignTokens → Swift-DiagramKit → engines → Swift-Diagrams
-```
+[Swift-DiagramKit](https://github.com/ThorFuchs/Swift-DiagramKit). The fill patterns of a
+document style come from [Swift-Color](https://github.com/ThorFuchs/Swift-Color).
 
 | Product | Modules | Depends on |
 | --- | --- | --- |
