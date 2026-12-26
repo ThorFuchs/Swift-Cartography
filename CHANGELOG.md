@@ -4,7 +4,7 @@ Releases are tagged from `VERSION` when a pull request that changes it is
 merged; each release attaches the Standard and Detail packs with their
 receipts. The waves are planned in [docs/qualification.md](docs/qualification.md).
 
-## Unreleased
+## 0.6.0 (2026-12-26)
 
 Maps without a style are the same as in 0.5.0, byte for byte.
 
@@ -26,6 +26,11 @@ Maps without a style are the same as in 0.5.0, byte for byte.
   colours; any other `MapColors` work too. `MapDiagramEngine.svg(for:pack:finish:)`,
   `resolve` and `artwork` take the finish, `cartography-map render` has `--refined` and
   `--dark`. The default stays `.plain` ([docs/declarations.md](docs/declarations.md)).
+
+### Changed
+
+- `MapDiagrams` needs Swift-DiagramKit 0.3.5 and Swift-Color 0.2.1. Swift-DesignTokens,
+  Swift-Typography and Swift-Fonts are no longer among its packages.
 
 ## 0.5.0 (2026-12-24)
 
